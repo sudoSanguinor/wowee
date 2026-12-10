@@ -10,6 +10,7 @@ photos, sounds and credits:
 | History | [`worlds/history`](worlds/history) | https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y |
 | Space | [`worlds/space`](worlds/space) | https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8 |
 | Land Animals (by habitat or by kind) | [`worlds/land-animals`](worlds/land-animals) | https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT |
+| Physical Science (forces, energy, light and sound, atoms, chemistry and great scientists; by topic or through time) | [`worlds/physical-science`](worlds/physical-science) | https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf |
 
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.
