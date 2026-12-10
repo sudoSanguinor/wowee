@@ -34,3 +34,7 @@ html.wowee-roomy svg { letter-spacing: normal; word-spacing: normal; }
 .wowee-wrap .wowee-wrap-head { font: 600 19px Fredoka, "Atkinson Hyperlegible", system-ui, sans-serif; margin-bottom: 4px; }
 .wowee-wrap .wowee-wrap-body { font-size: 17px; opacity: .92; }
 @media print { .wowee-calm-open, .wowee-wrap { display: none; } }
+
+/* Minimum text size: nothing a kid needs to read is under 16px (DESIGN.md). Worlds set these at 12 to 14px. */
+.card.seen::after { font-size: 15px !important; }
+.cap, .pcap, .cred, .ztag, .mnote, .fxnote, .note, .pnote, .ready summary small { font-size: 16px !important; }

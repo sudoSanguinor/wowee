@@ -22,7 +22,10 @@ children off task.
 ## 1. Minds-on, not just taps on
 
 - Ask kids to guess, compare or explain, not only to read and tap.
-- Quiz feedback says *why* an answer is right, and links back to the page that explains it.
+- **Guess first.** Every article's "How big?", "How far?" or "How long ago?" answer stays hidden until
+  the kid makes a guess and taps "Check my guess" (added by `shared/learn.js`).
+- **A second try.** A wrong quiz answer gets "Not quite, try one more time" before the answer is shown.
+  Quiz feedback links back to the page that explains it.
 - Praise thinking (a good guess, an explanation), never speed or the number of taps.
 
 ## 2. Engaging because it's interesting
@@ -39,8 +42,10 @@ children off task.
 ## 4. Social, safely
 
 - The social pillar happens off the screen: with a parent, sibling, friend or class.
-- Give kids things to say to someone ("Tell someone one thing you found here") and give grown-ups a
-  short note with ideas for reading together (Takeuchi & Stevens, 2011).
+- Give kids things to say to someone. Every article ends with a **Talk about it** question ("What does
+  this remind you of? How is it the same, and how is it different?"), and every section ends with a
+  wrap-up ("Tell someone one thing you found here"). Grown-ups get a short note with ideas for reading
+  together (Takeuchi & Stevens, 2011).
 - **No accounts, chat, sharing or data collection.** Wowee collects nothing, and that is its strongest
   safety feature. Anything that would collect data from a child brings in COPPA, which requires
   separate parental consent before sharing a child's data and a written retention policy
@@ -81,6 +86,8 @@ Offer more than one way in, and let each kid tune the page (CAST, 2024; Seeman-H
 | Low vision | Text size option, 18px body text, strong contrast, visible focus outlines (WCAG 1.4.3, 1.4.4, 2.4.7). |
 | Motor | Big tap targets (at least 24 by 24 px, aim for 44), everything works by keyboard, nothing is timed or drag-only (WCAG 2.1.1, 2.5.8). |
 
+Captions, labels and notes that the worlds set at 12 to 14px are raised to 16px by `shared/calm.css`.
+
 ### The "Calm and comfy" panel
 
 Every world gets a **Calm and comfy** button next to its sound button. It is added by
@@ -106,6 +113,10 @@ A new world (for example Physical Science) is ready when:
 - [ ] Animations honor `prefers-reduced-motion` and stop when the panel's motion switch is off.
 - [ ] No streaks, timers, autoplay chains, surprise rewards, accounts or data collection.
 - [ ] Each article has at least one minds-on moment (a guess, a comparison, or a why question).
+      Articles use the `#sheet .body` layout with a `.size` box (`<b>How big?</b><span>answer</span>`)
+      and a `.next` box, and the quiz is `const QS=[[question, options, rightIndex, link], …]` in a
+      `#quiz` box with `.q`, `.opt[data-o]` and `.fb`, so the shared guess, talk and second-try
+      moments work.
 - [ ] Body text is at least 18px; nothing a kid needs to read is under 16px.
 - [ ] Every control works by keyboard and has a visible focus outline; tap targets are at least 44px.
 - [ ] Every image has alt text; every photo and sound is credited (`npm run verify`).

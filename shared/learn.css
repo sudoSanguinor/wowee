@@ -1,0 +1,10 @@
+/* Wowee minds-on and talk-about-it moments. See learn.js and DESIGN.md. */
+.wowee-guess-ask { margin: 6px 0 8px; }
+.wowee-guess-btn, .wowee-talk b { font-family: Fredoka, "Atkinson Hyperlegible", system-ui, sans-serif; }
+.wowee-guess-btn { font-size: 17px; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 12px;
+  border: 2px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.wowee-guess-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.wowee-talk { margin: 18px 0; padding: 14px 18px; border-radius: 16px; border: 2px dashed currentColor; }
+.wowee-talk b { display: block; font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.wowee-talk p { margin: 0; }
+.opt.wowee-tried { opacity: .55; text-decoration: line-through; cursor: default; }
