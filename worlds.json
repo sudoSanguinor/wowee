@@ -1,0 +1,38 @@
+{
+  "app": "Wowee",
+  "note": "Each world is mirrored byte-for-byte from its Claude artifact. 'syncedVersion' is the artifact version the files in worlds/<id>/ came from. See docs/SYNC.md.",
+  "worlds": [
+    {
+      "id": "ocean",
+      "title": "The Ocean Explorer",
+      "artifactId": "8a618f25-7445-45a6-9710-44beee86bb92",
+      "url": "https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny",
+      "syncedVersion": "1796918545-6282",
+      "syncedAt": "2026-12-10"
+    },
+    {
+      "id": "long-ago",
+      "title": "Wowee: Long Ago",
+      "artifactId": "f1822a7b-09e1-4354-8ee8-e6833936d849",
+      "url": "https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6",
+      "syncedVersion": "1796918384-f9ad",
+      "syncedAt": "2026-12-10"
+    },
+    {
+      "id": "history",
+      "title": "Wowee History",
+      "artifactId": "1dd201ff-2978-45c6-ad04-64d685d06e7a",
+      "url": "https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y",
+      "syncedVersion": "1796880006-b309",
+      "syncedAt": "2026-12-10"
+    },
+    {
+      "id": "space",
+      "title": "The Space Explorer",
+      "artifactId": "88b228e9-0050-4184-8128-8997f5b5c893",
+      "url": "https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8",
+      "syncedVersion": "1796879882-9ef7",
+      "syncedAt": "2026-12-10"
+    }
+  ]
+}

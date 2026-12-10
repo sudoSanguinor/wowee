@@ -1,0 +1,5 @@
+www/
+node_modules/
+ios/App/App/public/
+android/app/src/main/assets/public/
+.DS_Store

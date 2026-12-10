@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowee History</title>
+<meta name="claude:search" content="A kids' interactive history encyclopedia, like a modern Encarta for ages 6 and up. Readers walk a timeline of eras, from the first people to Mesopotamia and ancient Egypt, and tap illustrated cards to open short articles with real museum photos, fun facts, say-it guides and sentence-by-sentence read-aloud. A grown-up picks one of two reading levels, Little Explorer or Trailblazer. Includes sound effects, a campfire sound, sources on every article, a wander button, an explorer's log and a short quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious, a friendly guide for a 6-year-old; honest and gentle; short sentences, big type.
+   IDEA: a walk forward through time — the page is a long timeline path you scroll down, one era band per stop.
+   PICTURE: earthy bands (cave ochre, lapis blue, Nile sand), hand-drawn objects on cards, museum photos in articles.
+   COLOUR and TYPE: dawn sand header, ochre, lapis and gold eras, terracotta accent; Fredoka titles, Atkinson Hyperlegible text.
+   LAYOUT: header with level and controls, era bands with a date rail, reader sheet slides over, quiz and grown-ups note at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#17110c);--ink:light-dark(#2b1a0b,#f8ecdd);--sheet:light-dark(#ffffff,#221913);--soft:light-dark(#f6ecdc,#33261c);--coral:#d9542b;--sand:#ffd479;--line:light-dark(#eadbc4,#4a3829)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif}
+.btn{font-size:17px;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:linear-gradient(#fff1d6,#f7cf8f);color:#2b1a0b;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative}
+.brand{font:600 15px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand b{font-size:28px;font-weight:700;color:var(--coral);text-shadow:0 2px 0 #2b1a0b1f}.brand span{opacity:.8}
+.top h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lede{max-width:34em;margin:10px 0 18px;font-size:19px}
+.worlds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;background:#ffffffb0;color:#6b4423;text-decoration:none;display:inline-block}
+a.chip:hover{background:#fff}
+.chip.on{background:#2b1a0b;color:#fff}
+.chip small{font-weight:500;opacity:.7}
+.top .btn.alt{background:#ffffffb8;color:#2b1a0b}
+.tog[aria-pressed=true]{box-shadow:inset 0 0 0 2px #2b1a0b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:26px}
+.lvl{display:inline-flex;align-items:center;gap:8px}.lvl svg{width:28px;height:28px}
+.log{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#2b1a0b33}.dots i.y{background:var(--coral)}
+.edge{display:block;width:100%;height:30px;margin-bottom:-1px}
+.era{position:relative;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+.rail{font:700 clamp(20px,2.6vw,26px)/1.1 Fredoka,sans-serif;position:relative}
+.rail .num{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 3px currentColor;margin-bottom:10px;font-size:24px}
+.rail small{display:block;font:500 15px "Atkinson Hyperlegible",sans-serif;margin-top:6px;opacity:.9}
+.era h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.ehead{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font:inherit}
+.ehead span{display:block;font-size:17px;max-width:36em;margin-top:6px;opacity:.95}
+.ehead u{font-family:Fredoka,sans-serif;font-weight:600;text-decoration-thickness:2px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.card{position:relative;border:0;border-radius:22px;padding:10px 10px 12px;cursor:pointer;color:inherit;background:#ffffff26;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 17px/1.2 Fredoka,sans-serif;min-height:150px;transition:transform .2s;text-align:center}
+.card:hover{transform:translateY(-4px)}
+.card svg.art{width:100%;max-width:140px;height:auto}
+.card.seen::after{content:"Discovered";font:500 12px "Atkinson Hyperlegible",sans-serif;opacity:.85}
+.card .tb{position:absolute;top:8px;right:8px;width:26px;height:26px}
+.e3 .card{background:#ffffff70}
+body.le .tbonly{display:none!important}
+@media(max-width:600px){.era{grid-template-columns:1fr;gap:6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rail .num{width:44px;height:44px;font-size:20px;margin:0 10px 0 0;vertical-align:middle}}
+.soon{background:#2a2036;color:#f3eaff;padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.soon h2{margin:0 0 6px;font-size:clamp(28px,4vw,38px)}.soon p{margin:0 0 16px;max-width:36em}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0;counter-reset:e 3}
+.path li{counter-increment:e;font:600 15px Fredoka,sans-serif;padding:8px 14px;border-radius:999px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26}
+.path li::before{content:counter(e) ". ";opacity:.6}
+.floor{background:#1b1410;color:#f8ecdd;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.quiz,.grown{max-width:720px;margin:0 auto;background:#2b2019;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:inset 0 0 0 1px #4a3829}
+.grown{margin-top:24px;background:#241b15}.grown h2{font-size:clamp(24px,3vw,30px);margin:0 0 8px}.grown li{margin:6px 0}.grown p{margin:0 0 10px}
+.quiz h2{margin:0 0 4px;font-size:clamp(30px,4vw,40px)}
+.qnum{font-size:15px;opacity:.75;margin:0 0 16px}
+.q{font:600 24px/1.25 Fredoka,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 19px Fredoka,sans-serif;text-align:left;padding:14px 18px;border-radius:18px;border:2px solid #4a3829;background:#33261c;color:#f8ecdd;cursor:pointer;min-height:54px}
+.opt.right{border-color:#5fd39a;background:#1c4a3a}.opt.wrong{border-color:var(--coral);background:#4a2420}
+.fb{min-height:1.6em;margin:14px 0 0;font-size:18px}
+.qnav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.credits{max-width:720px;margin:28px auto 0;font-size:15px;opacity:.85}
+.credits a{color:var(--sand)}
+.pick{position:fixed;inset:0;z-index:20;background:#1b1410d9;display:grid;place-items:center;padding:16px}
+.pick[hidden]{display:none}
+.pbox{background:var(--sheet);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,36px);max-width:640px;width:100%;box-shadow:0 20px 60px #0006}
+.pbox h2{margin:0 0 4px;font-size:clamp(28px,4vw,38px);line-height:1.1}.pbox>p{margin:0 0 18px}
+.pchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pc{border:3px solid var(--line);border-radius:24px;background:var(--soft);color:var(--ink);padding:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:inherit}
+.pc[aria-pressed=true]{border-color:var(--coral)}
+.pc svg{width:88px;height:88px}.pc b{font:700 22px Fredoka,sans-serif}.pc span{font-size:15px}
+.pnote{font-size:14px;opacity:.8;margin:16px 0 0}
+@media(max-width:480px){.pchoices{grid-template-columns:1fr}.pc{flex-direction:row;text-align:left}.pc svg{width:56px;height:56px;flex:none}}
+.scrim{position:fixed;inset:0;background:#1b141099;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(540px,100%);background:var(--sheet);color:var(--ink);z-index:11;transform:translateX(100%);transition:transform .3s;overflow-y:auto;box-shadow:-10px 0 40px #0004}
+.sheet.open{transform:none}
+.art{position:relative;padding:18px;display:grid;place-items:center;min-height:240px}
+.art svg{width:min(320px,88%);height:auto}
+.art.ph{padding:0;min-height:0;display:block;background:#2b1a0b}
+.art.ph img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover}
+.art.ph.fit img{object-fit:contain;background:#f3efe8;padding:8px 56px 8px 8px}
+.pcap{margin:0;padding:7px 24px 0;font-size:13px;line-height:1.4;opacity:.8}
+.pcap a{color:inherit;text-underline-offset:2px}
+.s{border-radius:6px;transition:background-color .2s,box-shadow .2s}
+.s.on{background:#ffe27a;color:#2b1d00;box-shadow:0 0 0 3px #ffe27a}
+.vbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 15px Fredoka,sans-serif;margin:-6px 0 14px}
+.vbox select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 8px;max-width:100%}
+.spd{display:inline-flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.spd button{border:0;border-radius:999px;min-height:38px;padding:4px 14px;font:600 15px Fredoka,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.spd button[aria-pressed=true]{background:var(--coral);color:#fff}
+.close{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#ffffffd8;color:#2b1a0b;font:700 22px Fredoka,sans-serif;cursor:pointer}
+.body{padding:6px 24px 32px}
+.body h2{font-size:clamp(30px,5vw,40px);line-height:1.05;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.where{display:inline-flex;align-items:center;gap:6px;font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;background:var(--soft)}.where svg{width:20px;height:20px}
+.body p{font-size:20px;line-height:1.6;margin:0 0 14px}
+.pn{background:light-dark(#eef3ff,#1f2738);border-radius:18px;padding:12px 16px;margin:6px 0 16px;font-size:16px}.pn b{font-family:Fredoka,sans-serif}
+.wow{background:#fff3d6;color:#3d2a00;border-radius:20px;padding:14px 18px;margin:16px 0}
+.wow b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.size{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:20px;padding:14px 18px;font-size:17px}
+.size b{font-family:Fredoka,sans-serif;white-space:nowrap}
+.ready{margin:16px 0;border:2px dashed var(--line);border-radius:20px;padding:4px 16px}
+.ready summary{cursor:pointer;font:600 18px Fredoka,sans-serif;padding:10px 0;min-height:44px}
+.ready summary small{display:block;font:500 14px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+.ready p{font-size:18px}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.next h3{font-size:20px;margin:18px 0 8px}
+.next div{display:flex;flex-wrap:wrap;gap:8px}
+.src{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:15px}
+.src h3{font-size:17px;margin:0 0 6px}
+.src ul{margin:0;padding-left:20px}.src li{margin:4px 0}
+.src a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+</style>
+</head>
+<body class="le">
+<header class="top">
+  <p class="brand"><b>Wowee</b> <span>The Explorer's Encyclopedia</span></p>
+  <h1>History</h1>
+  <p class="lede">Walk forward through time, from the very first people to the pharaohs of Egypt. Tap any era or picture to read about it.</p>
+  <ul class="worlds" aria-label="Worlds">
+    <li><a class="chip" href="https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny" target="_blank" rel="noopener">The Ocean</a></li>
+    <li><a class="chip" href="https://claude.ai/code/artifact/8a618f25-7445-45a6-9710-44beee86bb92" target="_blank" rel="noopener">Long Ago</a></li>
+    <li class="chip on">History</li>
+    <li class="chip">Space <small>soon</small></li>
+    <li class="chip">Tiny World <small>soon</small></li>
+    <li class="chip">World Atlas <small>soon</small></li>
+    <li class="chip">Animals <small>soon</small></li>
+  </ul>
+  <div class="acts">
+    <button class="btn alt lvl" id="lvlbtn" type="button"></button>
+    <button class="btn" id="wander" type="button">Wander somewhere new</button>
+    <a class="btn alt" href="#quiz-time">Take the quiz</a>
+    <button class="btn alt tog" id="sndbtn" type="button" aria-pressed="true">Sounds on</button>
+    <button class="btn alt tog" id="firebtn" type="button" aria-pressed="false">Campfire off</button>
+    <div class="log"><span id="logtxt">Explorer's log</span><span class="dots" id="dots"></span></div>
+  </div>
+  <svg class="edge" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 L120 8 L260 18 L420 6 L600 16 L760 7 L930 17 L1080 9 L1200 15 V30 H0Z" fill="#7a3b1d"/></svg>
+</header>
+<main id="time" aria-label="History timeline"></main>
+<section class="soon" aria-labelledby="soon-h">
+  <h2 id="soon-h">Further along the path</h2>
+  <p>These eras are on the way. Keep walking soon!</p>
+  <ol class="path" id="path"></ol>
+</section>
+<section class="floor" id="quiz-time">
+  <div class="quiz" aria-live="polite">
+    <h2>History quiz</h2>
+    <div id="quiz"></div>
+  </div>
+  <div class="grown" id="grown-ups">
+    <h2>A note for grown-ups</h2>
+    <p>History has hard parts. Wowee tells the truth about them in a way that fits your child's age.</p>
+    <ul>
+      <li><b>You pick the reading level.</b> Little Explorer (about 6 to 8) gets the gentler parts of each era. Trailblazer (about 9 to 12) adds harder topics, like slavery in the ancient world and harsh ancient laws. Nothing about your child is collected; the choice is saved only on this device.</li>
+      <li><b>Honest, not graphic.</b> Hard events are named plainly, with no gory detail and no upsetting images. Articles explain why things happened and what changed after.</li>
+      <li><b>Extra detail is opt-in.</b> Some Trailblazer articles have a "When you're ready to learn more" section, closed by default and best read together. A few have a short note for you at the top.</li>
+      <li><b>Everyone's history.</b> Eras give fair space to Africa, Asia, the Middle East, the Americas and Oceania, not just Europe.</li>
+    </ul>
+  </div>
+  <p class="credits">Articles are written for young readers by Claude. Every fact was checked against trusted sources like the Smithsonian, the Metropolitan Museum of Art, the British Museum, the Penn Museum, the Louvre, Harvard University's Digital Giza project, the U.S. Geological Survey and peer-reviewed journals, and each article lists its sources. Photos come from the Met's Open Access program (CC0), NASA and the National Park Service (public domain), and from photographers who shared them under Creative Commons; each photo shows its credit and license. Cards without photos use simple drawings. Sound effects are made by the page itself; they are not real recordings.</p>
+</section>
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-h" hidden>
+  <div class="pbox">
+    <h2 id="pick-h">Who's exploring today?</h2>
+    <p>A grown-up can pick the reading level. You can change it any time.</p>
+    <div class="pchoices">
+      <button class="pc" type="button" data-lv="le"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-le"></svg><div><b>Little Explorer</b><br><span>About ages 6 to 8. Short and gentle.</span></div></button>
+      <button class="pc" type="button" data-lv="tb"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-tb"></svg><div><b>Trailblazer</b><br><span>About ages 9 to 12. More detail and harder topics.</span></div></button>
+    </div>
+    <p class="pnote">Wowee doesn't ask for a name or age. This choice stays on this device. <a href="#grown-ups" id="pick-more" style="color:inherit">How we handle hard history</a></p>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="atitle" hidden></aside>
+<script>
+{
+const ERAS=[
+{id:'first-people',n:1,k:'e1',name:'First people',when:'3 million to 6,000 years ago',hook:'Long before cities, people lived in small groups, made stone tools, tamed fire and spread across the whole world.',
+ text:{le:['The story of people starts in Africa. Our kind of human, called Homo sapiens (say it: HOH-moh SAY-pee-enz), lived there at least 300,000 years ago.','There were no cities, shops or farms yet. People found food by gathering plants and hunting animals, and they moved from place to place.','Little by little, people made better tools, learned to use fire, painted pictures and spread across the world.'],
+  tb:['Our species, Homo sapiens, appeared in Africa at least 300,000 years ago. Fossils from a site called Jebel Irhoud (say it: JEH-bel ear-HOOD) in Morocco show this.','For almost all of human history, people lived as hunter-gatherers: small groups who hunted, fished and gathered wild plants, moving with the seasons.','Older human relatives had already been making stone tools for millions of years. Our species added art, jewelry, long-distance trade and journeys to every continent except Antarctica.','This long stretch of time is called the Old Stone Age, or the Paleolithic (say it: pay-lee-oh-LITH-ik), which means "old stone."']},
+ wow:{le:'Every person alive today, in every country, is part of one big human family that started in Africa.',tb:'All living people share about 99.9 percent of their DNA. The differences between us are tiny.'},
+ size:['How long ago?','300,000 years is a very long time. If each grandparent was born about 25 years before their grandchild’s parent, that is about 12,000 generations of grandparents!'],
+ src:[['Smithsonian Human Origins: Homo sapiens','https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens'],['Smithsonian Human Origins: Our species arose at least 300,000 years ago','https://humanorigins.si.edu/research/whats-hot-human-origins/our-species-arose-least-300000-years-ago'],['Smithsonian Human Origins: One species, living worldwide','https://humanorigins.si.edu/evidence/genetics/one-species-living-worldwide']],
+ kids:['out-of-africa','cave-art','tools','fire','farms','species','journeys','how-we-know']},
+{id:'mesopotamia',n:2,k:'e2',name:'Mesopotamia',when:'About 5,500 to 2,500 years ago',hook:'The land between two rivers, where people built the first cities, used wheels and invented writing.',
+ text:{le:['Mesopotamia (say it: mess-uh-puh-TAY-mee-uh) means "the land between the rivers." The two rivers are the Tigris and the Euphrates (say it: yoo-FRAY-teez).','Today, most of this land is in the country of Iraq, with parts in Syria and Turkey.','The rivers gave water for farms. With lots of food, villages grew into the first big cities in the world.','People here invented writing, used wheels and built giant temple towers.'],
+  tb:['Mesopotamia (say it: mess-uh-puh-TAY-mee-uh) means "the land between the rivers": the Tigris and the Euphrates (say it: yoo-FRAY-teez). Most of it is in today’s Iraq, with parts in Syria and Turkey.','Mesopotamia was never one country. It was a land of many city-states, kingdoms and empires that rose and fell over 3,000 years: the Sumerians, Akkadians, Babylonians and Assyrians, among others.','Historians often count years as BCE, which means "before the Common Era." The bigger the BCE number, the longer ago it was. Uruk grew into a city around 3500 BCE.','In 539 BCE, the Persian king Cyrus the Great took the city of Babylon, and Mesopotamia became part of the Persian Empire.']},
+ wow:'The Mesopotamians counted in 60s. That is why there are 60 minutes in an hour and 60 seconds in a minute!',
+ size:['How long ago?','The first cities grew about 5,500 years ago. That is about 220 generations of grandparents ago.'],
+ src:[['The Met: Mesopotamia, 8000–2000 B.C.','https://www.metmuseum.org/toah/ht/02/wam.html'],['The Met: Uruk, the first city','https://www.metmuseum.org/essays/uruk-the-first-city'],['Scientific American: Why are there 60 minutes in an hour?','https://www.scientificamerican.com/article/experts-time-division-days-hours-minutes/']],
+ kids:['cities','wheel','cuneiform','ziggurat','hammurabi','kings','slavery']},
+{id:'ancient-egypt',n:3,k:'e3',name:'Ancient Egypt',when:'About 5,100 to 2,050 years ago',hook:'A kingdom along the Nile River, famous for pyramids, picture-writing, pharaohs and mummies.',
+ text:{le:['Ancient Egypt grew up along the Nile River in northeast Africa.','For about 3,000 years, Egypt was ruled by kings and queens called pharaohs (say it: FAIR-ohz).','The Egyptians built giant pyramids, wrote with pictures and made mummies.','Many of their temples, statues and tombs are still standing today.'],
+  tb:['Ancient Egypt grew up along the Nile River in northeast Africa. Around 3100 BCE, Upper and Lower Egypt were joined into one kingdom.','Historians split Egypt’s long story into the Old, Middle and New Kingdoms, with times of disorder in between.','Egypt was closely connected to its neighbors, especially Nubia (say it: NOO-bee-uh) to the south, in today’s Sudan. Nubian kingdoms traded with Egypt, fought it and, for a time, ruled it.','Egypt’s kingdom ended in 30 BCE, when Rome took over after the death of Cleopatra.']},
+ wow:'Ancient Egypt lasted so long that Cleopatra lived closer in time to us than to the building of the Great Pyramid!',
+ size:['How long ago?','Egypt became one kingdom about 5,100 years ago, and its pharaohs ruled for about 3,000 years.'],
+ src:[['British Museum: Timeline of ancient Egypt','https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt'],['The Met: Egypt in the Old Kingdom','https://www.metmuseum.org/essays/egypt-in-the-old-kingdom-ca-2649-2150-b-c'],['The Met: The land of Nubia','https://www.metmuseum.org/essays/nubia']],
+ kids:['nile','pyramids','hieroglyphs','mummies','pharaohs','mummy-making','builders','cleopatra']}
+];
+
+const C={
+'out-of-africa':{name:'Out of Africa',snd:'wind',
+ le:{text:['For a long time, all people lived in Africa.','Then, little by little, some groups walked to new places. They did not plan one big trip. Each group just moved a bit farther, looking for food and water.','Over thousands of years, their children and grandchildren reached Asia, Australia, Europe and, much later, the Americas.','Moving to live in a new land is called migration (say it: my-GRAY-shun).'],
+  wow:'People crossed the sea to reach Australia more than 50,000 years ago, long before anyone had maps!'},
+ tb:{text:['Homo sapiens first lived only in Africa. Some early groups left and did not last, but a big wave spread out about 60,000 years ago. Nearly everyone outside Africa today comes from it.','Nobody made the whole journey. Groups moved a little at a time, over many generations, following animals, water and changing weather.','People reached Australia at least 50,000 years ago, and maybe as early as 65,000 years ago. Aboriginal and Torres Strait Islander peoples have one of the oldest living cultures on Earth.','Later, people spread into the Americas and, much later still, across the islands of the Pacific.'],
+  wow:'To reach Australia, the first Australians had to cross open sea, so they must have built boats or rafts. That makes them some of the first sailors in history.'},
+ size:['How far?','From Africa to the tip of South America is more than 25,000 km (15,000 miles) over land. That is like crossing the United States more than five times!'],
+ next:['journeys','species','cave-art'],
+ src:[['Smithsonian Human Origins: Homo sapiens','https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens'],['National Museum of Australia: Evidence of first peoples','https://www.nma.gov.au/defining-moments/resources/evidence-of-first-peoples'],['Nature: Human occupation of northern Australia by 65,000 years ago','https://www.nature.com/articles/nature22968']]},
+'cave-art':{name:'Cave art',snd:'sparkle',
+ le:{text:['Long ago, people painted pictures on cave walls and rocks.','They painted animals like pigs, horses and buffalo. They also blew paint around their hands to make hand outlines, called stencils.','Their paint was made from colored earth, called ochre (say it: OH-ker), mixed with water or fat.','Cave art has been found all over the world, from Indonesia to Argentina to France.'],
+  wow:'The oldest cave art ever found is the outline of a hand on a cave wall in Indonesia. It is at least 67,800 years old!'},
+ tb:{text:['Rock art is one of the oldest signs of human imagination. It shows that people long ago could think in symbols and share stories through pictures.','In 2026, scientists reported a hand stencil on Muna island in Indonesia that is at least 67,800 years old. On nearby Sulawesi (say it: soo-luh-WAY-see), the painting of a wild pig in the photo is at least 45,500 years old.','Famous painted caves in Europe include Chauvet and Lascaux (say it: lass-KOH) in France. In Argentina, the Cave of the Hands has hundreds of hand stencils made more than 9,000 years ago.','How do scientists date the paint? They measure thin mineral crusts that grew on top of it, which act like a natural clock. The paint must be older than the crust on top.'],
+  wow:'Scientists found that the Sulawesi pig painting is part of a scene with other pigs, so it may be one of the oldest stories ever told in pictures.'},
+ size:['How old?','The pig painting in the photo is at least 45,500 years old, about ten times older than the Great Pyramid of Egypt.'],
+ next:['tools','out-of-africa','how-we-know'],
+ src:[['Smithsonian Magazine: 67,800-year-old hand stencil may be the oldest rock art','https://www.smithsonianmag.com/smart-news/can-you-see-the-faded-outline-of-a-hand-archaeologists-say-this-67800-year-old-stencil-may-be-the-worlds-oldest-known-rock-art-180988054/'],['Smithsonian Magazine: 45,000-year-old pig painting','https://www.smithsonianmag.com/science-nature/45000-year-old-pig-painting-indonesia-may-be-oldest-known-animal-art-180976748/'],['Science Advances: Oldest cave art found in Sulawesi','https://www.science.org/doi/10.1126/sciadv.abd4648']]},
+tools:{name:'First tools',snd:'knap',
+ le:{text:['The very first tools were made of stone.','People hit one rock against another to knock off sharp flakes. The flakes could cut meat, scrape animal skins and chop plants.','Later, people made a bigger tool shaped like a teardrop, called a hand axe. It was like a Stone Age pocket knife!','People who study old tools and other things left behind long ago are called archaeologists (say it: ar-kee-OL-uh-jists).'],
+  wow:'The oldest stone tools ever found are about 3.3 million years old. They come from Kenya, and they are older than our own kind of human!'},
+ tb:{text:['Stone tools are the oldest technology we know about. The earliest, from Lomekwi (say it: loh-MEK-wee) in Kenya, are about 3.3 million years old.','Around 2.6 million years ago, early humans made simple sharp flakes and choppers. Scientists call this the Oldowan (say it: OLE-duh-wun) style, after Olduvai Gorge in Tanzania.','About 1.76 million years ago, hand axes appeared. They were carefully shaped on both sides, which shows planning and skill. This style is called Acheulean (say it: uh-SHOO-lee-un).','Making a hand axe takes lots of practice. Some scientists think that teaching these skills may have helped language develop.'],
+  wow:'Hand axes were made for more than a million years, across Africa, Asia and Europe. No other tool design has lasted so long.'},
+ size:['How big?','A hand axe like the one in the photo, from Olduvai Gorge, fits in a grown-up’s hand.'],
+ next:['fire','how-we-know','cave-art'],
+ src:[['Smithsonian Human Origins: Early Stone Age tools','https://humanorigins.si.edu/evidence/behavior/stone-tools/early-stone-age-tools'],['Nature: 3.3-million-year-old stone tools from Lomekwi 3, Kenya','https://www.nature.com/articles/nature14464'],['Stony Brook University: Earliest evidence of stone tool making','https://news.stonybrook.edu/newsroom/press-release/general/150520stonetools/']]},
+fire:{name:'Taming fire',snd:'crackle',
+ le:{text:['Fire was one of the most useful things early humans ever learned to use.','Fire kept people warm at night and helped keep wild animals away.','It let people cook food. Cooked food is softer and easier to chew, and it gives the body more energy.','Sitting around a fire, people could share food and tell stories after dark.'],
+  wow:'Ash and burned bones deep in Wonderwerk Cave in South Africa show that early humans used fire there about one million years ago.'},
+ tb:{text:['Nobody knows exactly when people first controlled fire. Wildfires happen naturally, so scientists look for clues that fire was used on purpose, in one place, again and again.','Some of the strongest early evidence comes from Wonderwerk Cave in South Africa. Tiny bits of ash and burned bone show that fires burned inside the cave about one million years ago.','By about 400,000 years ago, using fire had become common in many places.','Cooking changed us. Some scientists think eating cooked food helped our ancestors grow bigger brains and smaller teeth.'],
+  wow:'Fire was first tamed by older relatives of ours, like Homo erectus (say it: HOH-moh ee-REK-tus). Our own species learned it from a very long family tradition.'},
+ size:['How long ago?','One million years ago is so long ago that our own kind of human did not exist yet.'],
+ next:['tools','farms','species'],
+ src:[['PNAS: Evidence of fire at Wonderwerk Cave, South Africa','https://www.pnas.org/doi/10.1073/pnas.1117620109'],['University of Toronto: Humans used fire a million years ago','https://www.utoronto.ca/news/humans-used-fire-million-years-ago'],['PNAS: Middle Pleistocene fire use','https://www.pnas.org/doi/10.1073/pnas.2101108118']]},
+farms:{name:'First farms',snd:'pluck',
+ le:{text:['For a very long time, people found all their food in the wild.','Then, about 11,000 years ago, people began planting seeds and caring for animals. This is called farming, or agriculture (say it: AG-rih-kul-cher).','Farming started in many places on its own: wheat in the Middle East, rice and millet in China, corn in Mexico, and sorghum in Africa.','Farmers could stay in one place, so they built the first villages.'],
+  wow:'Corn came from a wild grass called teosinte (say it: tay-oh-SIN-tay). Its tiny ears were about as long as your finger!'},
+ tb:{text:['The change to farming is called the Neolithic (say it: nee-oh-LITH-ik) Revolution, from "new stone." It was not sudden. It took thousands of years.','Farming began on its own in several places: the Fertile Crescent of the Middle East (wheat, barley, goats and sheep), China (rice and millet), Mexico (corn and squash), the Andes (potatoes), New Guinea (bananas and taro) and parts of Africa (sorghum).','Villages grew. Çatalhöyük (say it: cha-TAHL-hoo-yook) in Turkey, shown in the photo, had thousands of people about 9,000 years ago. Its houses were packed so close together that people walked across the roofs and climbed in through the top.','Farming fed more people, but the work was hard, and sickness spread more easily in crowded villages. Stored food also let some people become richer and more powerful than others.'],
+  wow:'At Çatalhöyük there were no streets at all. The rooftops were the sidewalks!'},
+ size:['How long ago?','About 11,000 years ago. That sounds old, but for more than 95 out of every 100 years that our kind of human has lived, there were no farms at all.'],
+ next:['cities','fire','nile'],
+ src:[['The Met: Neolithic Period in China','https://www.metmuseum.org/essays/neolithic-period-in-china'],['Smithsonian Magazine: What ancient maize can tell us','https://www.smithsonianmag.com/smithsonian-institution/ancient-maize-thousands-years-civilization-america-180970543/'],['Smithsonian Magazine: Taming the wild banana','https://www.smithsonianmag.com/arts-culture/taming-the-wild-banana-33985103/'],['UNESCO: Neolithic Site of Çatalhöyük','https://whc.unesco.org/en/list/1405/']]},
+species:{name:'Other kinds of humans',tbOnly:1,snd:'wind',
+ tb:{text:['For most of the past, our species was not alone. Several kinds of humans lived on Earth at the same time.','Neanderthals (say it: nee-AN-der-tawls) lived in Europe and western Asia. They were strong, skilled hunters who made tools, used fire and looked after injured members of their group.','Denisovans (say it: deh-NEE-soh-vunz) are known mostly from a few bones and teeth, and from their DNA. A small kind of human, Homo floresiensis (say it: flor-eh-zee-EN-sis), lived on an island in Indonesia.','When Homo sapiens met these groups, they sometimes had children together. People with family roots outside Africa carry about 2 percent Neanderthal DNA.','By about 40,000 years ago, the Neanderthals had disappeared. Scientists are still studying why.'],
+  wow:'For a long time, nobody knew what Denisovans looked like. In 2025, scientists matched a skull found in Harbin, China, to them, so now they finally have a face.'},
+ size:['How long ago?','Neanderthals and our species shared the Earth for thousands of years, until about 40,000 years ago.'],
+ next:['how-we-know','out-of-africa','journeys'],
+ src:[['Natural History Museum, London: Who were the Neanderthals?','https://www.nhm.ac.uk/discover/who-were-the-neanderthals.html'],['Natural History Museum, London: Denisovans finally have a face','https://www.nhm.ac.uk/discover/denisovans.html'],['Smithsonian Human Origins: Ancient DNA and Neanderthals','https://humanorigins.si.edu/evidence/genetics/ancient-dna-and-neanderthals']]},
+journeys:{name:'Ice Age journeys',tbOnly:1,snd:'steps',
+ tb:{text:['During the last Ice Age, huge sheets of ice covered much of the north. So much water was frozen that the sea was far lower than it is today.','The low sea uncovered land. A wide land bridge called Beringia (say it: ber-IN-jee-uh) joined Siberia and Alaska, and people crossed into the Americas by land and along the coast.','Fossil footprints at White Sands in New Mexico, shown in the photo, prove that people were walking there 21,000 to 23,000 years ago, during the Ice Age.','Not every journey was on foot. To reach Australia, people crossed open sea, and much later Polynesian sailors found islands all across the Pacific.'],
+  wow:'Many of the White Sands footprints were made by children and teenagers. One trail even shows where a grown-up carried a small child for a while.'},
+ size:['How much lower?','The sea was about 120 meters (400 feet) lower than today, deeper than a 30-story building is tall.'],
+ next:['out-of-africa','how-we-know','species'],
+ src:[['USGS: Study confirms age of oldest fossil human footprints in North America','https://www.usgs.gov/news/national-news-release/study-confirms-age-oldest-fossil-human-footprints-north-america'],['National Park Service: About Beringia','https://www.nps.gov/subjects/beringia/about.htm'],['Smithsonian Magazine: Tracking humans’ first footsteps in North America','https://www.smithsonianmag.com/history/tracking-humans-first-foootsteps-north-america-180984292/']]},
+'how-we-know':{name:'How we know',tbOnly:1,snd:'tap',
+ tb:{text:['Nobody wrote books in the Stone Age, so how do we know any of this? Scientists work like detectives, using different kinds of clues.','Fossils (say it: FOSS-ulz) are bones and teeth that have turned to stone. Their shape tells us how a person walked, chewed and grew.','Artifacts (say it: AR-tih-facts) are things people made, like tools, beads and paintings. Where they are found tells us how people lived.','Dating methods measure how certain atoms slowly change over time, like a natural clock. Radiocarbon dating works for things up to about 50,000 years old.','Ancient DNA can be read from very old bones. In 2022, Svante Pääbo (say it: SVAHN-teh PAY-boh) won a Nobel Prize for reading the DNA of Neanderthals.'],
+  wow:'The skull in the photo belonged to a child who lived in South Africa almost 2 million years ago. It belongs to a relative of ours called Australopithecus sediba (say it: aw-struh-loh-PITH-uh-kus seh-DEE-buh).'},
+ size:['How far back?','Radiocarbon dating reaches back about 50,000 years. For older things, scientists use other natural clocks found in volcanic rock and minerals.'],
+ next:['species','tools','cave-art'],
+ src:[['Smithsonian Human Origins: Dating','https://humanorigins.si.edu/evidence/dating'],['Smithsonian Human Origins: Australopithecus sediba','https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-sediba'],['Nobel Prize: Physiology or Medicine 2022','https://www.nobelprize.org/prizes/medicine/2022/advanced-information/']]},
+
+cities:{name:'The first cities',snd:'drum',
+ le:{text:['A city is a place where lots and lots of people live close together.','One of the very first cities was Uruk (say it: OO-rook), in Mesopotamia. About 5,000 years ago, it was the biggest city in the world.','In a city, not everyone had to farm. Some people became bakers, builders, potters, weavers and priests.','Cities had walls, temples, markets and canals that carried river water to the fields.'],
+  wow:'Old stories said Uruk’s giant city wall was built by a hero king named Gilgamesh (say it: GIL-guh-mesh)!'},
+ tb:{text:['Uruk, in southern Mesopotamia, is often called the first city. Around 3200 BCE it was the largest settlement in the region, and perhaps in the world.','Cities needed organizing. Temples collected grain, paid workers in food and kept careful records. Keeping those records helped lead to the invention of writing.','Cities also brought new problems: crowding, fights over water and land, and big gaps between rich and poor.','Other early cities grew up on their own in Egypt, in the Indus Valley (in today’s Pakistan and India) and in China.'],
+  wow:'The Epic of Gilgamesh, about a king of Uruk, is one of the oldest stories ever written down.'},
+ size:['How long ago?','Uruk was a busy city about 5,000 years ago, before the pyramids of Egypt were built.'],
+ next:['cuneiform','ziggurat','farms'],
+ src:[['The Met: Uruk, the first city','https://www.metmuseum.org/essays/uruk-the-first-city'],['The Met: Art of the first cities','https://metmuseum.org/toah/hd/trdm/hd_trdm.htm'],['Penn Museum Expedition: A new story of Sumer’s first cities','https://www.penn.museum/documents/publications/expedition/65-1/sumers_first_cities.pdf']]},
+wheel:{name:'The wheel',snd:'rumble',
+ le:{text:['Can you imagine a world with no wheels? For most of history, there weren’t any!','People in Mesopotamia were among the first to use wheels, about 5,500 years ago.','Some of the first wheels were not for moving at all. Potters used a spinning wheel, called a potter’s wheel, to shape clay pots.','Later, people put wheels on carts and wagons, pulled by oxen and donkeys, to carry heavy loads.'],
+  wow:'The first cart wheels were solid wood, with no spokes. Wheels with spokes came later and were much lighter.'},
+ tb:{text:['The wheel looks simple, but it was hard to invent. The tricky part was the axle: the rod in the middle, which has to be smooth and fit just right.','Potters in Mesopotamia used turning wheels to shape clay. Wheeled carts appear in Mesopotamia and nearby lands between about 3500 and 3000 BCE. Experts still debate exactly where cart wheels were first made.','Some of the earliest pictures of wheeled vehicles come from the city of Ur, on a decorated box called the Standard of Ur.','Around 2000 BCE, lighter wheels with spokes made fast chariots possible, which changed travel and war across Asia, Africa and Europe.'],
+  wow:'Wheels were invented after people had already learned to farm, make pottery and build towns. Sometimes the simplest-looking ideas take the longest.'},
+ size:['How long ago?','About 5,500 years ago, around the same time that writing was invented, also in Mesopotamia.'],
+ next:['cities','cuneiform','pyramids'],
+ src:[['Smithsonian Magazine: A salute to the wheel','https://www.smithsonianmag.com/science-nature/a-salute-to-the-wheel-31805121/'],['Penn Museum: An early potter’s wheel','https://www.penn.museum/sites/journal/881/'],['Smarthistory: Standard of Ur','https://smarthistory.org/standard-of-ur-2/']]},
+cuneiform:{name:'Writing on clay',snd:'tap',
+ le:{text:['People in Mesopotamia invented one of the first kinds of writing in the world, about 5,000 years ago.','They pressed a cut reed into soft clay to make little wedge-shaped marks. This wedge-writing is called cuneiform (say it: kyoo-NEE-uh-form).','At first, writing was for counting things, like sheep and jars of barley. Later, people wrote letters, laws, stories and even school homework!','When the clay dried, the writing stayed. That is why we can still read some of it today.'],
+  wow:'Kids went to school to learn cuneiform. The tablet in the photo is a real school exercise. Learning to be a writer, called a scribe, took years.'},
+ tb:{text:['Cuneiform (say it: kyoo-NEE-uh-form) began in Uruk around 3200 BCE, as a way for temple officials to keep track of grain, animals and workers.','The first signs were little pictures. They soon became wedge-shaped marks that stood for words and sounds. The script was used for more than 3,000 years and for many languages, including Sumerian and Akkadian.','Writing was also invented separately in Egypt, China and Mesoamerica. It is one of the few big inventions that people made more than once, from scratch.','Hundreds of thousands of clay tablets have been found, and many still have not been read.'],
+  wow:'Scribes (say it: SKRYBZ) trained for years. School tablets show students copying the same signs over and over, just like handwriting practice today.'},
+ size:['How big?','Many clay tablets were small enough to hold in one hand, about the size of a phone.'],
+ next:['hieroglyphs','cities','hammurabi'],
+ src:[['The Met: The origins of writing','https://www.metmuseum.org/essays/the-origins-of-writing'],['British Museum: How to write cuneiform','https://www.britishmuseum.org/blog/how-write-cuneiform'],['Smarthistory: Cuneiform','https://smarthistory.org/cuneiform/']]},
+ziggurat:{name:'Ziggurats',snd:'pluck',
+ le:{text:['A ziggurat (say it: ZIG-oo-rat) is a giant tower built in steps, like a huge staircase.','It was made of millions of mud bricks. On top stood a temple for the city’s god.','People believed their god lived in the city and looked after it.','One famous ziggurat is in the old city of Ur, in Iraq. Part of it is still standing after more than 4,000 years!'],
+  wow:'Ziggurats were not tombs like pyramids. They were giant platforms that lifted a temple up toward the sky.'},
+ tb:{text:['Ziggurats were the center of religious life in Mesopotamian cities. Each city had its own main god. Ur’s was Nanna, the moon god.','The Ziggurat of Ur was built around 2100 BCE by King Ur-Nammu (say it: oor-NAH-moo). It had a solid core of mud brick, covered with baked bricks set in bitumen, a natural tar, to keep out the rain.','Most people probably never climbed to the shrine at the top. That was a place for priests and the king.','In the 1920s and 1930s, a team led by Leonard Woolley, with hundreds of local Iraqi workers, dug at Ur for the British Museum and the Penn Museum.'],
+  wow:'The front of the Ziggurat of Ur was restored in the 1980s, so visitors can still climb its great staircase today.'},
+ size:['How big?','Its base was about 64 by 46 meters (210 by 150 feet), and it may once have been about 30 meters (100 feet) tall, like a 10-story building.'],
+ next:['cities','pyramids','kings'],
+ src:[['Smarthistory: Ziggurat of Ur','https://smarthistory.org/ziggurat-of-ur/'],['The Met: Ur, the ziggurat','https://www.metmuseum.org/essays/ur-the-ziggurat'],['Penn Museum: The Ziggurat of Ur','https://www.penn.museum/sites/journal/1235/']]},
+hammurabi:{name:'Hammurabi’s laws',tbOnly:1,snd:'drum',
+ tb:{text:['Hammurabi (say it: ham-oo-RAH-bee) was a king of Babylon who ruled from about 1792 to 1750 BCE.','Near the end of his rule, he had nearly 300 laws carved onto a tall black stone pillar, called a stele (say it: STEE-lee). At the top, he stands before Shamash, the god of justice.','The laws covered everyday life: trade, wages, rent, farming, families, theft and damage. Many begin "If a man…" and then say what must happen.','Some punishments followed "an eye for an eye": if you injured someone, you got the same injury. But the laws did not treat everyone the same. Hurting a rich person was punished more harshly than hurting a poor or enslaved person.','Hammurabi was not the first lawmaker. Older law collections exist, but his stele is the most complete and famous.'],
+  wow:'The stele was carved so everyone could see the king’s laws. Today it stands in the Louvre museum in Paris.'},
+ more:['Many punishments in the laws were very harsh. The death penalty was listed for crimes like stealing from a temple or helping an enslaved person escape. Other punishments included cutting off a hand.','Historians debate how often these laws were really used. They may have been more of a statement about the king’s justice than a rulebook judges followed.','Today, many countries say that everyone must be treated equally under the law. That idea took thousands of years to grow.'],
+ size:['How big?','About 2.25 meters (7 feet 4 inches) tall, taller than a doorway.'],
+ next:['kings','slavery','cuneiform'],
+ src:[['Louvre: The Code of Hammurabi','https://www.louvre.fr/en/the-code-of-hammurabi'],['Yale Law School Avalon Project: The Code of Hammurabi','https://avalon.law.yale.edu/ancient/hamcode.asp'],['Smarthistory: Law Code Stele of King Hammurabi','https://smarthistory.org/hammurabi-2/']]},
+kings:{name:'Kings and empires',tbOnly:1,snd:'drum',
+ tb:{text:['Early Mesopotamia was made of city-states. Each city ruled itself and the farms around it, and cities often fought over land and water.','Around 2300 BCE, Sargon of Akkad (say it: AK-ad) conquered the cities of Sumer and more. Many historians call his kingdom the world’s first empire: many peoples ruled by one king.','Later empires grew even bigger. Babylon rose under Hammurabi. The Assyrians (say it: uh-SEER-ee-unz) built a huge empire with a strong army and a great library of clay tablets at Nineveh.','Empires could bring roads, trade and shared laws. They were also built by war. Conquered cities were often destroyed, and whole communities were forced to move or pay heavy taxes.','In 539 BCE, Cyrus the Great of Persia captured Babylon, and Mesopotamia became part of an even larger empire.'],
+  wow:'When the Assyrian city of Nineveh burned, the fire baked many clay tablets in its library hard, which helped them survive for us to read.'},
+ size:['How big?','At its largest, the Assyrian Empire stretched from Egypt to Iran, more than 1,500 km (900 miles) across.'],
+ next:['hammurabi','cities','slavery'],
+ src:[['The Met: The Akkadian period','https://www.metmuseum.org/essays/the-akkadian-period-ca-2350-2150-b-c'],['The Met: Mesopotamia, 1000 B.C.–1 A.D.','https://www.metmuseum.org/toah/ht/04/wam.html'],['British Museum: Babylon teachers’ resource','https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf']]},
+slavery:{name:'Slavery in the ancient world',tbOnly:1,snd:'chime',
+ parent:'This article explains what slavery was and how it worked in ancient Mesopotamia and Egypt, in plain words and with no violent details. It could be a good one to read together and talk about afterward: why it happened, and why people today agree it is wrong.',
+ tb:{text:['Slavery is when people are treated as property. They are owned by someone else, made to work without pay and not free to leave. The people this happened to are called enslaved people.','Slavery existed in many ancient societies around the world, including Mesopotamia, Egypt, China, Greece, Rome and parts of the Americas.','In Mesopotamia, people could become enslaved in several ways. Some were captured in war. Some were sold because their family owed money. Some were born to enslaved parents.','Why did it happen? Rulers and rich families wanted more workers, wars produced captives, and the laws protected the owners’ power. Most people at the time did not question it.','Hammurabi’s laws show both sides. They treated enslaved people as property, but a family member sold to pay off a debt had to be set free after three years.','In ancient Egypt, the great pyramids were not built by enslaved people, but slavery did exist there, especially for prisoners of war.','What changed? Over many centuries, enslaved people and those who stood with them fought to end slavery. Today, the Universal Declaration of Human Rights says that no one shall be held in slavery, and it is against the law in every country.'],
+  wow:'Some enslaved people in Mesopotamia ran businesses, owned property and saved money to buy their own freedom.'},
+ size:['How long ago?','Laws about slavery appear in some of the oldest written records we have, from more than 4,000 years ago.'],
+ next:['hammurabi','builders','kings'],
+ src:[['Yale Law School Avalon Project: The Code of Hammurabi (law 117)','https://avalon.law.yale.edu/ancient/hamcode.asp'],['Harvard University, Digital Giza: Who built the pyramids? (FAQ)','https://giza.fas.harvard.edu/faq/'],['United Nations Human Rights: Universal Declaration of Human Rights, Article 4','https://www.ohchr.org/en/press-releases/2018/11/universal-declaration-human-rights-70-30-articles-30-articles-article-4']]},
+
+nile:{name:'The Nile',snd:'river',
+ le:{text:['The Nile is one of the longest rivers in the world. It flows north through Africa into the Mediterranean Sea.','Egypt gets almost no rain. Without the Nile, it would be all desert.','Every summer, the river flooded. When the water went down, it left rich black mud that was perfect for growing food.','Egyptians called their land Kemet (say it: KEM-et), "the black land," after this dark soil.'],
+  wow:'Look at the NASA photo, taken from space at night. The Nile glows like a ribbon of lights, because most people in Egypt still live along the river!'},
+ tb:{text:['The Nile has two main branches, the White Nile and the Blue Nile, which meet at Khartoum in Sudan.','The yearly flood, called the inundation (say it: in-un-DAY-shun), came from summer rains far south in the highlands of Ethiopia. Egyptians measured it to predict the harvest and set taxes.','The river was also Egypt’s highway. Boats could sail south with the wind and float north with the current, carrying stone, grain and people.','Since 1970, the Aswan High Dam has controlled the river, so the Nile no longer floods the way it did in ancient times.'],
+  wow:'Almost everyone in ancient Egypt lived on a thin green strip beside the river. Step out of it, and you were in the desert.'},
+ size:['How long?','About 6,650 km (4,130 miles). Driving that far nonstop at highway speed would take almost three days.'],
+ next:['pyramids','farms','pharaohs'],
+ src:[['British Museum: Life in ancient Egypt (visit resource)','https://www.britishmuseum.org/sites/default/files/2025-08/Life_in_ancient_Egypt_Visit_Resource.pdf'],['The Met: The Art of Ancient Egypt, a resource for educators','https://resources.metmuseum.org/resources/metpublications/pdf/The_Art_of_Ancient_Egypt_A_Resource_for_Educators.pdf']]},
+pyramids:{name:'Pyramids',snd:'wind',
+ le:{text:['The pyramids are giant tombs built for pharaohs. A tomb is a place where someone is buried.','The biggest is the Great Pyramid at Giza (say it: GEE-zuh), built for a king named Khufu (say it: KOO-foo) about 4,500 years ago.','It is made of more than two million stone blocks. Many of them weigh more than a car!','Egyptians believed a pyramid helped the king’s spirit rise up to join the sun god in the sky.'],
+  wow:'For more than 3,800 years, the Great Pyramid was the tallest building made by people anywhere on Earth!'},
+ tb:{text:['Egypt’s pyramids changed over time. The first, the Step Pyramid of King Djoser (say it: JOH-ser), was built about 2650 BCE and designed by an architect named Imhotep (say it: im-HOH-tep).','Builders then learned to make smooth sides. The Great Pyramid, built for Khufu around 2560 BCE, was covered in polished white limestone that shone in the sun.','Nobody knows every detail of how it was built, but evidence shows workers used copper tools, ramps, sledges and very careful planning. Its sides line up almost exactly with north, south, east and west.','Egypt is not the only place with pyramids. Kings and queens of Kush, in today’s Sudan, built about 200 smaller, steeper pyramids, more than Egypt ever did.'],
+  wow:'For more than 3,800 years, the Great Pyramid was the tallest building made by people anywhere on Earth!'},
+ size:['How tall?','It was first about 146 meters (481 feet) tall, about as tall as a 45-story building.'],
+ next:['builders','pharaohs','ziggurat'],
+ src:[['Smarthistory: Pyramid of Khufu','https://smarthistory.org/pyramid-of-khufu/'],['The Met: Egypt in the Old Kingdom','https://www.metmuseum.org/essays/egypt-in-the-old-kingdom-ca-2649-2150-b-c'],['Smithsonian Magazine: Sudan’s overlooked ancient civilization','https://www.smithsonianmag.com/travel/sudan-land-kush-meroe-ancient-civilization-overlooked-180975498/']]},
+hieroglyphs:{name:'Hieroglyphs',snd:'tap',
+ le:{text:['Ancient Egyptians wrote with little pictures. This picture-writing is called hieroglyphs (say it: HY-ruh-glifs).','Some pictures stood for things, like the sun or a bird. Others stood for sounds, the way our letters do.','There were hundreds of different signs! Owls, snakes, feet, eyes and water ripples were all part of the writing.','People wrote on temple walls, in tombs and on a kind of paper made from a river plant, called papyrus (say it: puh-PY-rus).'],
+  wow:'The owl hieroglyph stood for the sound "m." Can you see the owl in the photo?'},
+ tb:{text:['Hieroglyphs appeared around 3200 BCE, about the same time as cuneiform. Most experts think writing developed in Egypt on its own.','Hieroglyphs could be written left to right, right to left, or top to bottom. You read toward the faces of the people and animals.','For everyday writing, scribes used faster, joined-up scripts called hieratic (say it: hy-uh-RAT-ik) and, later, demotic (say it: dih-MOT-ik).','After the last hieroglyphs were carved, in 394 CE, people forgot how to read them for about 1,400 years.','The Rosetta Stone, found in 1799, has the same message in hieroglyphs, demotic and ancient Greek. Using it and other texts, Jean-François Champollion (say it: sham-pol-YON) cracked the code in 1822.'],
+  wow:'One big clue: the names of kings and queens were written inside ovals called cartouches (say it: kar-TOOSH-ez). Matching those names between languages helped unlock the code.'},
+ size:['How long?','Hieroglyphs were used for more than 3,000 years, until about 1,600 years ago.'],
+ next:['cuneiform','pharaohs','mummies'],
+ src:[['British Museum: How Egyptian hieroglyphs were decoded','https://www.britishmuseum.org/exhibitions/hieroglyphs-unlocking-ancient-egypt/egyptian-hieroglyphs-decipherment-timeline'],['British Museum: Eureka! Finding the key to ancient Egypt','https://www.britishmuseum.org/blog/eureka-finding-key-ancient-egypt'],['The Met: The origins of writing','https://www.metmuseum.org/essays/the-origins-of-writing']]},
+mummies:{name:'Mummies',snd:'chime',
+ le:{text:['Ancient Egyptians believed that after a person died, their spirit went on to a new life, called the afterlife.','They thought the spirit needed its body to come back to. So they carefully dried the body and wrapped it to keep it safe. A body kept this way is called a mummy.','Mummies were wrapped in long strips of linen cloth and placed in beautiful painted boxes called coffins.','Egyptians made animal mummies too, like cats, birds and even crocodiles!'],
+  wow:'Millions of animal mummies have been found in Egypt. The one in the photo is a cat, wrapped in a neat pattern of cloth strips.'},
+ tb:{text:['Egyptians believed each person had several spirit parts, such as the ka (life force) and the ba (personality). These parts needed a body to return to.','The very first Egyptian mummies were made by nature. Bodies buried in hot, dry sand dried out before they could decay.','Later, mummification (say it: mum-ih-fih-KAY-shun) became a careful skill. It was expensive, so kings and rich families got the most careful treatment, and poorer people were buried more simply.','Today, scientists use CT scanners to look inside mummies without unwrapping them, learning about people’s ages, health and food.'],
+  wow:'Millions of animal mummies have been found in Egypt, from cats to birds to crocodiles. Many were offerings to the gods.'},
+ size:['How long?','Making a mummy took about 70 days.'],
+ next:['mummy-making','pyramids','hieroglyphs'],
+ src:[['British Museum: Ancient Egyptian mummification (visit resource)','https://www.britishmuseum.org/sites/default/files/2025-08/Ancient_Egyptian_mummification_Visit_Resource.pdf'],['Smithsonian Magazine: Ask Smithsonian, how do you make a mummy?','https://www.smithsonianmag.com/smithsonian-institution/ask-smithsonian-how-do-you-make-mummy-180957059/'],['Penn Museum: The mummification process','https://www.penn.museum/documents/education/PM%20TS-Mummification%20Process.pdf']]},
+pharaohs:{name:'Pharaohs',snd:'pluck',
+ le:{text:['A pharaoh (say it: FAIR-oh) was a king or queen of ancient Egypt.','Egyptians believed the pharaoh was a link between the gods and the people, and helped keep the world in balance.','Most pharaohs were men, but some women ruled too. Hatshepsut (say it: hat-SHEP-soot), shown in this statue, was one of the most powerful.','Some pharaohs were very young. Tutankhamun (say it: toot-ahn-KAH-mun) became king when he was only about 9 years old!'],
+  wow:'Hatshepsut was sometimes shown wearing a pharaoh’s false beard, a sign of being king.'},
+ tb:{text:['The word pharaoh comes from an Egyptian phrase meaning "great house," the palace. Later it came to mean the king himself.','Pharaohs led the army, built temples and collected taxes, and they were seen as the son of the sun god, Ra.','Hatshepsut ruled from about 1479 to 1458 BCE. She first ruled for her young stepson, then had herself crowned pharaoh. She sent a famous trading trip to the land of Punt, probably on Africa’s Red Sea coast.','From about 2,700 years ago, kings from Kush (say it: KOOSH), in today’s Sudan, ruled Egypt as pharaohs. Taharqa (say it: tuh-HAR-kuh) was one of the best known.','Years after Hatshepsut died, someone tried to erase her name from her monuments. Historians think it may have been to make the line of male kings look unbroken.'],
+  wow:'Tutankhamun is famous today not because he was powerful, but because his tomb was found almost untouched in 1922, full of treasure.'},
+ size:['How long ago?','Hatshepsut ruled about 3,500 years ago.'],
+ next:['pyramids','cleopatra','hieroglyphs'],
+ src:[['The Met: Unearthing Hatshepsut, Egypt’s most powerful female pharaoh','https://www.metmuseum.org/perspectives/hatshepsut-female-pharaoh-egypt'],['The Met: The land of Nubia','https://www.metmuseum.org/essays/nubia'],['British Museum: Tutankhamun, ancient and modern perspectives','https://www.britishmuseum.org/visit/object-trails/tutankhamun-ancient-and-modern-perspectives']]},
+'mummy-making':{name:'How mummies were made',tbOnly:1,snd:'chime',
+ tb:{text:['Making a mummy was the job of special priests called embalmers (say it: em-BAH-merz). It took about 70 days.','First the body was washed. The embalmers took out the inside organs that would rot quickly, like the lungs, stomach, liver and intestines.','The heart was usually left in place, because Egyptians believed it held a person’s thoughts and would be weighed in the afterlife.','Then the body was covered in a natural salt called natron (say it: NAY-tron) for about 40 days to dry it out.','Last, it was rubbed with oils and resins and wrapped in many layers of linen, with lucky charms called amulets (say it: AM-yoo-lets) tucked between the layers.','The organs were dried too and often stored in four jars called canopic jars (say it: kuh-NOH-pik), each protected by a god. The jar in the photo is one of them.'],
+  wow:'Scientists tested old embalming bowls and found the recipes used tree resins brought from far away, some even from Southeast Asia!'},
+ more:['The brain was not thought to be important, so it was usually pulled out through the nose with a long hook and thrown away.','The other organs were taken out through a cut in the left side of the body.','Some people find these details a bit gross, and that is okay. It helps to remember that the embalmers did this work with great care and respect, so the person could live on in the afterlife.'],
+ size:['How long?','About 70 days: around 40 days drying in natron, then about 30 more for oiling and wrapping.'],
+ next:['mummies','pharaohs','pyramids'],
+ src:[['British Museum: What is mummification? Notes for teachers','https://www.britishmuseum.org/sites/default/files/2023-10/What_is_mummification_notes_for_teachers.pdf'],['Smithsonian Magazine: Ask Smithsonian, how do you make a mummy?','https://www.smithsonianmag.com/smithsonian-institution/ask-smithsonian-how-do-you-make-mummy-180957059/'],['Smithsonian Magazine: The surprising substances Egyptians used to mummify the dead','https://www.smithsonianmag.com/smart-news/the-surprising-substances-ancient-egyptians-used-to-mummify-the-dead-180981568/']]},
+builders:{name:'Who built the pyramids?',tbOnly:1,snd:'knap',
+ tb:{text:['For a long time, people told a story that the pyramids were built by enslaved people. Archaeologists have found that this is not true.','Near the pyramids at Giza, they dug up a town where the workers lived, with bakeries and places to sleep. Workers ate bread and lots of beef, sheep and goat.','Workers were buried in their own tombs right beside the pyramids, an honor enslaved people would not have been given. Some skeletons show broken bones that had healed, so injured workers got medical care.','A team of skilled stonemasons and builders worked all year. Many more farmers came to help in shifts, especially when their fields were underwater during the flood.','That does not mean everyone chose to come. Egyptians owed the state work as a kind of tax, so many were required to serve. They were fed and housed, but it was hard and dangerous work.'],
+  wow:'Work gangs gave themselves team names and painted them on the stones. One gang called itself "Friends of Khufu"!'},
+ size:['How many?','Archaeologists think about 20,000 to 25,000 people built the Great Pyramid, over about 20 years.'],
+ next:['pyramids','slavery','nile'],
+ src:[['Harvard University, Digital Giza: Frequently asked questions','https://giza.fas.harvard.edu/faq/'],['Harvard Magazine (via Digital Giza): Who built the pyramids? Not slaves','https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/lehner_harvard_mag.pdf'],['PBS NOVA: Who built the pyramids?','https://www.pbs.org/wgbh/nova/article/who-built-the-pyramids/']]},
+cleopatra:{name:'Cleopatra and the end of the pharaohs',tbOnly:1,snd:'pluck',
+ tb:{text:['In 332 BCE, Alexander the Great conquered Egypt. After he died, one of his generals, Ptolemy (say it: TOL-uh-mee), started a new family of rulers. They spoke Greek and ruled Egypt for nearly 300 years.','The most famous was Cleopatra VII (say it: klee-oh-PAT-ruh the seventh), who ruled from 51 to 30 BCE. She was clever, well educated and spoke many languages. She was said to be the first in her family to learn Egyptian.','Rome was becoming the strongest power around the Mediterranean Sea. Cleopatra made alliances with two Roman leaders, Julius Caesar and then Mark Antony, to keep Egypt independent.','In 31 BCE, Antony and Cleopatra lost a great sea battle at Actium to Octavian, who later became Rome’s first emperor.','In 30 BCE, Cleopatra died, and Egypt became part of the Roman Empire. That ended about 3,000 years of rule by pharaohs.','Much of what we know about Cleopatra was written by her Roman enemies, so historians read those stories carefully.'],
+  wow:'Ancient writers said Cleopatra’s charm came less from her looks than from her clever conversation and lovely voice.'},
+ more:['Ancient writers say Cleopatra chose to end her own life rather than be captured and paraded through Rome. The famous story says she used a venomous snake, but historians are not sure how she died.','If thinking about this feels heavy, it is a good thing to talk about with a grown-up.'],
+ size:['How long ago?','About 2,050 years ago.'],
+ next:['pharaohs','hieroglyphs','ancient-egypt'],
+ src:[['Smithsonian Magazine: Who was Cleopatra?','https://www.smithsonianmag.com/history/who-was-cleopatra-151356013/'],['Smithsonian Magazine: Rehabilitating Cleopatra','https://www.smithsonianmag.com/history/rehabilitating-cleopatra-70613486/'],['Smarthistory: Late Period and Ptolemaic and Roman periods','https://smarthistory.org/late-period-and-ptolemaic-roman-periods-introduction/']]}
+};
+
+const QS=[
+['Where did the story of people begin?',['Africa','Europe','Australia'],0,'out-of-africa'],
+['What did early people use fire for?',['Cooking food','Keeping warm','Both of these'],2,'fire'],
+['What did people in Mesopotamia write on?',['Paper','Soft clay','Leaves'],1,'cuneiform'],
+['What is a ziggurat?',['A giant step-tower with a temple on top','A royal boat','A kind of wheel'],0,'ziggurat'],
+['Why was the Nile’s flood good for Egyptians?',['It left rich black mud for farming','It filled the pyramids with water','It brought snow'],0,'nile'],
+['What is Egyptian picture-writing called?',['Cuneiform','Hieroglyphs','Emojis'],1,'hieroglyphs']
+];
+
+const SOON=['Ancient Greece','Ancient Rome','Ancient China','The Americas','Vikings','Islamic Golden Age','Castles and knights','Africa’s great kingdoms','Samurai and medieval Japan','The Renaissance','Explorers and the Age of Sail','Inventions that changed everything','Flight and space','Big fights for fairness','The world wars','The Cold War'];
+
+const ICON={
+le:`<circle cx="42" cy="42" r="26" fill="#bfe9ff" stroke="#2b1a0b" stroke-width="7"/><path d="M34 30a14 14 0 0 1 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 62 86 86" stroke="#d9542b" stroke-width="12" stroke-linecap="round"/>`,
+tb:`<circle cx="50" cy="50" r="40" fill="#ffd479" stroke="#2b1a0b" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="#fff8ec"/><path d="M50 22 60 50 50 78 40 50z" fill="#d9542b"/><path d="M50 50 60 50 50 78 40 50z" fill="#2b1a0b"/><circle cx="50" cy="50" r="4" fill="#ffd479"/><g fill="#2b1a0b"><circle cx="50" cy="14" r="3"/><circle cx="86" cy="50" r="3"/><circle cx="50" cy="86" r="3"/><circle cx="14" cy="50" r="3"/></g>`};
+const ART={
+'out-of-africa':`<ellipse cx="60" cy="80" rx="46" ry="5" fill="#0002"/><circle cx="60" cy="44" r="34" fill="#4aa3c9"/><path d="M52 22c8-2 14 4 13 12s4 10 2 18-8 14-12 18c-3-6-1-12-5-16s-6-8-4-14 0-14 6-18z" fill="#e7b35a"/><path d="M70 14c6 2 14 8 14 16-4-2-8-2-12-6z" fill="#e7b35a" opacity=".8"/><g fill="#fff8ec"><ellipse cx="74" cy="50" rx="3" ry="5" transform="rotate(30 74 50)"/><ellipse cx="84" cy="42" rx="3" ry="5" transform="rotate(30 84 42)"/><ellipse cx="94" cy="32" rx="3" ry="5" transform="rotate(30 94 32)"/></g>`,
+'cave-art':`<path d="M6 84C6 30 30 8 60 8s54 22 54 76z" fill="#b8784a"/><path d="M14 84C16 40 34 18 60 18s44 22 46 66z" fill="#d79a62"/><path d="M46 70c-4-10-2-18 0-26l2-14c1-4 6-4 6 0v14l2-18c1-4 6-4 6 0l-1 18 4-14c1-4 6-3 5 1l-4 16 6-8c3-3 7 0 5 3l-8 14c-2 6-4 10-8 14z" fill="#9c3b20" opacity=".85"/><path d="M78 50c6-6 16-6 20 0-2 6-10 8-16 6l-6 4 2-6z" fill="#7a2d17" opacity=".8"/>`,
+tools:`<ellipse cx="60" cy="82" rx="40" ry="5" fill="#0002"/><path d="M60 8C78 24 88 48 84 66s-16 16-24 16-22-2-26-18S42 24 60 8z" fill="#a89a86"/><path d="M60 8C72 26 76 46 72 64s-8 16-12 18c-6-4-12-14-12-30S52 22 60 8z" fill="#c8bba6"/><g stroke="#8a7c68" stroke-width="2" fill="none"><path d="M50 30l10 6M46 48l12 4M48 64l12 0M70 32l-8 6M76 50l-12 2"/></g>`,
+fire:`<ellipse cx="60" cy="82" rx="40" ry="6" fill="#0003"/><g stroke="#6b4423" stroke-width="8" stroke-linecap="round"><path d="M30 80 90 66"/><path d="M30 66 90 80"/></g><path d="M60 10c4 14 22 22 22 42 0 14-10 22-22 22S38 66 38 52c0-10 6-14 8-22 4 8 8 10 10 6 2-6 0-14 4-26z" fill="#ff8a1f"/><path d="M60 36c2 8 12 12 12 22 0 8-6 12-12 12s-12-4-12-12c0-6 4-8 6-12 2 4 4 4 5 2 1-4 0-8 1-12z" fill="#ffd479"/>`,
+farms:`<rect x="0" y="66" width="120" height="24" fill="#8a5a2b"/><g stroke="#b8862c" stroke-width="3" fill="none"><path d="M30 70V24M60 70V16M90 70V26"/></g><g fill="#e9b949">${[24,16,26].map((y,i)=>{const x=[30,60,90][i];return [0,1,2,3,4].map(j=>`<ellipse cx="${x-4}" cy="${y+j*7}" rx="4" ry="6" transform="rotate(-25 ${x-4} ${y+j*7})"/><ellipse cx="${x+4}" cy="${y+j*7}" rx="4" ry="6" transform="rotate(25 ${x+4} ${y+j*7})"/>`).join('')}).join('')}</g>`,
+species:`<ellipse cx="60" cy="82" rx="44" ry="5" fill="#0002"/><g><circle cx="32" cy="42" r="16" fill="#c98f5a"/><path d="M14 80c0-14 8-22 18-22s18 8 18 22z" fill="#8a5a2b"/><path d="M18 38c2-12 26-14 28-2" fill="#5a3a1e"/></g><g><circle cx="60" cy="36" r="18" fill="#a8693c"/><path d="M40 82c0-16 9-26 20-26s20 10 20 26z" fill="#d9542b"/><path d="M42 34c0-14 36-16 36 0-6-6-30-6-36 0z" fill="#2b1a0b"/></g><g><circle cx="90" cy="44" r="14" fill="#e0b07c"/><path d="M74 80c0-12 7-20 16-20s16 8 16 20z" fill="#6b8f4e"/><path d="M76 42c0-12 28-12 28 0-4-4-24-4-28 0z" fill="#7a4a24"/></g>`,
+journeys:`<path d="M0 60 Q30 50 60 58 T120 52V90H0z" fill="#e9dcc0"/><path d="M0 30 Q40 18 80 26 T120 20V50Q90 56 60 48T0 54z" fill="#dfefff"/><g fill="#7a3b1d">${[[16,78],[30,70],[46,76],[60,66],[76,72],[90,62],[106,68]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="7" transform="rotate(${i%2?20:-20} ${x} ${y})"/>`).join('')}</g>`,
+'how-we-know':`<ellipse cx="54" cy="80" rx="40" ry="5" fill="#0002"/><path d="M20 70c0-24 14-44 34-44s34 18 34 40c0 6-4 10-10 10H30c-6 0-10-2-10-6z" fill="#efe4cf"/><circle cx="44" cy="52" r="7" fill="#5a4630"/><circle cx="66" cy="52" r="7" fill="#5a4630"/><path d="M50 66h10" stroke="#5a4630" stroke-width="3"/><circle cx="88" cy="30" r="16" fill="#bfe9ff99" stroke="#2b1a0b" stroke-width="5"/><path d="M99 41l12 12" stroke="#d9542b" stroke-width="7" stroke-linecap="round"/>`,
+cities:`<rect x="0" y="74" width="120" height="16" fill="#b98b55"/><path d="M6 74V40h10v-6h6v6h10v34z" fill="#d6a76a"/><path d="M88 74V40h10v-6h6v6h10v34z" fill="#d6a76a"/><rect x="30" y="46" width="60" height="28" fill="#e5c08a"/><path d="M40 46V30h40v16z" fill="#c8945a"/><path d="M50 30V18h20v12z" fill="#b5804a"/><rect x="54" y="58" width="12" height="16" rx="6" fill="#6b4423"/><g fill="#6b4423"><rect x="10" y="50" width="4" height="6"/><rect x="94" y="50" width="4" height="6"/></g>`,
+wheel:`<ellipse cx="60" cy="84" rx="40" ry="5" fill="#0002"/><circle cx="60" cy="46" r="36" fill="#9a6a3a"/><circle cx="60" cy="46" r="30" fill="#b8844e"/><path d="M60 16v60M38 22c6 14 6 34 0 48M82 22c-6 14-6 34 0 48" stroke="#8a5a2b" stroke-width="3" fill="none"/><circle cx="60" cy="46" r="8" fill="#5a3a1e"/>`,
+cuneiform:`<ellipse cx="60" cy="84" rx="38" ry="5" fill="#0002"/><rect x="24" y="8" width="72" height="72" rx="12" fill="#c9a77c"/><rect x="28" y="12" width="64" height="64" rx="10" fill="#d8b88c"/><g fill="#7a5a34">${[[36,24],[50,22],[64,26],[78,22],[38,40],[54,42],[70,38],[40,58],[58,58],[74,60]].map(([x,y])=>`<path d="M${x} ${y}l8-3-8-3z"/><path d="M${x+2} ${y+2}v8" stroke="#7a5a34" stroke-width="2"/>`).join('')}</g>`,
+ziggurat:`<rect x="0" y="78" width="120" height="12" fill="#c9a06a"/><rect x="10" y="60" width="100" height="18" fill="#b5804a"/><rect x="24" y="44" width="72" height="16" fill="#c8945a"/><rect x="38" y="30" width="44" height="14" fill="#d6a76a"/><rect x="50" y="16" width="20" height="14" fill="#3a6ea5"/><path d="M56 78V44h8v34z" fill="#8a5a2b"/>`,
+hammurabi:`<ellipse cx="60" cy="84" rx="30" ry="5" fill="#0002"/><path d="M36 84V22C36 8 84 8 84 22v62z" fill="#2f2b33"/><path d="M42 30c0-10 36-10 36 0v6H42z" fill="#47414d"/><circle cx="52" cy="26" r="4" fill="#5d5666"/><circle cx="70" cy="24" r="5" fill="#5d5666"/><g stroke="#6b6476" stroke-width="2">${[44,50,56,62,68,74].map(y=>`<path d="M42 ${y}h36"/>`).join('')}</g>`,
+kings:`<ellipse cx="60" cy="82" rx="40" ry="5" fill="#0002"/><path d="M24 70 18 26l22 18 20-30 20 30 22-18-6 44z" fill="#e9b949"/><rect x="24" y="66" width="72" height="12" rx="3" fill="#c8942c"/><g fill="#3a6ea5"><circle cx="40" cy="72" r="4"/><circle cx="60" cy="72" r="4"/><circle cx="80" cy="72" r="4"/></g>`,
+slavery:`<g fill="none" stroke-width="9" stroke-linecap="round"><ellipse cx="34" cy="46" rx="18" ry="12" stroke="#8a8f99"/><path d="M58 40c4-8 10-10 14-6" stroke="#8a8f99"/><path d="M72 58c4 6 12 6 16 0" stroke="#8a8f99"/><ellipse cx="94" cy="46" rx="12" ry="18" stroke="#8a8f99" transform="rotate(20 94 46)"/></g><path d="M62 14l4 12 12 2-10 6 4 12-10-8-10 8 4-12-10-6 12-2z" fill="#ffd479"/>`,
+nile:`<rect x="0" y="0" width="120" height="90" fill="#e9c98a"/><path d="M40 0c6 18-10 30 0 48s-6 30 4 42h32c-10-14 6-26-4-42s6-30 0-48z" fill="#7cbf6e"/><path d="M54 0c4 18-8 30 0 48s-4 30 2 42h8c-6-14 6-28-2-42s4-30 0-48z" fill="#3b8fc0"/><g stroke="#3f7a3a" stroke-width="2"><path d="M44 70v-14M48 72v-18M82 30v-12M86 32v-16"/></g>`,
+pyramids:`<rect x="0" y="72" width="120" height="18" fill="#e3c27e"/><circle cx="96" cy="18" r="9" fill="#ffd479"/><path d="M8 74 40 30l32 44z" fill="#d6a868"/><path d="M40 30l32 44H52z" fill="#b8884a"/><path d="M58 74l28-36 28 36z" fill="#e0b878"/><path d="M86 38l28 36h-16z" fill="#c49456"/>`,
+hieroglyphs:`<rect x="16" y="6" width="88" height="78" rx="8" fill="#e8d3a8"/><g fill="#2b5d8a"><path d="M30 22c0-6 10-6 10 0v12H30z"/><circle cx="33" cy="22" r="2" fill="#e8d3a8"/></g><path d="M52 18c4-4 10-2 12 2-4 0-6 2-8 6l-4-2z" fill="#b8423a"/><path d="M76 18h16M78 24l6-6 6 6" stroke="#2b1a0b" stroke-width="3" fill="none"/><path d="M28 50q6-6 12 0t12 0 12 0" stroke="#2b5d8a" stroke-width="3" fill="none"/><ellipse cx="82" cy="50" rx="10" ry="6" fill="none" stroke="#2b1a0b" stroke-width="3"/><circle cx="82" cy="50" r="3" fill="#2b1a0b"/><path d="M30 68h14l-4 8M62 66c6 0 6 10 0 10M80 66v12M86 66v12" stroke="#b8423a" stroke-width="3" fill="none"/>`,
+mummies:`<ellipse cx="60" cy="84" rx="20" ry="4" fill="#0002"/><path d="M48 84c-4-20-6-40 0-52 2-6 0-14 4-20l4 8h8l4-8c4 6 2 14 4 20 6 12 4 32 0 52z" fill="#e8dcc0"/><g stroke="#c9b48a" stroke-width="2">${[38,46,54,62,70,78].map((y,i)=>`<path d="M${46+i%2} ${y} ${74-i%2} ${y-4}"/>`).join('')}</g><circle cx="55" cy="26" r="3" fill="#2b1a0b"/><circle cx="65" cy="26" r="3" fill="#2b1a0b"/>`,
+pharaohs:`<ellipse cx="60" cy="84" rx="34" ry="5" fill="#0002"/><path d="M28 84c0-20 4-34 6-44 2-20 12-30 26-30s24 10 26 30c2 10 6 24 6 44z" fill="#2b5d8a"/><g stroke="#e9b949" stroke-width="5">${[26,36,46,56,66,76].map(y=>`<path d="M30 ${y}h60"/>`).join('')}</g><path d="M42 30c0-10 8-16 18-16s18 6 18 16v22c0 12-8 18-18 18s-18-6-18-18z" fill="#b87a4b"/><path d="M54 70h12v14H54z" fill="#2b5d8a"/><circle cx="52" cy="40" r="3" fill="#2b1a0b"/><circle cx="68" cy="40" r="3" fill="#2b1a0b"/><path d="M60 14c-2-4 2-6 4-4" stroke="#e9b949" stroke-width="3" fill="none"/>`,
+'mummy-making':`<ellipse cx="60" cy="84" rx="24" ry="4" fill="#0002"/><path d="M42 40c0-6 36-6 36 0l-2 36c0 6-32 6-32 0z" fill="#e6dccb"/><path d="M42 40c4 4 32 4 36 0" stroke="#c9bfae" stroke-width="2" fill="none"/><path d="M44 38c0-18 32-18 32 0z" fill="#d8c8a8"/><circle cx="54" cy="28" r="2.5" fill="#2b1a0b"/><circle cx="66" cy="28" r="2.5" fill="#2b1a0b"/><g stroke="#2b5d8a" stroke-width="2"><path d="M54 50v18M60 50v18M66 50v18"/></g>`,
+builders:`<rect x="0" y="74" width="120" height="16" fill="#e3c27e"/><path d="M0 74 40 50h80v24z" fill="#d6b070"/><rect x="40" y="42" width="34" height="22" fill="#cfa35e" stroke="#a87c3c" stroke-width="2"/><path d="M34 66h50l-4 6H38z" fill="#8a5a2b"/><g stroke="#6b4423" stroke-width="4" stroke-linecap="round"><path d="M84 58 104 50"/><path d="M90 66 110 58"/></g><circle cx="108" cy="44" r="6" fill="#b87a4b"/><circle cx="114" cy="54" r="5" fill="#8a5a2b"/>`,
+cleopatra:`<circle cx="60" cy="46" r="38" fill="#c8942c"/><circle cx="60" cy="46" r="32" fill="#e9b949"/><path d="M48 70c-2-8 0-14 4-18-6-4-8-14-4-22s14-12 22-6c6 4 8 12 6 18l6 4-6 4c2 6 0 14-6 20z" fill="#c8942c"/><circle cx="66" cy="38" r="2.5" fill="#7a5a1c"/><path d="M50 30c4-6 14-8 22-2" stroke="#7a5a1c" stroke-width="3" fill="none"/>`
+};
+const ERAART={'first-people':'fire','mesopotamia':'ziggurat','ancient-egypt':'pyramids'};
+
+const PH={"cave-art": {"alt": "An ancient red painting of wild pigs on a cave wall in Sulawesi, Indonesia", "by": "Basran Burhan", "lic": "CC BY-SA 4.0", "licurl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Leang_Tedongnge_rock_art_panel_credit_Basran_Burhan.jpg", "w": 900, "h": 600, "fit": 0}, "tools": {"alt": "A teardrop-shaped stone hand axe from Olduvai Gorge", "by": "BabelStone, object in the British Museum", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:British_Museum_Olduvai_handaxe.jpg", "w": 445, "h": 900, "fit": 1}, "farms": {"alt": "Excavated mud-brick houses at Çatalhöyük, with cattle horns set into a wall", "by": "Verity Cridland", "lic": "CC BY 2.0", "licurl": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:%C3%87atalh%C3%B6y%C3%BCk_view_5.jpg", "w": 900, "h": 673, "fit": 0}, "species": {"alt": "A museum model of a Neanderthal man’s face", "by": "Werner Ustorf", "lic": "CC BY-SA 2.0", "licurl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Neanderthal_man_reconstruction,_Natural_History_Museum,_London.jpg", "w": 600, "h": 900, "fit": 1}, "journeys": {"alt": "Ice Age human footprints pressed into the ground at White Sands", "by": "National Park Service", "lic": "Public domain", "licurl": "", "page": "https://commons.wikimedia.org/wiki/File:Ice_Age_Human_Footprints_(a45c5031-d519-43f0-8d64-7b81d653c3ff).JPG", "w": 900, "h": 600, "fit": 0}, "how-we-know": {"alt": "A fossil skull of a young Australopithecus sediba", "by": "Tim Evanson", "lic": "CC BY-SA 2.0", "licurl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Australopithecus_sediba_juvenile_male_skull_-_Smithsonian_Museum_of_Natural_History_-_2012-05-17.jpg", "w": 764, "h": 900, "fit": 1}, "cuneiform": {"alt": "A round clay school tablet covered in wedge-shaped cuneiform signs", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:Cuneiform_tablet-_student_exercise_tablet_MET_DP360672.jpg", "w": 829, "h": 900, "fit": 1}, "ziggurat": {"alt": "The restored front of the Ziggurat of Ur with its great staircase", "by": "Hardnfast", "lic": "CC BY 3.0", "licurl": "https://creativecommons.org/licenses/by/3.0", "page": "https://commons.wikimedia.org/wiki/File:Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg", "w": 900, "h": 675, "fit": 0}, "hammurabi": {"alt": "The tall black stone stele carved with Hammurabi’s laws", "by": "Mbzt", "lic": "CC BY 3.0", "licurl": "https://creativecommons.org/licenses/by/3.0", "page": "https://commons.wikimedia.org/wiki/File:P1050763_Louvre_code_Hammurabi_face_rwk.JPG", "w": 547, "h": 900, "fit": 1}, "kings": {"alt": "A bronze head of an Akkadian king, seen from the front and side", "by": "Hans Ollermann", "lic": "CC BY-SA 2.0", "licurl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Mask_of_Sargon_of_Akkad.jpg", "w": 900, "h": 631, "fit": 0}, "pyramids": {"alt": "The Great Pyramid of Giza in the desert", "by": "kallerna", "lic": "CC BY-SA 3.0", "licurl": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza.jpg", "w": 900, "h": 562, "fit": 0}, "nile": {"alt": "The Nile River and its delta glowing with city lights at night, seen from space", "by": "NASA Earth Observatory", "lic": "Public domain", "licurl": "", "page": "https://commons.wikimedia.org/wiki/File:The_Nile_River_Valley_and_Delta.jpg", "w": 900, "h": 900, "fit": 0}, "hieroglyphs": {"alt": "A small stone plaque carved with an owl hieroglyph", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:Relief_plaque_with_face_of_an_owl_hieroglyph_MET_DP243859.jpg", "w": 900, "h": 675, "fit": 0}, "mummies": {"alt": "A wrapped cat mummy with a pattern of linen strips", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:Sacred_animal_mummy_of_a_cat_MET_DP229652.jpg", "w": 674, "h": 900, "fit": 1}, "pharaohs": {"alt": "A stone statue of the female pharaoh Hatshepsut", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:The_Female_Pharaoh_Hatshepsut_MET_DT534.jpg", "w": 720, "h": 900, "fit": 1}, "mummy-making": {"alt": "A stone canopic jar with a lid and hieroglyphs", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:Canopic_jar_of_Heriheb_MET_21.5ab_front.jpg", "w": 601, "h": 900, "fit": 1}, "builders": {"alt": "An ancient wooden model of a granary with workers and scribes", "by": "The Metropolitan Museum of Art", "lic": "CC0, free to use", "licurl": "https://creativecommons.org/publicdomain/zero/1.0/", "page": "https://commons.wikimedia.org/wiki/File:Model_of_a_Granary_with_Scribes_MET_DT2518.jpg", "w": 900, "h": 720, "fit": 0}, "cleopatra": {"alt": "A marble portrait head of Cleopatra VII", "by": "José Luiz, Altes Museum, Berlin", "lic": "Public domain", "licurl": "", "page": "https://commons.wikimedia.org/wiki/File:Bust_of_Cleopatra_VII_-_Altes_Museum_-_Berlin_-_Germany_2017.jpg", "w": 600, "h": 900, "fit": 1}};
+const Z={e1:['#7a3b1d','#fff3e6'],e2:['#1f4e79','#eef5ff'],e3:['#f1d08f','#2b1a0b']};
+const svg=(k,l,c='art')=>`<svg class="${c}" viewBox="0 0 120 90" role="img" aria-label="${l||''}">${ART[k]}</svg>`;
+const ico=(k,l)=>`<svg class="tb" viewBox="0 0 100 100" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${ICON[k]}</svg>`;
+document.getElementById('ic-le').innerHTML=ICON.le;document.getElementById('ic-tb').innerHTML=ICON.tb;
+const eraOf={};ERAS.forEach(e=>e.kids.forEach(c=>eraOf[c]=e));
+let level=null;try{level=localStorage.getItem('wowee-level')}catch(e){}
+if(level!=='le'&&level!=='tb')level=null;
+const lv=()=>level||'le';
+const avail=id=>{if(ERAS.some(e=>e.id===id))return true;const c=C[id];return !!c&&(lv()==='tb'||!c.tbOnly)};
+const ALLIDS=[...ERAS.map(e=>e.id),...Object.keys(C)];
+const ALL=()=>ALLIDS.filter(avail);
+const pickL=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?(x[lv()]||x.le||x.tb):x;
+const get=id=>{const e=ERAS.find(x=>x.id===id);if(e)return{e,isEra:1,name:e.name,text:e.text[lv()],wow:pickL(e.wow),size:e.size,src:e.src,next:e.kids.filter(avail).slice(0,4)};
+ const c=C[id];if(!c)return null;const v=c[lv()]||c.tb||c.le;return{e:eraOf[id],name:c.name,text:v.text,wow:v.wow,size:c.size,src:c.src,next:c.next.filter(avail),more:lv()==='tb'?c.more:null,parent:lv()==='tb'?c.parent:null,tbOnly:c.tbOnly}};
+
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('history-seen')||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('history-seen',JSON.stringify([...seen]))}catch(e){}};
+const drawLog=()=>{const all=ALL();document.getElementById('logtxt').textContent=`Explorer's log: ${all.filter(x=>seen.has(x)).length} of ${all.length} discovered`;document.getElementById('dots').innerHTML=all.map(i=>`<i class="${seen.has(i)?'y':''}" title="${get(i).name}"></i>`).join('');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('seen',seen.has(c.dataset.id)))};
+
+document.getElementById('time').innerHTML=ERAS.map(e=>{const [bg,ink]=Z[e.k];return `<section class="era ${e.k}" style="background:${bg};color:${ink}" aria-labelledby="h-${e.id}">
+<div class="rail"><span class="num">${e.n}</span><br>${e.when.replace(/ to /,' to<br>')}</div>
+<div><button class="ehead" data-id="${e.id}" type="button"><h2 id="h-${e.id}">${e.name}</h2><span>${e.hook} <u>Read about it</u></span></button>
+<div class="grid">${e.kids.map(c=>`<button class="card${C[c].tbOnly?' tbonly':''}" type="button" data-id="${c}">${C[c].tbOnly?ico('tb','Trailblazer page'):''}${svg(c,'')}${C[c].name}</button>`).join('')}</div></div></section>`}).join('');
+document.getElementById('path').innerHTML=SOON.map(s=>`<li>${s}</li>`).join('');
+
+/* Sound effects are synthesized in the browser with Web Audio; no recordings are loaded. */
+let AC=null,master=null,soundOn=true,camp=null;
+try{soundOn=localStorage.getItem('history-sound')!=='off'}catch(e){}
+const ac=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+const env=(g,s,v,at,d)=>{g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+at);g.gain.exponentialRampToValueAtTime(.0001,s+d)};
+function tone({f=440,f2=0,type='sine',t=0,d=.3,v=.2,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);o.connect(g).connect(master);o.start(s);o.stop(s+d+.05)}
+let NB=null;const nbuf=a=>{if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return NB};
+function noise({t=0,d=.3,v=.2,f=1000,f2=0,q=1,at=.01,type='bandpass'}){const a=ac();if(!a)return;const s=a.currentTime+t,n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf(a);b.type=type;b.frequency.setValueAtTime(f,s);if(f2)b.frequency.exponentialRampToValueAtTime(f2,s+d);b.Q.value=q;env(g,s,v,at,d);n.connect(b).connect(g).connect(master);n.start(s,Math.random());n.stop(s+d+.05)}
+const R=(a,b)=>a+Math.random()*(b-a);
+const FX={
+ knap:()=>{[0,.32].forEach(t=>{noise({t,f:3200,q:2,d:.06,v:.6,at:.002});tone({f:1900,f2:900,t,d:.08,v:.08,at:.002})})},
+ crackle:()=>{for(let i=0;i<10;i++)noise({t:R(0,1),f:R(1500,4500),q:4,d:.03,v:R(.2,.5),at:.002})},
+ drum:()=>[0,.28,.56].forEach((t,i)=>{tone({f:i===2?70:95,f2:50,t,d:.4,v:.4,at:.005});noise({t,f:200,q:1,d:.08,v:.15,at:.002})}),
+ pluck:()=>[392,440,523,587,659].forEach((f,i)=>tone({f,type:'triangle',t:i*.14,d:.9,v:.12,at:.005})),
+ tap:()=>{for(let i=0;i<6;i++)noise({t:i*R(.1,.16),f:R(2200,3000),q:6,d:.04,v:.45,at:.002})},
+ wind:()=>noise({f:300,f2:900,q:.8,d:2.2,v:.28,at:.8}),
+ river:()=>{noise({f:500,f2:380,q:.6,d:2.4,v:.22,at:.6,type:'lowpass'});for(let i=0;i<5;i++)tone({f:R(500,900),f2:R(900,1400),t:R(.2,1.8),d:.08,v:.06})},
+ rumble:()=>{noise({f:120,q:.7,d:1.6,v:.5,at:.2,type:'lowpass'});for(let i=0;i<8;i++)noise({t:i*.18,f:400,q:3,d:.05,v:.25,at:.003})},
+ steps:()=>{for(let i=0;i<6;i++)noise({t:i*.32,f:R(300,500),q:1.5,d:.09,v:.5,at:.004})},
+ chime:()=>[880,1175,1397,1760].forEach((f,i)=>tone({f,type:'triangle',d:.9,v:.09,t:i*.13})),
+ sparkle:()=>{for(let i=0;i<6;i++)tone({f:R(1600,2800),d:.18,v:.06,t:i*R(.06,.11)})},
+ right:()=>[523,659,784,1047].forEach((f,i)=>tone({f,type:'triangle',d:.4,v:.14,t:i*.09})),
+ wrong:()=>[392,311].forEach((f,i)=>tone({f,d:.32,v:.14,t:i*.2}))
+};
+const ESND={'first-people':'crackle',mesopotamia:'pluck','ancient-egypt':'river'};
+function sfx(k){if(!soundOn)return;try{const n=FX[k]?k:(ESND[k]||(C[k]&&C[k].snd));n&&FX[n]()}catch(e){}}
+function setCamp(on){const a=ac();if(!a)return;
+ if(on&&!camp){const n=a.createBufferSource(),lp=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf(a);n.loop=true;lp.type='lowpass';lp.frequency.value=260;g.gain.value=.0001;g.gain.setTargetAtTime(.1,a.currentTime,1.2);n.connect(lp).connect(g).connect(master);n.start();
+  camp={n,g,tm:0};const pop=()=>{if(!camp)return;if(soundOn)for(let i=0;i<(Math.random()<.3?3:1);i++)noise({t:R(0,.08),f:R(1800,5000),q:5,d:.025,v:R(.08,.3),at:.002});camp.tm=setTimeout(pop,R(70,420))};pop()}
+ else if(!on&&camp){const c=camp;camp=null;clearTimeout(c.tm);c.g.gain.setTargetAtTime(.0001,a.currentTime,.4);setTimeout(()=>{try{c.n.stop()}catch(e){}},1500)}}
+const sb=document.getElementById('sndbtn'),fb=document.getElementById('firebtn');
+const drawTog=()=>{sb.textContent=soundOn?'Sounds on':'Sounds off';sb.setAttribute('aria-pressed',soundOn);const w=!!camp;fb.textContent=w?'Campfire on':'Campfire off';fb.setAttribute('aria-pressed',w)};
+sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('history-sound',soundOn?'on':'off')}catch(e){}if(!soundOn)setCamp(false);else FX.chime();drawTog()};
+fb.onclick=()=>{if(!soundOn){soundOn=true;try{localStorage.setItem('history-sound','on')}catch(e){}}setCamp(!camp);drawTog()};
+drawTog();
+
+/* Reading level: a grown-up picks it; stored only on this device. */
+const pick=document.getElementById('pick'),lb=document.getElementById('lvlbtn');
+const drawLevel=()=>{document.body.classList.toggle('le',lv()==='le');lb.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[lv()]}</svg>${lv()==='le'?'Little Explorer':'Trailblazer'} <small style="font-weight:500;opacity:.75">change</small>`;pick.querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===level));drawLog()};
+let pickFocus=null;
+const openPick=()=>{pickFocus=document.activeElement;pick.hidden=false;pick.querySelector(`.pc[data-lv="${lv()}"]`).focus()};
+const closePick=()=>{pick.hidden=true;if(pickFocus&&pickFocus.focus)pickFocus.focus()};
+pick.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('wowee-level',level)}catch(e){}drawLevel();sfx('chime');closePick();
+ if(sheet.classList.contains('open')){const h=location.hash.slice(1);if(get(h))open(h,false)}});
+document.getElementById('pick-more').onclick=()=>{if(!level){level='le';drawLevel()}closePick()};
+lb.onclick=openPick;
+
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const canSpeak='speechSynthesis' in window;let lastFocus=null;
+// Read aloud: picks the most natural voice the device has, reads one sentence at a time
+// at a slower pace with short pauses, and highlights the sentence being read.
+let readRun=0,readTimer=0;
+const clearHi=()=>sheet.querySelectorAll('.s.on').forEach(e=>e.classList.remove('on'));
+const stopSpeak=()=>{readRun++;clearTimeout(readTimer);try{canSpeak&&speechSynthesis.cancel()}catch(e){}clearHi();const b=document.getElementById('say');if(b)b.textContent='Read it to me'};
+const splitS=t=>t.split(/(?<=[.!?]["”]?)\s+(?=["'“A-Z0-9])/);
+const SPEEDS=[['Slow',.72],['Just right',.85]];
+let rate=.85,voicePick='';
+try{rate=+localStorage.getItem('history-rate')||.85;voicePick=localStorage.getItem('history-voice')||''}catch(e){}
+if(!SPEEDS.some(s=>s[1]===rate))rate=.85;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|espeak/i;
+function voiceScore(v){const n=v.name;let s=0;
+ if(!/^en/i.test(v.lang))return -1;if(NOVELTY.test(n))return -1;
+ if(/natural|neural/i.test(n))s+=60;if(/online/i.test(n))s+=20;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;
+ if(/^google/i.test(n))s+=30;
+ if(/aria|jenny|ava|allison|samantha|susan|serena|emma|libby|sonia|natasha|clara|joanna|zoe|karen|moira|tessa|michelle|ana\b/i.test(n))s+=15;
+ if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=4;
+ if(v.default)s+=2;return s}
+const goodVoices=()=>{try{return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}catch(e){return[]}};
+const pickVoice=()=>{const vs=goodVoices();return vs.find(v=>v.name===voicePick)||vs[0]||null};
+function fillVoices(){const sel=document.getElementById('vsel');if(!sel)return;const vs=goodVoices().slice(0,8),cur=pickVoice();
+ sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${cur&&v.name===cur.name?' selected':''}>${v.name.replace(/^(Microsoft|Google|Apple)\s+/,'').replace(/\s*\(.*$/,'').replace(/\s+Online$/,'').replace(/</g,'&lt;')}</option>`).join(''):'<option>Default voice</option>';
+ sel.parentElement.hidden=!vs.length}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+// The say-it guides are read as the guide spells them, with the dashes turned into pauses.
+const speakable=t=>t.replace(/\(say it: ([^)]+)\)/g,(m,g)=>', say it: '+g.replace(/-/g,' ').toLowerCase()+',');
+function readAloud(btn){const run=++readRun;const parts=[...sheet.querySelectorAll('.s')].filter(e=>!e.closest('details:not([open])'));if(!parts.length)return;
+ const v=pickVoice();btn.textContent='Stop reading';let i=0;
+ const next=()=>{if(run!==readRun)return;clearHi();
+  if(i>=parts.length){btn.textContent='Read it to me';return}
+  const el=parts[i];i++;
+  el.classList.add('on');try{el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
+  const u=new SpeechSynthesisUtterance(speakable(el.textContent));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=rate;u.pitch=1.05;u.volume=1;
+  const done=()=>{if(run!==readRun)return;clearTimeout(readTimer);readTimer=setTimeout(next,(i<parts.length&&parts[i].parentElement!==el.parentElement)?650:280)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)};
+ next()}
+function open(id,push=true){if(!avail(id)){const c=C[id];if(c&&c.tbOnly)id=eraOf[id].id;else return}const a=get(id);if(!a)return;stopSpeak();
+ const [bg]=Z[a.e.k];const ph=!a.isEra&&PH[id];
+ const top=ph?`<div class="art ph${ph.fit?' fit':''}"><img src="photos/${id}.jpg" alt="${ph.alt}" width="${ph.w}" height="${ph.h}" decoding="async"><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+ <p class="pcap">${ph.kind||'Photo'}: <a href="${ph.page}" target="_blank" rel="noopener">${ph.by}</a> · ${ph.licurl?`<a href="${ph.licurl}" target="_blank" rel="noopener">${ph.lic}</a>`:ph.lic}</p>`
+  :`<div class="art" style="background:${bg}">${svg(a.isEra?ERAART[id]:id,a.name)}<button class="close" id="x" type="button" aria-label="Close">×</button></div>`;
+ let si=0;const S=t=>splitS(t).map(x=>`<span class="s" data-s="${si++}">${x}</span>`).join(' ');
+ sheet.innerHTML=`${top}
+ <div class="body"><h2 id="atitle">${S(a.name)}</h2>
+ <div class="tags"><span class="where">${a.isEra?`Era ${a.e.n}: ${a.e.when}`:`Era ${a.e.n}: ${a.e.name}`}</span>${a.tbOnly?`<span class="where"><svg viewBox="0 0 100 100" aria-hidden="true">${ICON.tb}</svg>Trailblazer page</span>`:''}</div>
+ ${a.parent?`<div class="pn"><b>For grown-ups:</b> ${a.parent}</div>`:''}
+ ${a.text.map(p=>`<p>${S(p)}</p>`).join('')}
+ <div class="wow"><b><span class="s">Wow!</span></b>${S(a.wow)}</div>
+ <div class="size"><b>${a.size[0]}</b><span>${S(a.size[1])}</span></div>
+ ${a.more?`<details class="ready"><summary>When you're ready to learn more<small>Best read with a grown-up</small></summary>${a.more.map(p=>`<p>${S(p)}</p>`).join('')}</details>`:''}
+ <div class="sacts">${canSpeak?'<button class="btn" id="say" type="button">Read it to me</button>':''}<button class="btn alt" id="play" type="button">Play sound</button><button class="btn alt" id="w2" type="button">Wander</button></div>
+ ${canSpeak?`<div class="vbox"><label>Voice <select id="vsel" aria-label="Reading voice"></select></label><span class="spd" role="group" aria-label="Reading speed">${SPEEDS.map(([n,r])=>`<button type="button" data-r="${r}" aria-pressed="${r===rate}">${n}</button>`).join('')}</span></div>`:''}
+ <div class="next"><h3>Explore next</h3><div>${a.next.map(n=>`<button class="btn alt" type="button" data-id="${n}">${get(n).name}</button>`).join('')}</div></div>
+ <div class="src"><h3>Where these facts come from</h3><ul>${a.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>`;
+ document.getElementById('play').onclick=()=>sfx(id);
+ if(!sheet.classList.contains('open'))lastFocus=document.activeElement;
+ sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('open');scrim.classList.add('open')});sheet.scrollTop=0;
+ document.getElementById('x').focus();
+ seen.add(id);saveSeen();drawLog();sfx(id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const say=document.getElementById('say');
+ if(say){say.onclick=()=>{try{if(say.textContent==='Stop reading'){stopSpeak();return}stopSpeak();readAloud(say)}catch(e){}};
+  fillVoices();const sel=document.getElementById('vsel');
+  if(sel)sel.onchange=()=>{voicePick=sel.value;try{localStorage.setItem('history-voice',voicePick)}catch(e){}if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}};
+  sheet.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;try{localStorage.setItem('history-rate',rate)}catch(e){}sheet.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}});}
+}
+function close(){stopSpeak();sheet.classList.remove('open');scrim.classList.remove('open');setTimeout(()=>{if(!sheet.classList.contains('open'))sheet.hidden=true},300);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(lastFocus)lastFocus.focus()}
+const wander=()=>{const cur=location.hash.slice(1),all=ALL();const pool=all.filter(i=>i!==cur&&!seen.has(i));const p=pool.length?pool:all.filter(i=>i!==cur);open(p[Math.floor(Math.random()*p.length)])};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
+ if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pick.hidden&&level)closePick();else if(sheet.classList.contains('open'))close()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(get(h))open(h,false)});
+
+let qi=0,score=0,answered=false;const qb=document.getElementById('quiz');
+function drawQ(){if(qi>=QS.length){qb.innerHTML=`<p class="q">You got ${score} out of ${QS.length}!</p><p class="fb">${score===QS.length?'A perfect score. You are a true time traveler!':'Great exploring! Read a few more pages and try again.'}</p><div class="qnav"><button class="btn" id="qr" type="button">Play again</button></div>`;document.getElementById('qr').onclick=()=>{qi=0;score=0;drawQ()};return}
+ const [q,o]=QS[qi];answered=false;
+ qb.innerHTML=`<p class="qnum">Question ${qi+1} of ${QS.length}</p><p class="q">${q}</p><div class="opts">${o.map((t,i)=>`<button class="opt" type="button" data-o="${i}">${t}</button>`).join('')}</div><p class="fb" id="fb"></p><div class="qnav" id="qn"></div>`;
+ qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickA(+b.dataset.o))}
+function pickA(i){if(answered)return;answered=true;const [,o,r,link]=QS[qi];const bs=qb.querySelectorAll('.opt');
+ bs[r].classList.add('right');sfx(i===r?'right':'wrong');if(i===r){score++;document.getElementById('fb').textContent='Yes! That’s right.'}else{bs[i].classList.add('wrong');document.getElementById('fb').textContent='Not quite. The answer is: '+o[r]+'.'}
+ document.getElementById('qn').innerHTML=`<button class="btn" id="qnx" type="button">${qi<QS.length-1?'Next question':'See my score'}</button><button class="btn alt" type="button" data-id="${link}">Read about it</button>`;
+ document.getElementById('qnx').onclick=()=>{qi++;drawQ()};
+ qb.querySelector('[data-id]').onclick=()=>open(link)}
+drawQ();drawLevel();
+if(!level)openPick();
+{const h=location.hash.slice(1);if(get(h))open(h,false)}
+
+}
+</script>
+</body>
+</html>
