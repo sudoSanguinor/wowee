@@ -34,6 +34,7 @@ worlds/<id>/         byte-for-byte copy of each artifact (index.html + photos/ o
 worlds/<id>/CREDITS.md  generated photo/sound credits
 shared/calm.*        "Calm and comfy" settings, section wrap-ups and minimum text size, added to every world by the build
 shared/learn.*       guess-first, talk-about-it and quiz second-try moments, added to every world by the build
+brand/               the Wowee logo, favicons and app icons (see brand/README.md)
 scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds shared/, adds a home screen
 scripts/credits.mjs  regenerates every CREDITS.md
 scripts/verify.mjs   checks referenced media exist and every media file is credited

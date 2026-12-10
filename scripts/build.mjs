@@ -3,6 +3,7 @@
 //   - rewrites links between worlds (claude.ai artifact URLs) to local relative paths
 //   - adds the shared "Calm and comfy" settings and section wrap-ups (shared/calm.*) and the
 //     guess-first, talk-about-it and quiz second-try moments (shared/learn.*) to every world
+//   - adds the Wowee logo, favicons and a web app manifest (brand/) to every page
 //   - writes a home screen at www/index.html listing the worlds
 // worlds/ stays a byte-for-byte mirror of the artifacts; all app-only changes happen here.
 // Usage: node scripts/build.mjs
@@ -17,7 +18,15 @@ const { worlds } = JSON.parse(fs.readFileSync(path.join(root, 'worlds.json'), 'u
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(root, 'shared'), path.join(out, 'shared'), { recursive: true });
-const shared = [
+fs.cpSync(path.join(root, 'brand'), path.join(out, 'brand'), { recursive: true, filter: (p) => !p.endsWith('.md') });
+// Favicons and app icons (see brand/README.md). `up` is the path from a page back to www/.
+const icons = (up) => `<link rel="icon" href="${up}brand/favicon.ico" sizes="32x32">
+<link rel="icon" href="${up}brand/wowee-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}brand/apple-touch-icon.png">
+<link rel="manifest" href="${up}manifest.webmanifest">
+<meta name="theme-color" content="#ff6b4a">
+`;
+const shared = icons('../') + [
   '<link rel="stylesheet" href="../shared/calm.css">',
   '<link rel="stylesheet" href="../shared/learn.css">',
   '<script src="../shared/calm.js"></script>',
@@ -81,10 +90,11 @@ fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wowee</title>
-<style>
+${icons('')}<style>
   body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;background:#0b1d3a;color:#fff;
        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 16px 24px}
-  h1{font-size:56px;margin:24px 0 8px;letter-spacing:1px}
+  h1{margin:24px 0 8px;line-height:0}
+  h1 img{width:min(300px,80vw);height:auto}
   p{opacity:.85;margin:0 0 28px;font-size:18px}
   ul{list-style:none;padding:0;margin:0;display:grid;gap:14px;width:min(420px,100%)}
   a{display:block;padding:20px 22px;border-radius:18px;background:#1f3f73;color:#fff;text-decoration:none;font-size:22px;font-weight:600}
@@ -92,7 +102,7 @@ fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html>
 </style>
 </head>
 <body>
-<h1>Wowee!</h1>
+<h1><img src="brand/wowee-wordmark.svg" alt="Wowee!"></h1>
 <p>Pick a world to explore.</p>
 <ul>
 ${worlds.map((w) => `  <li><a href="${w.id}/index.html">${esc(w.title.replace(/^Wowee:?\s*/, ''))}</a></li>`).join('\n')}
@@ -100,6 +110,16 @@ ${worlds.map((w) => `  <li><a href="${w.id}/index.html">${esc(w.title.replace(/^
 </body>
 </html>
 `);
+fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
+  name: 'Wowee', short_name: 'Wowee', description: "A kids' explorer encyclopedia",
+  start_url: './index.html', display: 'standalone', background_color: '#0b1d3a', theme_color: '#ff6b4a',
+  icons: [
+    { src: 'brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'brand/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: 'brand/wowee-icon.svg', sizes: 'any', type: 'image/svg+xml' },
+  ],
+}, null, 2) + '\n');
 // Same home screen under a name that tells non-technical people what to double-click.
 fs.copyFileSync(path.join(out, 'index.html'), path.join(out, 'Open Wowee.html'));
 console.log('www/index.html and www/Open Wowee.html written');
