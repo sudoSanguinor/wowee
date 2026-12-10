@@ -14,6 +14,12 @@ photos, sounds and credits:
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.
 
+## Why I made this
+
+I realized that I missed what Encarta did for me as a kid. So I decided to make something sorta similar, but using open, free resources. The goal is to make this available to any kid who wants it. I'm particularly passionate about marine biology and history, and I feel that kids should be able to explore as they like in a friendly way without the data seeming dry. Yes, I used AI to make this. I totally understand if you do not wish to use a tool made with AI, but I feel it can be a very useful resource for us to make these sorts of ideas come to fruition, when they otherwise would stay ideas rattling in people's heads. If you want to contribute, feel free to reach out to me.
+
+-sudoSanguinor
+
 ## Layout
 
 ```
@@ -61,3 +67,9 @@ Re-run either command after pulling new world updates so `www/` is rebuilt.
 
 The app wrapper loads the same `www/` folder that `npm start` serves, so what you see locally is what
 the app will show. Setup steps are in [docs/MOBILE.md](docs/MOBILE.md).
+
+## License
+
+- **Code** (the scripts, build files and the code inside each world's page) is under the [MIT License](LICENSE).
+- **Written content** (the encyclopedia text in each world) is under [Creative Commons Attribution-ShareAlike 4.0](LICENSE-CONTENT) (CC BY-SA 4.0).
+- **Photos and sounds** are not covered by either license. Each keeps its own license, listed with its source and author in `worlds/<world>/CREDITS.md`.

@@ -1,6 +1,7 @@
 {
   "name": "wowee",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Wowee: a kids' explorer encyclopedia",
   "type": "module",
