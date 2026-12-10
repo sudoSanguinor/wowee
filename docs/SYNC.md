@@ -32,3 +32,6 @@ Sync whole worlds, never single files, so a page and its photos can't drift apar
   relative paths.
 - Every photo and sound needs its credit in the page's credit data; `verify.mjs` fails otherwise.
 - Link to other worlds with their claude.ai artifact URL; the build makes those local.
+- Follow [DESIGN.md](../DESIGN.md). In particular, keep sections as `<section>` elements in `<main>`
+  with an `<h2>` and `.card` buttons, and keep the sound button's `id="sndbtn"`, so the shared
+  "Calm and comfy" panel and section wrap-ups (`shared/calm.*`, added by the build) keep working.
