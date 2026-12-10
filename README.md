@@ -33,6 +33,7 @@ worlds.json          list of worlds, their artifact ids, and the artifact versio
 worlds/<id>/         byte-for-byte copy of each artifact (index.html + photos/ or img/ + sounds/)
 worlds/<id>/CREDITS.md  generated photo/sound credits
 shared/calm.js, .css "Calm and comfy" settings and section wrap-ups, added to every world by the build
+brand/               the Wowee logo, favicons and app icons (see brand/README.md)
 scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds shared/, adds a home screen
 scripts/credits.mjs  regenerates every CREDITS.md
 scripts/verify.mjs   checks referenced media exist and every media file is credited
