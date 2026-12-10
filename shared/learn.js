@@ -34,6 +34,13 @@
     if (label && answer && /^how\b/i.test(norm(label.textContent))) {
       size.classList.add('wowee-guess');
       answer.hidden = true;
+      // Read-aloud reads every .s span (and, in Space, every [data-read] box), hidden or not.
+      // Take the answer out of the reading until the kid has guessed.
+      var spoken = [answer].concat(Array.prototype.slice.call(answer.querySelectorAll('.s')))
+        .filter(function (el) { return el.classList.contains('s'); });
+      spoken.forEach(function (el) { el.classList.remove('s'); });
+      var readLabel = size.getAttribute('data-read');
+      if (readLabel !== null) size.removeAttribute('data-read');
       answer.setAttribute('tabindex', '-1');
       var ask = document.createElement('p');
       ask.className = 'wowee-guess-ask';
@@ -44,6 +51,8 @@
       btn.textContent = 'Check my guess';
       btn.addEventListener('click', function () {
         answer.hidden = false;
+        spoken.forEach(function (el) { el.classList.add('s'); });
+        if (readLabel !== null) size.setAttribute('data-read', readLabel);
         ask.remove();
         btn.remove();
         size.classList.remove('wowee-guess');
