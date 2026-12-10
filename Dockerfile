@@ -4,6 +4,6 @@ WORKDIR /app
 COPY . .
 RUN node scripts/build.mjs
 
-FROM nginx:1.27-alpine
+FROM nginx:1.29-alpine
 COPY --from=build /app/www /usr/share/nginx/html
 EXPOSE 80
