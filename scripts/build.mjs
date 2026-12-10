@@ -67,4 +67,6 @@ ${worlds.map((w) => `  <li><a href="${w.id}/index.html">${esc(w.title.replace(/^
 </body>
 </html>
 `);
-console.log('www/index.html written');
+// Same home screen under a name that tells non-technical people what to double-click.
+fs.copyFileSync(path.join(out, 'index.html'), path.join(out, 'Open Wowee.html'));
+console.log('www/index.html and www/Open Wowee.html written');
