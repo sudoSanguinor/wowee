@@ -22,16 +22,34 @@ worlds/<id>/CREDITS.md  generated photo/sound credits
 scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds a home screen
 scripts/credits.mjs  regenerates every CREDITS.md
 scripts/verify.mjs   checks referenced media exist and every media file is credited
+scripts/serve.mjs    no-dependency local web server for www/
+Dockerfile           builds www/ and serves it with nginx
 www/                 build output (not committed); this is what the iOS/Android app will load
 docs/SYNC.md         how to pull new versions of a world from its artifact
 docs/MOBILE.md       plan for wrapping www/ as an iOS and Android app
 ```
 
-## Try it locally
+## Run it locally
 
-Needs Node 18 or newer, nothing to install.
+**With Node (18 or newer, nothing to install):**
 
 ```
-npm run build        # writes www/
-npm run serve        # serves www/ at http://localhost:8080
+npm start
 ```
+
+This builds `www/` and serves it at http://localhost:8080. Use `PORT=3000 npm start` for another port.
+
+**With Docker:**
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:8080. Stop it with Ctrl+C. (Without Compose: `docker build -t wowee . && docker run --rm -p 8080:80 wowee`.)
+
+Re-run either command after pulling new world updates so `www/` is rebuilt.
+
+## iOS and Android
+
+The app wrapper loads the same `www/` folder that `npm start` serves, so what you see locally is what
+the app will show. Setup steps are in [docs/MOBILE.md](docs/MOBILE.md).

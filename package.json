@@ -5,9 +5,13 @@
   "description": "Wowee: a kids' explorer encyclopedia",
   "type": "module",
   "scripts": {
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
     "credits": "node scripts/credits.mjs",
-    "verify": "node scripts/verify.mjs",
-    "serve": "npx --yes http-server www -p 8080 -c-1"
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
