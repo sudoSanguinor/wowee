@@ -24,6 +24,8 @@ scripts/credits.mjs  regenerates every CREDITS.md
 scripts/verify.mjs   checks referenced media exist and every media file is credited
 scripts/serve.mjs    no-dependency local web server for www/
 Dockerfile           builds www/ and serves it with nginx
+scripts/package.mjs  builds dist/Wowee.zip, the double-click download
+.github/workflows/   rebuilds Wowee.zip on the "Latest download" release after each change to main
 www/                 build output (not committed); this is what the iOS/Android app will load
 docs/SYNC.md         how to pull new versions of a world from its artifact
 docs/MOBILE.md       plan for wrapping www/ as an iOS and Android app
@@ -31,7 +33,12 @@ docs/MOBILE.md       plan for wrapping www/ as an iOS and Android app
 
 ## Run it locally
 
-**With Node (18 or newer, nothing to install):**
+**Easiest (no tech needed):** go to this repo's **Releases** page, open **Latest download**, and download
+`Wowee.zip`. Unzip it (on Windows: right-click, "Extract All"), open the `Wowee` folder and double-click
+**Open Wowee.html**. It opens in the web browser, with nothing to install, and works offline.
+A fresh `Wowee.zip` is built automatically every time `main` changes.
+
+**For developers, with Node (18 or newer, nothing to install):**
 
 ```
 npm start

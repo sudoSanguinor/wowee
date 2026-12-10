@@ -1,0 +1,27 @@
+# Every push to main builds Wowee.zip and puts it on the "Latest download" release,
+# so there is always a double-click version at Releases > Latest download.
+name: Package Wowee
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/verify.mjs
+      - run: node scripts/package.mjs
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || \
+            gh release create latest --title "Latest download" \
+              --notes "Download Wowee.zip below, unzip it, and double-click Open Wowee.html. Updated automatically on every change."
+          gh release upload latest dist/Wowee.zip --clobber
