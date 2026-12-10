@@ -20,13 +20,20 @@ I realized that I missed what Encarta did for me as a kid. So I decided to make 
 
 -sudoSanguinor
 
+## Design principles
+
+Wowee is designed to help kids think without feeding attention problems, and to work for kids with
+learning differences. See [DESIGN.md](DESIGN.md) for the principles, the research behind them, and
+the checklist every new world must pass.
+
 ## Layout
 
 ```
 worlds.json          list of worlds, their artifact ids, and the artifact version last synced
 worlds/<id>/         byte-for-byte copy of each artifact (index.html + photos/ or img/ + sounds/)
 worlds/<id>/CREDITS.md  generated photo/sound credits
-scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds a home screen
+shared/calm.js, .css "Calm and comfy" settings and section wrap-ups, added to every world by the build
+scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds shared/, adds a home screen
 scripts/credits.mjs  regenerates every CREDITS.md
 scripts/verify.mjs   checks referenced media exist and every media file is credited
 scripts/serve.mjs    no-dependency local web server for www/

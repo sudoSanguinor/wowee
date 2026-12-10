@@ -1,0 +1,36 @@
+/* Wowee "Calm and comfy" settings and section wrap-ups. See calm.js and DESIGN.md. */
+html.wowee-still *, html.wowee-still *::before, html.wowee-still *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html.wowee-zoomed body { zoom: var(--wowee-zoom, 1); }
+html.wowee-roomy body { letter-spacing: .12em; word-spacing: .16em; }
+html.wowee-roomy p, html.wowee-roomy li { line-height: 1.8 !important; }
+html.wowee-roomy svg { letter-spacing: normal; word-spacing: normal; }
+
+.wowee-calm-open.wowee-float { position: fixed; right: 12px; bottom: 12px; z-index: 50; }
+
+.wowee-calm {
+  border: 0; border-radius: 20px; padding: 22px 22px 18px; width: min(440px, calc(100vw - 24px));
+  background: #fffaf0; color: #1d1a16; box-shadow: 0 18px 60px #0007;
+  font: 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+.wowee-calm::backdrop { background: #0009; }
+.wowee-calm h2 { font: 700 26px Fredoka, "Atkinson Hyperlegible", system-ui, sans-serif; margin: 0 0 4px; }
+.wowee-calm-lede, .wowee-calm-tip { margin: 0 0 14px; font-size: 17px; }
+.wowee-calm-tip { margin: 16px 0 14px; padding: 10px 12px; border-radius: 12px; background: #f1e8d6; }
+.wowee-calm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 0; border-top: 1px solid #e4d9c5; }
+.wowee-calm-row > span { font-weight: 700; }
+.wowee-calm-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.wowee-calm button { font: 600 17px Fredoka, "Atkinson Hyperlegible", system-ui, sans-serif; min-height: 44px; min-width: 64px;
+  padding: 8px 14px; border-radius: 12px; border: 2px solid #8a7a62; background: #fff; color: #1d1a16; cursor: pointer; }
+.wowee-calm button[aria-pressed="true"] { background: #1f3f73; border-color: #1f3f73; color: #fff; }
+.wowee-calm button:focus-visible { outline: 3px solid #c2410c; outline-offset: 3px; }
+.wowee-calm .wowee-calm-done { width: 100%; background: #1f3f73; border-color: #1f3f73; color: #fff; }
+
+.wowee-wrap { grid-column: 1 / -1; margin: 18px 0 6px; padding: 14px 18px; border-radius: 16px;
+  border: 2px dashed currentColor; background: #ffffff1a; }
+.wowee-wrap p { margin: 0; }
+.wowee-wrap .wowee-wrap-head { font: 600 19px Fredoka, "Atkinson Hyperlegible", system-ui, sans-serif; margin-bottom: 4px; }
+.wowee-wrap .wowee-wrap-body { font-size: 17px; opacity: .92; }
+@media print { .wowee-calm-open, .wowee-wrap { display: none; } }

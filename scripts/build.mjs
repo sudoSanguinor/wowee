@@ -1,6 +1,7 @@
 // Builds www/, the folder a mobile wrapper (Capacitor) or any static host serves.
 //   - copies every world from worlds/<id>/ to www/<id>/
 //   - rewrites links between worlds (claude.ai artifact URLs) to local relative paths
+//   - adds the shared "Calm and comfy" settings and section wrap-ups (shared/calm.*) to every world
 //   - writes a home screen at www/index.html listing the worlds
 // worlds/ stays a byte-for-byte mirror of the artifacts; all app-only changes happen here.
 // Usage: node scripts/build.mjs
@@ -13,6 +14,8 @@ const { worlds } = JSON.parse(fs.readFileSync(path.join(root, 'worlds.json'), 'u
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
+fs.cpSync(path.join(root, 'shared'), path.join(out, 'shared'), { recursive: true });
+const shared = '<link rel="stylesheet" href="../shared/calm.css">\n<script src="../shared/calm.js"></script>\n';
 
 // Every way a world's artifact can be linked: short URL, or /artifact/<uuid> and /code/artifact/<uuid>.
 const linkMap = [];
@@ -37,6 +40,9 @@ for (const w of worlds) {
   });
   // Links between worlds should stay inside the app, not open a new browser tab.
   html = html.replace(/(href="\.\.\/[a-z-]+\/index\.html")\s+target="_blank"(\s+rel="noopener")?/g, '$1');
+  // Shared settings panel and wrap-ups (see DESIGN.md). In <head> so saved settings apply before the page draws.
+  if (!html.includes('</head>')) throw new Error(`${w.id}: no </head> to add shared/calm.* to`);
+  html = html.replace('</head>', `${shared}</head>`);
   fs.writeFileSync(file, html);
   console.log(`${w.id}: copied, ${n} world link(s) made local`);
 }
