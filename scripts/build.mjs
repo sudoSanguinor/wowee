@@ -1,13 +1,15 @@
 // Builds www/, the folder a mobile wrapper (Capacitor) or any static host serves.
 //   - copies every world from worlds/<id>/ to www/<id>/
 //   - rewrites links between worlds (claude.ai artifact URLs) to local relative paths
-//   - adds the shared "Calm and comfy" settings and section wrap-ups (shared/calm.*) to every world
+//   - adds the shared "Calm and comfy" settings and section wrap-ups (shared/calm.*) and the
+//     guess-first, talk-about-it and quiz second-try moments (shared/learn.*) to every world
 //   - adds the Wowee logo, favicons and a web app manifest (brand/) to every page
 //   - writes a home screen at www/index.html listing the worlds
 // worlds/ stays a byte-for-byte mirror of the artifacts; all app-only changes happen here.
 // Usage: node scripts/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const out = path.join(root, 'www');
@@ -24,7 +26,31 @@ const icons = (up) => `<link rel="icon" href="${up}brand/favicon.ico" sizes="32x
 <link rel="manifest" href="${up}manifest.webmanifest">
 <meta name="theme-color" content="#ff6b4a">
 `;
-const shared = icons('../') + '<link rel="stylesheet" href="../shared/calm.css">\n<script src="../shared/calm.js"></script>\n';
+const shared = icons('../') + [
+  '<link rel="stylesheet" href="../shared/calm.css">',
+  '<link rel="stylesheet" href="../shared/learn.css">',
+  '<script src="../shared/calm.js"></script>',
+  '<script src="../shared/learn.js"></script>',
+].join('\n') + '\n';
+
+// Each world's quiz is `const QS=[[question, options, rightIndex, link], ...]`. shared/learn.js needs the
+// right answers to give a second try, so pull them out here: question text -> index of the right option.
+function quizAnswers(html, id) {
+  const start = html.indexOf('const QS=[');
+  if (start < 0) { console.warn(`  ${id}: no quiz found`); return {}; }
+  let i = start + 'const QS='.length, depth = 0, quote = null;
+  for (; i < html.length; i++) {
+    const c = html[i];
+    if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; continue; }
+    if (c === "'" || c === '"' || c === '`') quote = c;
+    else if (c === '[') depth++;
+    else if (c === ']' && --depth === 0) break;
+  }
+  const list = vm.runInNewContext('(' + html.slice(start + 'const QS='.length, i + 1) + ')', {}, { timeout: 1000 });
+  const out = {};
+  for (const [q, , right] of list) out[String(q).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()] = right;
+  return out;
+}
 
 // Every way a world's artifact can be linked: short URL, or /artifact/<uuid> and /code/artifact/<uuid>.
 const linkMap = [];
@@ -51,7 +77,8 @@ for (const w of worlds) {
   html = html.replace(/(href="\.\.\/[a-z-]+\/index\.html")\s+target="_blank"(\s+rel="noopener")?/g, '$1');
   // Shared settings panel and wrap-ups (see DESIGN.md). In <head> so saved settings apply before the page draws.
   if (!html.includes('</head>')) throw new Error(`${w.id}: no </head> to add shared/calm.* to`);
-  html = html.replace('</head>', `${shared}</head>`);
+  const quiz = `<script>window.WOWEE_QUIZ=${JSON.stringify(quizAnswers(html, w.id)).replace(/</g, '\\u003c')};</script>\n`;
+  html = html.replace('</head>', `${shared}${quiz}</head>`);
   fs.writeFileSync(file, html);
   console.log(`${w.id}: copied, ${n} world link(s) made local`);
 }

@@ -32,7 +32,8 @@ the checklist every new world must pass.
 worlds.json          list of worlds, their artifact ids, and the artifact version last synced
 worlds/<id>/         byte-for-byte copy of each artifact (index.html + photos/ or img/ + sounds/)
 worlds/<id>/CREDITS.md  generated photo/sound credits
-shared/calm.js, .css "Calm and comfy" settings and section wrap-ups, added to every world by the build
+shared/calm.*        "Calm and comfy" settings, section wrap-ups and minimum text size, added to every world by the build
+shared/learn.*       guess-first, talk-about-it and quiz second-try moments, added to every world by the build
 brand/               the Wowee logo, favicons and app icons (see brand/README.md)
 scripts/build.mjs    builds www/: copies worlds, makes links between worlds local, adds shared/, adds a home screen
 scripts/credits.mjs  regenerates every CREDITS.md
