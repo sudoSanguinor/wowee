@@ -5,7 +5,6 @@ photos, sounds and credits.
 
 **Play it online:** https://sudosanguinor.github.io/wowee/
 
-
 Each world started as a Claude artifact, and `worlds/` keeps exact copies of them. The build turns the
 artifact links between worlds into local links, so the website, the download and the app never send kids to claude.ai.
 
