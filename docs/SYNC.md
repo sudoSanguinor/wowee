@@ -35,3 +35,5 @@ Sync whole worlds, never single files, so a page and its photos can't drift apar
 - Follow [DESIGN.md](../DESIGN.md). In particular, keep sections as `<section>` elements in `<main>`
   with an `<h2>` and `.card` buttons, and keep the sound button's `id="sndbtn"`, so the shared
   "Calm and comfy" panel and section wrap-ups (`shared/calm.*`, added by the build) keep working.
+  Keep the article's `.size` and `.next` boxes and the quiz's `const QS=[…]` format so the guess-first,
+  talk-about-it and second-try moments (`shared/learn.*`) keep working.
