@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowee: Physical Science</title>
+<meta name="claude:search" content="A kids' interactive physical science encyclopedia, part of Wowee, a modern Encarta for ages 6 and up. Explore forces, energy, electricity, magnets, light, sound, atoms, elements and chemistry, plus ten great scientists from Archimedes and Ibn al-Haytham to Marie Curie and Chien-Shiung Wu. Browse by topic or through time, with links to the History world. Each short article has a real free-license photo with its credit, a try-it-at-home activity, sources, two reading levels (Little Explorer and Trailblazer), sentence-by-sentence read-aloud, sound effects, a wander button, an explorer's log and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious, a friendly guide for a 6-year-old; short sentences, big type, a try-it activity on every idea.
+   IDEA: a science fair. The page is a row of lab tables, one per topic, and can be re-sorted into a walk through time, from Archimedes to today.
+   PICTURE: one colored band per topic or era, real photos of each idea and portraits of each scientist.
+   COLOUR and TYPE: bright lab-sky header, a band color per topic, coral accent shared with the other worlds; Fredoka titles, Atkinson Hyperlegible text.
+   LAYOUT: header with level and browse switch, full-width bands, reader sheet slides over, quiz and grown-ups note at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f8ff,#0b1322);--ink:light-dark(#0b1f3a,#eaf2ff);--sheet:light-dark(#ffffff,#121c2e);--soft:light-dark(#e8f0fb,#1f2c44);--coral:#ff6b4a;--sand:#ffd479;--line:light-dark(#d6e2f2,#2c3b58)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif}
+.btn{font-size:17px;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0b1f3a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(#e6f3ff,#a9d3ff);color:#0b1f3a;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative}
+.brand{font:600 15px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand b{font-size:28px;font-weight:700;color:var(--coral);text-shadow:0 2px 0 #0b1f3a1f}.brand span{opacity:.8}
+.top h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lede{max-width:34em;margin:10px 0 18px;font-size:19px}
+.worlds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;background:#ffffffb0;color:#1d3d6b;display:inline-block;text-decoration:none}
+a.chip:hover{background:#fff}
+.chip.on{background:#0b1f3a;color:#fff}
+.chip small{font-weight:500;opacity:.7}
+.top .btn.alt{background:#ffffffb8;color:#0b1f3a}
+.tog[aria-pressed=true]{box-shadow:inset 0 0 0 2px #0b1f3a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:18px}
+.lvl svg{width:28px;height:28px}
+.log{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#0b1f3a33}.dots i.y{background:var(--coral)}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:24px}
+.browse b{font:600 18px Fredoka,sans-serif}
+.seg{display:inline-flex;background:#ffffff8c;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;border-radius:999px;min-height:46px;padding:8px 18px;font:600 17px Fredoka,sans-serif;background:transparent;color:#0b1f3a;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button svg{width:26px;height:26px}
+.seg button[aria-pressed=true]{background:#0b1f3a;color:#fff}
+.wave{display:block;width:calc(100% + 2*max(5vw,16px));margin:0 calc(-1*max(5vw,16px)) -1px;height:34px}
+
+.band{position:relative;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+.band .scene{display:flex;flex-direction:column;gap:6px}
+.band .scene svg{width:130px;height:auto;border-radius:22px;box-shadow:0 0 0 3px #ffffff59}
+.band .scene small{font:500 15px "Atkinson Hyperlegible",sans-serif;opacity:.9;max-width:150px}
+.band .scene b{font:700 22px/1.1 Fredoka,sans-serif}
+.band h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.bhead{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font:inherit}
+.bhead span{display:block;font-size:17px;max-width:36em;margin-top:6px;opacity:.92}
+.bhead u{font-family:Fredoka,sans-serif;font-weight:600;text-decoration-thickness:2px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.card{position:relative;border:0;border-radius:22px;padding:8px 8px 12px;cursor:pointer;color:inherit;background:#ffffff4d;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 Fredoka,sans-serif;text-align:center;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#0002}
+.card img.ptop{object-position:50% 15%}
+.card .who{position:absolute;top:14px;left:14px;font:600 12px Fredoka,sans-serif;background:#0b1f3acc;color:#fff;border-radius:999px;padding:3px 9px}
+.card.seen::after{content:"Discovered";font:500 12px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+.dark .card{background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff26}
+@media(max-width:600px){.band{grid-template-columns:1fr;gap:10px}.band .scene{flex-direction:row;align-items:center;gap:12px}.band .scene svg{width:84px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.floor{background:#0b1f3a;color:#eaf2ff;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.quiz,.grown{max-width:720px;margin:0 auto;background:#15305a;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:inset 0 0 0 1px #2c4a7a}
+.grown{margin-top:24px;background:#112748}.grown h2{font-size:clamp(24px,3vw,30px);margin:0 0 8px}.grown li{margin:6px 0}.grown p{margin:0 0 10px}
+.quiz h2{margin:0 0 4px;font-size:clamp(30px,4vw,40px)}
+.qnum{font-size:15px;opacity:.75;margin:0 0 16px}
+.q{font:600 24px/1.25 Fredoka,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 19px Fredoka,sans-serif;text-align:left;padding:14px 18px;border-radius:18px;border:2px solid #2c4a7a;background:#1d3b6b;color:#eaf2ff;cursor:pointer;min-height:54px}
+.opt.right{border-color:#5fd39a;background:#1c4a3a}.opt.wrong{border-color:var(--coral);background:#4a2420}
+.fb{min-height:1.6em;margin:14px 0 0;font-size:18px}
+.qnav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.floor .btn.alt{background:#1d3b6b;color:#eaf2ff}
+.credits{max-width:720px;margin:28px auto 0;font-size:15px;opacity:.85}
+.credits a,.grown a{color:var(--sand)}
+
+.pick{position:fixed;inset:0;z-index:20;background:#0b1f3ad9;display:grid;place-items:center;padding:16px}
+.pick[hidden]{display:none}
+.pbox{background:var(--sheet);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,36px);max-width:640px;width:100%;box-shadow:0 20px 60px #0006}
+.pbox h2{margin:0 0 4px;font-size:clamp(28px,4vw,38px);line-height:1.1}.pbox>p{margin:0 0 18px}
+.pchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pc{border:3px solid var(--line);border-radius:24px;background:var(--soft);color:var(--ink);padding:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:inherit}
+.pc[aria-pressed=true]{border-color:var(--coral)}
+.pc svg{width:88px;height:88px}.pc b{font:700 22px Fredoka,sans-serif}.pc span{font-size:15px}
+.pnote{font-size:14px;opacity:.8;margin:16px 0 0}
+@media(max-width:480px){.pchoices{grid-template-columns:1fr}.pc{flex-direction:row;text-align:left}.pc svg{width:56px;height:56px;flex:none}}
+
+.scrim{position:fixed;inset:0;background:#06101f99;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sheet);color:var(--ink);z-index:11;transform:translateX(100%);transition:transform .3s;overflow-y:auto;box-shadow:-10px 0 40px #0004}
+.sheet.open{transform:none}
+.art{position:relative;padding:0;display:block;background:#0b1f3a}
+.art img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover}
+.art img.ptop{object-position:50% 12%}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.collage img{width:100%;aspect-ratio:1;object-fit:cover;display:block;max-height:none}
+.pcap{margin:0;padding:7px 24px 0;font-size:13px;line-height:1.4;opacity:.75}
+.pcap a{color:inherit;text-underline-offset:2px}
+.s{border-radius:6px;transition:background-color .2s,box-shadow .2s}
+.s.on{background:#ffe27a;color:#2b1d00;box-shadow:0 0 0 3px #ffe27a}
+.vbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 15px Fredoka,sans-serif;margin:-6px 0 14px}
+.vbox select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 8px;max-width:100%}
+.spd{display:inline-flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.spd button{border:0;border-radius:999px;min-height:38px;padding:4px 14px;font:600 15px Fredoka,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.spd button[aria-pressed=true]{background:var(--coral);color:#fff}
+.close{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#ffffffd0;color:#0b1f3a;font:700 22px Fredoka,sans-serif;cursor:pointer}
+.body{padding:6px 24px 32px}
+.body h2{font-size:clamp(32px,5vw,42px);line-height:1.05;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.where{display:inline-block;font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;background:var(--soft);border:0;color:inherit;cursor:pointer}
+.body p{font-size:20px;line-height:1.6;margin:0 0 14px}
+.wow{background:#fff3d6;color:#3d2a00;border-radius:20px;padding:14px 18px;margin:16px 0}
+.wow b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.try{background:#dff5ea;color:#0c3322;border-radius:20px;padding:14px 18px;margin:16px 0}
+.try b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.size{display:flex;gap:10px;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;margin-top:6px}
+.size b{font-family:Fredoka,sans-serif;white-space:nowrap;flex:none}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.fxnote{font-size:14px;opacity:.7;margin:-8px 0 14px}
+.next h3{font-size:20px;margin:18px 0 8px}
+.next div{display:flex;flex-wrap:wrap;gap:8px}
+.src{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:15px}
+.src h3{font-size:17px;margin:0 0 6px}
+.src ul{margin:0;padding-left:20px}.src li{margin:4px 0}
+.src a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+</style>
+</head>
+<body class="le">
+<header class="top">
+  <p class="brand"><b>Wowee</b> <span>The Explorer's Encyclopedia</span></p>
+  <h1>Physical Science</h1>
+  <p class="lede">Why do things fall? What makes a rainbow? What is everything made of? Explore forces, energy, light, sound, atoms and chemistry, and meet the scientists who figured them out. Tap anything to read about it.</p>
+  <ul class="worlds" aria-label="Worlds">
+    <li><a class="chip" href="https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny" target="_blank" rel="noopener">The Ocean</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT" target="_blank" rel="noopener">Land Animals</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6" target="_blank" rel="noopener">Long Ago</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8" target="_blank" rel="noopener">Space</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y" target="_blank" rel="noopener">History</a></li>
+    <li class="chip on">Physical Science</li>
+    <li class="chip">Planet Earth <small>soon</small></li>
+  </ul>
+  <div class="acts">
+    <button class="btn alt lvl" id="lvlbtn" type="button"></button>
+    <button class="btn" id="wander" type="button">Wander somewhere new</button>
+    <a class="btn alt" href="#quiz-time">Take the quiz</a>
+    <button class="btn alt tog" id="sndbtn" type="button" aria-pressed="true">Sounds on</button>
+    <div class="log"><span id="logtxt">Explorer's log</span><span class="dots" id="dots"></span></div>
+  </div>
+  <div class="browse" role="group" aria-label="Explore by">
+    <b>Explore by:</b>
+    <div class="seg">
+      <button type="button" data-mode="topic" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10a1.6 1.6 0 0 0 1.4 2.3h11.2A1.6 1.6 0 0 0 19 19l-5-10V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 15h9l2 4.2H5.5z" fill="#ff6b4a"/></svg>Topic</button>
+      <button type="button" data-mode="time" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="#ff6b4a" stroke-width="2.4" stroke-linecap="round"/></svg>Through time</button>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path id="wavepath" d="M0 18 Q75 4 150 18 T300 18 T450 18 T600 18 T750 18 T900 18 T1050 18 T1200 18 V34 H0Z" fill="#ffcf6b"/></svg>
+</header>
+
+<main id="lab" aria-label="Physical science"></main>
+
+<section class="floor" id="quiz-time">
+  <div class="quiz" aria-live="polite">
+    <h2>Science quiz</h2>
+    <div id="quiz"></div>
+  </div>
+  <div class="grown" id="grown-ups">
+    <h2>A note for grown-ups</h2>
+    <ul>
+      <li><b>You pick the reading level.</b> Little Explorer (about 6 to 8) keeps each article short and simple. Trailblazer (about 9 to 12) adds how and why, numbers, and more of the history. The choice is shared with the other Wowee worlds and saved only on this device.</li>
+      <li><b>"Try it" activities.</b> Every idea has a small activity using things found at home. A few, like the candle-and-jar and the baking soda fizz, are marked for doing with a grown-up. Please do those together.</li>
+      <li><b>Through time.</b> The "Through time" view shows when each idea was figured out, from the ancient world to today, and links to the History world. Scientists come from many places, including Greece, Iraq and Egypt, China, Europe and the United States.</li>
+      <li><b>Honest history.</b> Trailblazer articles mention hard parts plainly and briefly, like Galileo's trial, Lavoisier's death in the French Revolution and the harm radiation did before people understood it.</li>
+    </ul>
+  </div>
+  <p class="credits" id="credits"></p>
+</section>
+
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-h" hidden>
+  <div class="pbox">
+    <h2 id="pick-h">Who's exploring today?</h2>
+    <p>A grown-up can pick the reading level. You can change it any time.</p>
+    <div class="pchoices">
+      <button class="pc" type="button" data-lv="le"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-le"></svg><div><b>Little Explorer</b><br><span>About ages 6 to 8. Short and simple.</span></div></button>
+      <button class="pc" type="button" data-lv="tb"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-tb"></svg><div><b>Trailblazer</b><br><span>About ages 9 to 12. More how and why.</span></div></button>
+    </div>
+    <p class="pnote">Wowee doesn't ask for a name or age. This choice stays on this device.</p>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="atitle" hidden></aside>
+<script>
+{
+const HIST='https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y',SPACE='https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8',OCEAN='https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny';
+const BRIT='https://www.britannica.com/',MT='https://mathshistory.st-andrews.ac.uk/',SHI='https://www.sciencehistory.org/education/scientific-biographies/';
+
+/* ---------- Groups: topics, and eras of discovery ---------- */
+const TOP=[
+{id:'forces',name:'Forces & motion',c:['#ffcf6b','#3a2600'],place:'Pushes and pulls',
+ hook:'Why do things fall, slide, float or stop? It’s all about pushes and pulls.',
+ text:{le:['A force is a push or a pull. Forces make things start moving, stop, speed up, slow down or turn.','You use forces all day long: kicking a ball, opening a door or pulling a wagon.','Some forces work without touching, like gravity pulling you down to the ground.'],
+  tb:['A force is a push or a pull that can change how something moves. Scientists measure forces in units called newtons, named after Isaac Newton.','When the forces on something are balanced, it stays still or keeps moving the same way. When they are unbalanced, it speeds up, slows down or changes direction.','Gravity, friction and buoyancy are forces you meet every day. Simple machines help us use forces in clever ways.']},
+ wow:'Isaac Newton’s first law says a moving thing keeps going until a force stops it. A ball rolling across the floor only stops because friction slows it down!',
+ src:[['NASA Glenn Research Center: Newton’s laws of motion','https://www.grc.nasa.gov/www/k-12/airplane/newton.html'],['Britannica: Force','https://www.britannica.com/science/force-physics']],
+ kids:['gravity','friction','machines','floating','archimedes','galileo','newton']},
+{id:'energy',name:'Energy, electricity & magnets',c:['#3a2a8c','#f3f0ff'],dark:1,place:'What makes things go',
+ hook:'Energy makes things move, glow and buzz. Meet electricity and magnets too!',
+ text:{le:['Energy is what makes things happen.','Electricity carries energy through wires to light up our homes.','Magnets pull and push without touching, and they can even help make electricity.'],
+  tb:['Energy comes in many forms, and it can change from one form into another.','Electricity and magnetism are linked: moving magnets make electricity flow, and flowing electricity makes a magnet.','That link, discovered in the 1800s, gave us motors, generators and the power plants that light up the world.']},
+ wow:'The motor in a toy car, a fan or a blender works because electricity and magnets push on each other!',
+ src:[['U.S. Energy Information Administration, Energy Kids: What is energy?','https://www.eia.gov/kids/what-is-energy/'],['U.S. Energy Information Administration, Energy Kids: Electricity','https://www.eia.gov/kids/energy-sources/electricity/']],
+ kids:['energy','heat','electricity','magnets','faraday','einstein']},
+{id:'waves',name:'Light & sound',c:['#8fd6f5','#08263a'],place:'Waves you can see and hear',
+ hook:'How does light make a rainbow? How does sound get to your ears?',
+ text:{le:['Light and sound both travel in waves.','Light lets us see, and sound lets us hear.','Light is much, much faster than sound!'],
+  tb:['Light and sound both carry energy as waves, but they are very different kinds of waves.','Sound is a vibration, so it needs something to travel through, like air or water. Light can cross empty space, which is how sunlight reaches us.','In air, light travels almost a million times faster than sound.']},
+ wow:'Our eyes see only a tiny part of all the light there is. Radio waves, microwaves and X-rays are kinds of light too. We just can’t see them!',
+ src:[['NASA Science: Visible light','https://science.nasa.gov/ems/09_visiblelight/'],['NASA Glenn Research Center: Speed of sound','https://www.grc.nasa.gov/www/k-12/airplane/sound.html']],
+ kids:['light','rainbow','sound','ibn-al-haytham']},
+{id:'matter',name:'Matter & atoms',c:['#2f7d6d','#eafff8'],dark:1,place:'What everything is made of',
+ hook:'Everything you can touch is made of matter, built from tiny atoms.',
+ text:{le:['Matter is anything that takes up space: a rock, a glass of milk, even the air.','All matter is made of tiny pieces called atoms. They are much too small to see.','Different kinds of atoms are called elements.'],
+  tb:['Matter is anything that has mass and takes up space.','All matter is built from atoms. Atoms of different elements join together to make millions of different substances.','Scientists like Dmitri Mendeleev, Marie Curie and Chien-Shiung Wu helped discover how atoms are organized, and what happens inside them.']},
+ wow:'Air is matter too! When you blow up a balloon, you fill it with trillions and trillions of tiny bits of air.',
+ src:[['Britannica: Atom','https://www.britannica.com/science/atom'],['NASA Glenn Research Center: States of matter','https://www.grc.nasa.gov/www/k-12/airplane/state.html']],
+ kids:['atoms','states','elements','mendeleev','curie','wu']},
+{id:'chem',name:'Chemistry',c:['#ff9db3','#3a0614'],place:'Mixing, fizzing and changing',
+ hook:'Fizz, bubble, burn and change color: chemistry turns things into brand-new things.',
+ text:{le:['Chemistry is the science of what things are made of and how they change.','When some things mix, they turn into something brand new. That is called a chemical reaction.','Cooking, burning and rusting are all chemistry.'],
+  tb:['Chemistry studies substances: what they are made of, how they behave and how they change into other substances.','Chemists use what they learn to make medicines, cleaner fuels, new materials and much more.','Antoine and Marie-Anne Lavoisier helped turn chemistry into a modern science in the 1700s by measuring everything very carefully.']},
+ wow:'You are a walking chemistry lab! Your body uses chemical reactions every second to turn food into energy.',
+ src:[['American Chemical Society: What is chemistry?','https://www.acs.org/education/whatischemistry.html'],['American Chemical Society, Middle School Chemistry: Chemical change','https://www.middleschoolchemistry.com/lessonplans/chapter6/lesson1']],
+ kids:['reactions','fire','acids','lavoisier']}
+];
+const ERA=[
+{id:'ancient',name:'The ancient world',c:['#e9c98f','#3a2400'],place:'Before 500 CE',
+ hook:'Long ago, clever thinkers started asking how the world works.',
+ text:{le:['Thousands of years ago, people in Egypt, Mesopotamia, Greece, India and China watched the world very closely.','Builders used ramps and levers to move giant stones.','Thinkers like Archimedes figured out why things float and how levers work.'],
+  tb:['People in ancient Egypt, Mesopotamia, Greece, India and China studied the stars, built amazing machines and asked what the world is made of.','Greek thinkers argued about matter. Some said everything was made of earth, water, air and fire. Democritus guessed it was all made of tiny atoms.','Archimedes used math to explain floating and levers, rules we still use today.']},
+ wow:'More than 2,000 years ago, a Greek scientist named Eratosthenes (say it: air-uh-TOSS-thuh-neez) measured the size of the whole Earth using shadows and some clever math, and he got close!',
+ src:[['MacTutor History of Mathematics, University of St Andrews: Archimedes','https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/'],['MacTutor History of Mathematics, University of St Andrews: Eratosthenes','https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/']],
+ xw:[['Visit ancient Egypt in History',HIST+'#ancient-egypt']],
+ kids:['archimedes','floating','machines','states']},
+{id:'learning',name:'Golden ages of learning',c:['#2f5aa8','#eef4ff'],dark:1,place:'About 500 to 1500',
+ hook:'Scholars in Baghdad, Cairo, China and India kept science moving forward.',
+ text:{le:['After the ancient world, many scientists lived in big cities like Baghdad, Cairo and Córdoba.','They collected old books from many lands, translated them and made new discoveries.','In China, people invented the magnetic compass and printing with movable type.'],
+  tb:['From about 800 to 1250, the Islamic world had a golden age of science. In Baghdad, scholars at a center known as the House of Wisdom translated Greek, Persian and Indian books into Arabic.','Scientists like Ibn al-Haytham did careful experiments on light, and mathematicians spread the numerals 0 to 9, which came from India.','In China, inventors created gunpowder, the magnetic compass and printing with movable type.']},
+ wow:'The numbers you write every day, 0 to 9, were invented in India and reached Europe through Arabic books. That is why they are called Hindu-Arabic numerals.',
+ src:[['MacTutor History of Mathematics: Arabic mathematics, forgotten brilliance?','https://mathshistory.st-andrews.ac.uk/HistTopics/Arabic_mathematics/'],['MacTutor History of Mathematics: Indian numerals','https://mathshistory.st-andrews.ac.uk/HistTopics/Indian_numerals/']],
+ xw:[['Visit the History world',HIST]],
+ kids:['ibn-al-haytham','light','magnets']},
+{id:'revolution',name:'The Scientific Revolution',c:['#b9a3e8','#1d0f3a'],place:'1500s and 1600s',
+ hook:'Scientists started testing ideas with experiments and measurements.',
+ text:{le:['About 500 years ago, scientists in Europe began testing their ideas with experiments.','Galileo pointed a telescope at the sky and saw moons going around Jupiter.','Isaac Newton explained gravity and showed that sunlight is made of colors.'],
+  tb:['In the 1500s and 1600s, scientists in Europe began to rely on experiments, careful measurement and math to test ideas, instead of only trusting old books.','In 1543, Nicolaus Copernicus argued that Earth goes around the Sun. Galileo’s telescope found evidence for it.','In 1687, Isaac Newton tied it all together with his laws of motion and gravity. New tools like telescopes, microscopes and pendulum clocks helped.']},
+ wow:'A story says Galileo noticed that a swinging lamp took the same time for each swing, whether the swing was big or small. That idea led to the pendulum clock!',
+ src:[['The Galileo Project, Rice University','https://galileo.rice.edu/'],['Britannica: Scientific Revolution','https://www.britannica.com/science/Scientific-Revolution']],
+ xw:[['Visit the History world',HIST]],
+ kids:['galileo','newton','gravity','rainbow','friction','sound']},
+{id:'sparks',name:'Sparks and chemicals',c:['#2a2a3a','#fff3d6'],dark:1,place:'1700s and 1800s',
+ hook:'Chemists named the elements, and inventors learned to make electricity.',
+ text:{le:['In the 1700s and 1800s, scientists discovered oxygen and many other elements.','They learned how electricity works, and how to make it with magnets.','Steam engines, batteries and electric lights began to change how people lived.'],
+  tb:['Chemistry became a modern science as Antoine and Marie-Anne Lavoisier measured reactions and named elements like oxygen and hydrogen.','In 1800, Alessandro Volta built the first battery. Michael Faraday later used magnets to make electricity.','In 1869, Dmitri Mendeleev organized the elements into the periodic table. Steam power, and then electricity, changed factories, travel and homes.']},
+ wow:'The volt, the unit printed on every battery, is named after Alessandro Volta, who built the first battery in 1800.',
+ src:[['American Chemical Society: Antoine-Laurent Lavoisier, the chemical revolution','https://www.acs.org/education/whatischemistry/landmarks/lavoisier.html'],['Science History Institute: Michael Faraday',SHI+'michael-faraday/']],
+ xw:[['Visit the History world',HIST]],
+ kids:['lavoisier','faraday','mendeleev','electricity','heat','fire','reactions','acids','elements']},
+{id:'atomic',name:'Inside the atom',c:['#7fe0c2','#04261c'],place:'1900 to today',
+ hook:'Scientists looked inside atoms and found surprising new rules.',
+ text:{le:['About 120 years ago, scientists found out that atoms have even tinier parts inside them.','Marie Curie studied atoms that give off invisible energy.','Albert Einstein had big new ideas about light, energy, space and time.'],
+  tb:['Around 1900, scientists discovered the electron and radioactivity. They learned that an atom is not a solid ball, but a tiny nucleus with electrons around it.','Einstein’s relativity and a new science called quantum physics showed that very fast and very tiny things follow surprising rules.','These ideas led to lasers, computers, medical scans, nuclear power and the phones in our pockets.']},
+ wow:'The chip in a smartphone has billions of tiny switches called transistors. They only work because of quantum physics!',
+ src:[['The Nobel Prize: Marie Curie, biographical','https://www.nobelprize.org/prizes/physics/1903/marie-curie/biographical/'],['The Nobel Prize: Albert Einstein, biographical','https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/']],
+ xw:[['Visit the History world',HIST]],
+ kids:['curie','einstein','wu','atoms','energy']}
+];
+
+/* ---------- Ideas and scientists ---------- */
+/* text and wow can be {le,tb}. try = a "Try it" activity (ideas); life = when and where (scientists). */
+const A={
+gravity:{name:'Gravity',fx:'boing',
+ text:{le:['Gravity is a pull. It pulls things toward each other.','Earth is so big that its gravity pulls everything down toward the ground. That is why a ball you throw up always comes back down.','Gravity also keeps the Moon going around Earth, and Earth going around the Sun.'],
+  tb:['Gravity is a force that pulls every object toward every other object. The more mass something has, the stronger its pull.','Earth’s gravity pulls you toward its center. Your weight is how hard gravity pulls on you.','In 1687, Isaac Newton showed that the same force that makes an apple fall also keeps the Moon in its path around Earth.','Without air in the way, heavy and light things fall at the same speed. On the Moon in 1971, astronaut David Scott dropped a hammer and a feather together, and they hit the ground at the same time.']},
+ wow:{le:'Astronauts on the space station float, but gravity has not gone away! They are falling around Earth all the time, so fast that they keep missing the ground.',tb:'Up where the space station flies, gravity is still about 90 percent as strong as on the ground. Astronauts float because they and the station are falling around Earth together.'},
+ try:'Drop a book and a flat sheet of paper at the same time. Which lands first? Now lay the paper on top of the book and drop them again. What changed?',
+ src:[['NASA Space Place: What is gravity?','https://spaceplace.nasa.gov/what-is-gravity/en/'],['Britannica: Gravity','https://www.britannica.com/science/gravity-physics'],['NASA Apollo Lunar Surface Journal: Apollo 15 hammer and feather drop','https://www.nasa.gov/history/alsj/a15/a15.clsout3.html']],
+ xw:[['See gravity at work in Space',SPACE]]},
+friction:{name:'Friction',fx:'whoosh',
+ text:{le:['Friction is a force that slows things down when they rub together.','Rough things, like sandpaper or rubber sneaker soles, make lots of friction. Smooth, slippery things, like ice, make very little.','Friction helps your shoes grip the ground, so you can walk without slipping.'],
+  tb:['Friction is a force that pushes against motion whenever two surfaces slide or rub against each other.','Even surfaces that feel smooth have tiny bumps that catch on each other.','Friction can be helpful, like the brakes that stop a bike, or a nuisance, like parts in a machine wearing out. Oil and grease help machine parts slide more easily.','Friction also turns motion into heat. That is why rubbing your hands together warms them up.']},
+ wow:{le:'A sled zooms down a snowy hill because snow makes very little friction. On grass, the same sled hardly moves!',tb:'Leonardo da Vinci tested friction more than 500 years ago. He slid blocks across tables and wrote down his findings in his notebooks.'},
+ try:'Rub your hands together fast for ten seconds. Feel them get warm? That is friction turning motion into heat!',
+ src:[['Britannica: Friction','https://www.britannica.com/science/friction'],['I. M. Hutchings, Wear (2016): Leonardo da Vinci’s studies of friction','https://doi.org/10.1016/j.wear.2016.04.019']]},
+machines:{name:'Simple machines',fx:'clunk',
+ text:{le:['A machine is something that makes work easier. Some machines are very simple.','A seesaw is a simple machine called a lever. A lever lets a small push lift something heavy.','Ramps, wheels, pulleys and screws are simple machines too.'],
+  tb:['Simple machines help us push or pull with less effort. The six classic ones are the lever, the wheel and axle, the pulley, the ramp (also called an inclined plane), the wedge and the screw.','A lever is a bar that turns on a point called a fulcrum (say it: FULL-krum). The farther from the fulcrum you push, the less force you need.','There is a trade-off: to lift something heavy with a small push, you have to push it a longer way.','Bikes, scissors and cranes are compound machines, built from several simple machines working together.']},
+ wow:{le:'On a seesaw, a grown-up can balance with a small kid. The grown-up just has to sit closer to the middle!',tb:'Archimedes is said to have boasted, “Give me a place to stand, and I will move the Earth.” He meant that a long enough lever could lift anything.'},
+ try:'Lay a ruler over a pencil and put a small book on one end. Push down on the other end. Now slide the pencil closer to the book. Is it easier to lift?',
+ src:[['Britannica: Simple machine','https://www.britannica.com/technology/simple-machine'],['MacTutor History of Mathematics: Archimedes','https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/']],
+ xw:[['Who built the pyramids? (History)',HIST+'#builders']]},
+floating:{name:'Floating and sinking',fx:'splash',
+ text:{le:['Why does a boat float, but a rock sinks?','When something is in water, the water pushes up on it. This push is called buoyancy (say it: BOY-un-see).','If the water can push up as hard as the thing pulls down, it floats. A rubber duck is light and full of air, so it floats easily.'],
+  tb:['Anything in water pushes some water out of the way. The water pushes back up with a force called buoyancy (say it: BOY-un-see).','More than 2,000 years ago, Archimedes worked out the rule: the upward push equals the weight of the water that was pushed aside.','A steel ship floats because its big, hollow shape pushes aside a huge amount of water, as heavy as the whole ship.','Salt water is heavier than fresh water, so things float a little higher in the sea.']},
+ wow:'In the Dead Sea, the water is so salty that people float without even trying!',
+ try:'Drop a ball of clay into a bowl of water. It sinks! Now shape the same clay into a little boat. Can you make it float?',
+ src:[['Britannica: Archimedes’ principle','https://www.britannica.com/science/Archimedes-principle']]},
+energy:{name:'Energy',fx:'hum',
+ text:{le:['Energy is what makes things move, light up, warm up or make noise.','You get energy from food. Cars get energy from fuel, and lamps get energy from electricity.','Energy is never used up. It just changes from one kind to another, like when a lamp turns electricity into light and heat.'],
+  tb:['Energy is the ability to make things happen: to move, heat, light up or change something.','It comes in many forms, like motion energy, stored energy, heat, light, sound, electrical energy and chemical energy.','Energy cannot be made or destroyed. It only changes form. Scientists call this the conservation of energy.','Most of the energy we use started as sunlight. Even wind comes from the Sun, which heats the land and air unevenly and sets the air moving.']},
+ wow:{le:'Most of our energy started in the Sun. Even the food you eat got its energy from sunlight that plants soaked up!',tb:'In 1905, Albert Einstein showed that matter itself is a kind of tightly packed energy. His famous formula is E = mc².'},
+ try:'Stretch a rubber band and let it go, pointing away from people. The energy from your arm was stored in the band, then turned into motion!',
+ src:[['U.S. Energy Information Administration, Energy Kids: What is energy?','https://www.eia.gov/kids/what-is-energy/'],['U.S. Energy Information Administration, Energy Kids: Forms of energy','https://www.eia.gov/kids/what-is-energy/forms-of-energy/'],['Britannica: Energy','https://www.britannica.com/science/energy']]},
+heat:{name:'Heat',fx:'sizzle',
+ text:{le:['Heat is energy that moves from warmer things to cooler things.','When you hold a cold ice pop, heat moves from your warm hand into it. That is why the ice pop melts and your hand feels cold!','Everything is made of tiny bits that jiggle. The hotter something is, the faster its bits jiggle.'],
+  tb:['Heat is energy moving from something hotter to something colder. It keeps flowing until both are the same temperature.','Temperature measures how fast the tiny particles in something are jiggling. Hot things have faster particles.','Heat travels three ways: conduction (by touching), convection (by moving air or water, like warm air rising) and radiation (by rays, like warmth from the Sun or a campfire).','In the 1840s, James Joule showed that motion can be turned into heat. This helped prove that heat is a kind of energy.']},
+ wow:'Warm things glow with infrared (say it: in-fruh-RED) light, which our eyes can’t see. Special cameras can see it, like the one that took this picture of a cat!',
+ try:'Put a metal spoon and a wooden spoon in a mug of warm water. After a minute, touch their handles. Which one got warm?',
+ src:[['U.S. Energy Information Administration, Energy Kids: Forms of energy','https://www.eia.gov/kids/what-is-energy/forms-of-energy/'],['NASA Science: Infrared waves','https://science.nasa.gov/ems/07_infraredwaves/'],['Britannica: Heat','https://www.britannica.com/science/heat']]},
+electricity:{name:'Electricity',fx:'thunder',
+ text:{le:['Electricity is a kind of energy that can travel through wires.','It powers lights, computers, fridges and much more.','Lightning is electricity too. A giant spark jumps between a cloud and the ground!'],
+  tb:['Everything is made of atoms, and atoms contain tiny particles called electrons (say it: ih-LEK-trons). Electricity is the flow of electrons.','Metals like copper let electrons flow easily, so they are used for wires. Rubber and plastic do not, so they cover wires to keep us safe.','A loop that electricity can flow around is called a circuit (say it: SUR-kit). When you switch a light off, you break the circuit.','In 1752, Benjamin Franklin flew a kite in a storm to show that lightning is electricity. That was very dangerous, so never try it!']},
+ wow:{le:'A bolt of lightning is hotter than the surface of the Sun!',tb:'A lightning bolt can heat the air around it to about 50,000 degrees Fahrenheit (about 28,000 degrees Celsius). That is around five times hotter than the surface of the Sun.'},
+ try:'Rub a balloon on your hair, then hold it near tiny bits of paper. The paper jumps up! That is static electricity.',
+ src:[['U.S. Energy Information Administration, Energy Kids: Electricity','https://www.eia.gov/kids/energy-sources/electricity/'],['NOAA National Severe Storms Laboratory: Lightning basics','https://www.nssl.noaa.gov/education/svrwx101/lightning/'],['The Franklin Institute: Benjamin Franklin’s kite and key experiment','https://www.fi.edu/en/science-and-education/benjamin-franklin/kite-key-experiment']]},
+magnets:{name:'Magnets',fx:'snap',
+ text:{le:['A magnet can pull on things made of iron, like paper clips and nails, without even touching them.','Every magnet has two ends, called the north pole and the south pole.','Two different poles pull together. Two of the same poles push each other away!'],
+  tb:['A magnet makes an invisible magnetic field around it. Iron filings sprinkled near magnets line up and show the field’s shape, like in this photo.','Opposite poles attract, and like poles repel.','Earth itself is a giant magnet. A compass needle is a tiny magnet that turns to line up with Earth’s magnetic field, so it points roughly north.','The first compasses were made in China. Around 1088, the scientist Shen Kuo (say it: shun gwoh) described a magnetized needle that points north.']},
+ wow:{le:'Earth is a giant magnet! That is why a compass needle points north.',tb:'Electricity and magnetism are two sides of the same thing. Moving magnets can make electricity, and electricity can make magnets.'},
+ try:'Put a paper clip on a sheet of paper and move a magnet underneath. Can you make the paper clip dance?',
+ src:[['Britannica: Magnet','https://www.britannica.com/science/magnet'],['Britannica: Compass','https://www.britannica.com/technology/compass-navigational-instrument'],['Britannica: Shen Kuo','https://www.britannica.com/biography/Shen-Kuo']]},
+light:{name:'Light',fx:'sparkle',
+ text:{le:['Light lets us see. It comes from the Sun, from lamps, from fire and even from fireflies.','Light travels in straight lines. When something blocks it, it makes a shadow.','We see things when light bounces off them and goes into our eyes.'],
+  tb:['Light is a kind of energy that travels in waves. Nothing travels faster.','Light moves about 300,000 kilometers (186,000 miles) every second. That is fast enough to zip around Earth more than 7 times in one second.','Sunlight takes about 8 minutes to reach us from the Sun.','About 1,000 years ago, Ibn al-Haytham showed that we see because light bounces off things into our eyes, not because our eyes send out beams, as many people then believed.']},
+ wow:{le:'The sunlight on your face right now left the Sun about 8 minutes ago!',tb:'Sunbeams like the ones in this photo show that light travels in straight lines. We can see the beams because tiny drops of mist and bits of dust in the air scatter the light.'},
+ try:'In a dark room, shine a flashlight on a wall and make hand shadows. Move your hand closer to the light. What happens to the shadow?',
+ src:[['NASA Science: Visible light','https://science.nasa.gov/ems/09_visiblelight/'],['Britannica: Light','https://www.britannica.com/science/light'],['MacTutor History of Mathematics: Ibn al-Haytham','https://mathshistory.st-andrews.ac.uk/Biographies/Al-Haytham/']]},
+rainbow:{name:'Rainbows and color',fx:'chime',
+ text:{le:['White sunlight is really all the colors mixed together!','When sunlight shines through raindrops, the drops bend the light and spread it out into its colors. That makes a rainbow.','The colors always come in the same order: red, orange, yellow, green, blue, indigo and violet.'],
+  tb:['In 1666, Isaac Newton passed sunlight through a glass prism (say it: PRIZ-um) and saw it spread into a band of colors. He showed that white light is a mix of all the colors.','Light bends when it passes from air into water or glass. Each color bends a slightly different amount, so the colors spread apart.','In a rainbow, millions of raindrops act like tiny prisms. You only see one when the Sun is behind you and the rain is in front of you.','Sometimes light bounces twice inside the drops and makes a fainter second rainbow above the first, like in this photo.']},
+ wow:{le:'Look closely at a double rainbow. The colors of the second rainbow are in the opposite order!',tb:'A rainbow is really a full circle! From the ground, the land gets in the way, so we only see an arch. From an airplane, people sometimes see the whole circle.'},
+ try:'On a sunny day, stand with your back to the Sun and spray a fine mist from a garden hose. Can you make your own rainbow?',
+ src:[['NOAA SciJinks: How is a rainbow formed?','https://scijinks.gov/rainbow/'],['Britannica: Rainbow','https://www.britannica.com/science/rainbow'],['Britannica: Isaac Newton','https://www.britannica.com/biography/Isaac-Newton']]},
+sound:{name:'Sound',fx:'boom',
+ text:{le:['Sound is made when something shakes back and forth very fast. This shaking is called vibration (say it: vy-BRAY-shun).','The vibration makes the air shake too. The shaking air travels to your ears, and you hear a sound!','Fast vibrations make high sounds, like a whistle. Slow vibrations make low sounds, like a big drum.'],
+  tb:['Sound is a wave of vibrations that travels through air, water or solid things.','In air, sound travels about 343 meters (1,125 feet) per second. That is fast, but light is almost a million times faster. That is why you see lightning before you hear the thunder.','Sound cannot travel through empty space, because there is nothing there to vibrate. Space is silent!','When a jet flies faster than sound, it makes a loud boom called a sonic boom. A cloud like the one around the jet in this photo can form when it flies close to the speed of sound.']},
+ wow:{le:'You can tell how far away a storm is! Count the seconds between the lightning and the thunder. Every 5 seconds is about 1 mile.',tb:'Sound travels more than four times faster in water than in air. That helps whales hear each other from very far away.'},
+ try:'Stretch a rubber band around an open box and pluck it. Can you see it vibrate? Stretch it tighter. Does the sound get higher or lower?',
+ src:[['NASA Glenn Research Center: Speed of sound','https://www.grc.nasa.gov/www/k-12/airplane/sound.html'],['Britannica: Sound','https://www.britannica.com/science/sound-physics'],['NOAA National Severe Storms Laboratory: Lightning basics','https://www.nssl.noaa.gov/education/svrwx101/lightning/']],
+ xw:[['Hear whales in the Ocean',OCEAN]]},
+atoms:{name:'Atoms',fx:'blip',
+ text:{le:['Everything around you is made of atoms: your chair, the air, water, and you!','Atoms are so tiny that millions of them could fit across the period at the end of this sentence.','Atoms join together in groups to make everything in the world, like building blocks.'],
+  tb:['An atom has a tiny center called the nucleus (say it: NOO-klee-us), made of protons and neutrons. Even tinier electrons zip around it.','Atoms are mostly empty space. If an atom were as big as a stadium, its nucleus would be about the size of a pea in the middle.','About 2,400 years ago, the Greek thinker Democritus (say it: dih-MOK-rih-tus) guessed that everything is made of tiny pieces that can’t be cut. He called them atomos, which means “uncuttable.”','Scientists proved that atoms are real in the early 1900s. Today special microscopes can make pictures of single atoms, like the gold atoms in this picture.']},
+ wow:{le:'The calcium in your bones and the iron in your blood were made inside stars, long before Earth existed!',tb:'In 1905, Albert Einstein explained why tiny specks floating in water jiggle around: invisible molecules keep bumping into them. Experiments soon proved him right, and that convinced scientists that atoms are real.'},
+ try:'Put one drop of food coloring into a glass of still water and watch. The color spreads all by itself, because the tiny moving bits of water keep bumping it around.',
+ src:[['Britannica: Atom','https://www.britannica.com/science/atom'],['Britannica: Democritus','https://www.britannica.com/biography/Democritus'],['The Nobel Prize: Jean Baptiste Perrin, facts','https://www.nobelprize.org/prizes/physics/1926/perrin/facts/']]},
+states:{name:'Solids, liquids and gases',fx:'drip',
+ text:{le:['Matter can be a solid, a liquid or a gas.','A solid, like ice, keeps its shape. A liquid, like water, flows and takes the shape of its cup. A gas, like steam, spreads out to fill any space.','Heat can change one into another. Ice melts into water, and water boils into steam!'],
+  tb:['Matter comes in states, also called phases. The three you see every day are solid, liquid and gas.','In a solid, the particles are packed tight and just jiggle in place. In a liquid, they slide past each other. In a gas, they zoom around far apart.','Adding heat makes particles move faster, so solids melt and liquids boil. Taking heat away does the opposite: gases condense and liquids freeze.','A fourth state, plasma, forms when a gas gets so hot that electrons are knocked off its atoms. The Sun and lightning are made of plasma.']},
+ wow:{le:'Water is special. When it freezes, it gets bigger, so ice floats on water!',tb:'Dry ice is frozen carbon dioxide. It skips the liquid stage and turns straight from a solid into a gas. This is called sublimation (say it: sub-lih-MAY-shun).'},
+ try:'Put an ice cube on a plate and check it every 10 minutes. How long until it is a puddle? Leave the puddle out. Where does it go?',
+ src:[['NASA Glenn Research Center: States of matter','https://www.grc.nasa.gov/www/k-12/airplane/state.html'],['U.S. Geological Survey: Ice floats on water','https://www.usgs.gov/special-topics/water-science-school/science/ice-floats-water'],['Britannica: Phase (state of matter)','https://www.britannica.com/science/phase-state-of-matter']]},
+elements:{name:'Elements',fx:'chime',
+ text:{le:['An element is a substance made of only one kind of atom.','Gold, iron, oxygen and carbon are elements. There are 118 known elements.','Everything in the world is made of elements mixed and joined together, a bit like how all words are made from the letters of the alphabet.'],
+  tb:['An element is a pure substance made of just one kind of atom. Each element has its own number of protons, called its atomic number.','Scientists know of 118 elements. About 90 are found in nature, and the rest have been made in laboratories.','Elements are arranged in a chart called the periodic table (say it: peer-ee-ODD-ik). Elements in the same column behave in similar ways.','Water is not an element. It is a compound, made of two elements joined together: hydrogen and oxygen. Its formula is H₂O.']},
+ wow:{le:'Your body is made mostly of just four elements: oxygen, carbon, hydrogen and nitrogen!',tb:'Some elements are named after scientists. Curium honors Marie and Pierre Curie, einsteinium honors Albert Einstein, and mendelevium honors Dmitri Mendeleev.'},
+ try:'Read the label on a cereal box or a vitamin bottle. Can you find any elements, like iron, zinc or calcium?',
+ src:[['IUPAC: Periodic table of elements','https://iupac.org/what-we-do/periodic-table-of-elements/'],['Royal Society of Chemistry: Periodic table','https://www.rsc.org/periodic-table'],['Britannica: Chemical element','https://www.britannica.com/science/chemical-element']]},
+reactions:{name:'Chemical reactions',fx:'fizz',
+ text:{le:['In a chemical reaction, things mix and change into something completely new.','When you mix baking soda and vinegar, they fizz and make a gas called carbon dioxide (say it: KAR-bun dy-OX-ide).','Baking a cake is a chemical reaction too. Batter goes into the oven, and cake comes out!'],
+  tb:['A chemical reaction happens when atoms let go of their partners and join up in new ways, making new substances.','Clues that a reaction happened include bubbles of gas, a color change, heat, light or a new smell.','In the reaction in this photo, called elephant toothpaste, yeast helps hydrogen peroxide break down quickly into water and oxygen gas. Soap traps the oxygen in a tower of foam.','In a reaction, atoms are never lost or created, only rearranged. Antoine and Marie-Anne Lavoisier showed this in the 1700s by weighing everything before and after.']},
+ wow:{le:'Rust is a slow chemical reaction! Iron, water and oxygen from the air join together to make crumbly orange rust.',tb:'Fireworks get their colors from chemistry. Different elements glow different colors when they burn: strontium makes red, barium makes green and copper makes blue.'},
+ try:'With a grown-up, put a spoonful of baking soda in a cup and pour in some vinegar. Watch it fizz! What do you think the bubbles are?',
+ src:[['American Chemical Society, Middle School Chemistry: Chemical change','https://www.middleschoolchemistry.com/lessonplans/chapter6/lesson1'],['Britannica: Chemical reaction','https://www.britannica.com/science/chemical-reaction'],['American Chemical Society: Antoine-Laurent Lavoisier','https://www.acs.org/education/whatischemistry/landmarks/lavoisier.html']]},
+fire:{name:'Fire',fx:'crackle',
+ text:{le:['Fire is a chemical reaction that makes heat and light.','A fire needs three things: fuel to burn, like wood or wax, oxygen from the air, and heat to get it started.','Take away any one of the three, and the fire goes out. Fire is dangerous, so only use it with a grown-up!'],
+  tb:['Fire happens when a fuel reacts very quickly with oxygen. This kind of reaction is called combustion (say it: kum-BUS-chun).','Firefighters talk about the fire triangle: fuel, oxygen and heat. Take away any side and the fire dies. Water cools a fire down, and a fire blanket cuts off its oxygen.','In a candle, the flame melts the wax, the wick soaks it up, and the heat turns it into a gas that burns.','For a long time, people thought burning released a mystery substance they called phlogiston (say it: flow-JISS-tun). In the 1770s, Antoine Lavoisier showed that burning really uses up oxygen from the air.']},
+ wow:{le:'People learned to control fire about a million years ago, long before anyone could explain how it works!',tb:'On the space station, candle flames are round and blue! Without gravity, hot air does not rise, so the flame cannot stretch upward.'},
+ try:'With a grown-up, light a small candle and gently place a glass jar over it. Watch what happens when the oxygen inside runs out.',
+ src:[['Britannica: Fire','https://www.britannica.com/science/fire-combustion'],['American Chemical Society: Antoine-Laurent Lavoisier','https://www.acs.org/education/whatischemistry/landmarks/lavoisier.html'],['Smithsonian Human Origins: Humans change the world','https://humanorigins.si.edu/human-characteristics/humans-change-world']],
+ xw:[['Taming fire, in History',HIST+'#fire']]},
+acids:{name:'Acids and bases',fx:'fizz',
+ text:{le:['Lemons and vinegar taste sour because they are acids (say it: ASS-ids).','Soap and baking soda are the opposite of acids. They are called bases.','Some juices change color when you mix them with an acid or a base. Red cabbage juice turns pink with lemon juice, and blue or green with baking soda!'],
+  tb:['Acids and bases are two big families of chemicals. Acids taste sour, like lemon juice. Bases feel slippery, like soap.','Scientists measure them on the pH scale (say it: pee-AYCH), which runs from 0 to 14. Below 7 is acidic, 7 is neutral, like pure water, and above 7 is basic.','When an acid and a base mix, they can cancel each other out. This is called neutralization (say it: noo-truh-lih-ZAY-shun).','Your stomach makes strong acid to help digest food. Never taste chemicals to test them! Scientists use indicators, like red cabbage juice, instead.']},
+ wow:'Red cabbage juice is a natural color-changing detective! It turns red or pink with acids, stays purple when neutral, and turns blue, green or even yellow with bases.',
+ try:'With a grown-up, make some red cabbage juice. Add a little to lemon juice, to plain water and to baking soda water. What colors do you see?',
+ src:[['American Chemical Society: Red cabbage indicator','https://www.acs.org/education/whatischemistry/adventures-in-chemistry/experiments/red-cabbage-indicator.html'],['Britannica: Acid','https://www.britannica.com/science/acid'],['U.S. Geological Survey: pH and water','https://www.usgs.gov/special-topics/water-science-school/science/ph-and-water']]},
+
+archimedes:{name:'Archimedes',who:1,fx:'chime',life:'About 287 to 212 BCE, in Syracuse, on the island of Sicily',
+ text:{le:['Archimedes (say it: ar-kuh-MEE-deez) was a great thinker who lived more than 2,000 years ago in Syracuse, a Greek city on the island of Sicily.','He figured out why things float, and how levers and pulleys can lift heavy loads.','He also invented clever machines to protect his city.'],
+  tb:['Archimedes was a mathematician, scientist and inventor who lived in the Greek city of Syracuse, on the island of Sicily, in the 200s BCE.','He discovered the rule of buoyancy, now called Archimedes’ principle, and worked out the math of levers.','He found ways to measure circles and spheres, and made a very good estimate of the number pi.','A famous story says he solved a puzzle about a king’s crown while in the bath, then ran through the streets shouting “Eureka!” (“I found it!”). Historians aren’t sure that really happened.']},
+ wow:{le:'“Eureka!” means “I found it!” People still shout it when they figure something out.',tb:'A screw-shaped water pump is still called an Archimedes screw, and versions of it are used today to lift water.'},
+ src:[['MacTutor History of Mathematics: Archimedes','https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/'],['Britannica: Archimedes','https://www.britannica.com/biography/Archimedes']]},
+'ibn-al-haytham':{name:'Ibn al-Haytham',who:1,fx:'sparkle',life:'About 965 to 1040, in Basra (in today’s Iraq) and Cairo, Egypt',
+ text:{le:['Ibn al-Haytham (say it: IB-un al-HAY-thum) was a scientist who lived about 1,000 years ago. He was born in Basra, in what is now Iraq, and worked in Cairo, Egypt.','He wanted to know how we see. He did careful experiments with light, mirrors and lenses.','He showed that we see things when light bounces off them into our eyes.'],
+  tb:['Ibn al-Haytham was a scientist and mathematician of the Islamic Golden Age, when scholars in cities like Baghdad and Cairo made big leaps in science.','His Book of Optics, finished around 1021, explained how light travels in straight lines and how it reflects and bends.','He insisted on testing ideas with careful experiments, an important step toward the way scientists work today.','He studied the camera obscura (say it: ob-SKYOOR-uh): a dark room with a tiny hole that projects an upside-down picture of the outside world onto the wall.']},
+ wow:{le:'The word “camera” comes from camera obscura, which means “dark room” in Latin!',tb:'His book was translated into Latin and read by European scientists for hundreds of years. The picture here is the title page of a copy printed in 1572.'},
+ src:[['MacTutor History of Mathematics: Ibn al-Haytham','https://mathshistory.st-andrews.ac.uk/Biographies/Al-Haytham/'],['Britannica: Ibn al-Haytham','https://www.britannica.com/biography/Ibn-al-Haytham']]},
+galileo:{name:'Galileo Galilei',who:1,fx:'chime',life:'1564 to 1642, in Italy',
+ text:{le:['Galileo Galilei (say it: gal-ih-LAY-oh gal-ih-LAY-ee) was an Italian scientist who loved to test ideas with experiments.','He rolled balls down ramps to learn how things speed up as they fall.','He built telescopes and was one of the first people to study the night sky with one. He discovered four moons going around Jupiter!'],
+  tb:['Galileo was an Italian scientist who believed ideas should be tested with experiments and measurements.','By timing balls rolling down ramps, he found that falling things speed up at a steady rate, and that heavy and light things fall together when air does not get in the way.','In 1609 and 1610 he built telescopes and discovered mountains on the Moon, the phases of Venus and four big moons circling Jupiter.','His discoveries supported the idea that Earth goes around the Sun. Church leaders put him on trial for teaching it, and he spent his last years under house arrest.']},
+ wow:{le:'Jupiter’s four biggest moons are still called the Galilean moons, after Galileo!',tb:'The Galileo spacecraft, named after him, orbited Jupiter from 1995 to 2003 to study the moons he discovered.'},
+ src:[['The Galileo Project, Rice University','https://galileo.rice.edu/'],['Britannica: Galileo','https://www.britannica.com/biography/Galileo-Galilei']],
+ xw:[['Visit Jupiter in Space',SPACE+'#jupiter']]},
+newton:{name:'Isaac Newton',who:1,fx:'boing',life:'1642 to 1727, in England',
+ text:{le:['Isaac Newton was an English scientist. He is one of the most famous scientists ever.','He figured out that gravity, the pull that makes an apple fall, also keeps the Moon going around Earth.','He also showed that white light is made of all the colors of the rainbow.'],
+  tb:['Isaac Newton was an English mathematician and scientist. In 1687 he published a book usually called the Principia (say it: prin-KIP-ee-uh).','In it, he described three laws of motion, which explain how forces make things start, stop and change direction.','He also described universal gravitation: the idea that every object pulls on every other object, from apples to planets.','With prisms, he showed that white light is a mix of colors. He also built a new kind of telescope that uses a curved mirror instead of a lens.']},
+ wow:{le:'Newton said he started thinking about gravity after watching an apple fall. The apple tree still grows at his old home in England!',tb:'Newton wrote that if he had seen further than others, it was “by standing on the shoulders of giants.” He meant he built on the work of scientists who came before him, like Galileo.'},
+ src:[['Britannica: Isaac Newton','https://www.britannica.com/biography/Isaac-Newton'],['National Trust: Woolsthorpe Manor, Newton’s birthplace','https://www.nationaltrust.org.uk/visit/lincolnshire/woolsthorpe-manor']]},
+lavoisier:{name:'Antoine and Marie-Anne Lavoisier',who:1,fx:'fizz',life:'Antoine 1743 to 1794 and Marie-Anne 1758 to 1836, in Paris, France',
+ text:{le:['Antoine Lavoisier (say it: an-TWAHN luh-VWAH-zee-ay) and Marie-Anne Paulze Lavoisier were a husband and wife who did chemistry together in France, about 250 years ago.','They weighed everything very carefully before and after their experiments.','They found that when something burns, it joins with a gas from the air. Antoine named that gas oxygen.'],
+  tb:['Antoine Lavoisier is often called the father of modern chemistry. Marie-Anne worked beside him. She kept the lab records, drew pictures of the equipment and translated science papers from English.','By weighing things very carefully, they showed that in a chemical reaction, matter is not lost or created, only rearranged. This is called the law of conservation of mass.','Lavoisier showed that burning and rusting take oxygen from the air, and that water is made of hydrogen and oxygen. He named both gases, and helped create the system of chemical names we still use.','During the French Revolution, Antoine was put to death in 1794, partly because he had worked as a tax collector. Marie-Anne made sure his last work was published.']},
+ wow:{le:'This painting of the Lavoisiers, from 1788, hangs in the Metropolitan Museum of Art in New York City.',tb:'Marie-Anne took art lessons from Jacques-Louis David, the same famous painter who made this portrait of the couple in 1788.'},
+ src:[['American Chemical Society: Antoine-Laurent Lavoisier, the chemical revolution','https://www.acs.org/education/whatischemistry/landmarks/lavoisier.html'],['The Metropolitan Museum of Art: Antoine Laurent Lavoisier and his wife, by Jacques Louis David','https://www.metmuseum.org/art/collection/search/436106'],['Science History Institute: Antoine-Laurent Lavoisier',SHI+'antoine-laurent-lavoisier/']]},
+faraday:{name:'Michael Faraday',who:1,fx:'zap',life:'1791 to 1867, in London, England',
+ text:{le:['Michael Faraday was an English scientist. His family was poor, and he left school when he was about 13.','While working at a bookshop, he read the science books there. Later he got a job helping a famous chemist.','He discovered how to use magnets to make electricity. That idea powers our world today!'],
+  tb:['Michael Faraday grew up poor in London and had little schooling. As a teenage bookbinder’s apprentice, he read the science books he was binding.','After going to lectures by the chemist Humphry Davy, he became Davy’s assistant at the Royal Institution in 1813.','In 1821 he built the first electric motor, and in 1831 he discovered that moving a magnet near a coil of wire makes electricity flow. This is called electromagnetic induction (say it: in-DUK-shun).','Almost all the electricity in our homes is made by generators that work on Faraday’s idea.']},
+ wow:'Faraday loved explaining science to young people. The Royal Institution’s Christmas Lectures for kids, which he helped start in 1825, still happen every year!',
+ src:[['The Royal Institution: Michael Faraday','https://www.rigb.org/explore-science/explore/person/michael-faraday'],['Science History Institute: Michael Faraday',SHI+'michael-faraday/']]},
+mendeleev:{name:'Dmitri Mendeleev',who:1,fx:'chime',life:'1834 to 1907, in Russia',
+ text:{le:['Dmitri Mendeleev (say it: men-deh-LAY-ef) was a chemistry teacher in Russia.','He wanted to sort all the elements in a way that made sense, so he looked for patterns.','In 1869, he made the periodic table, a chart that lines up elements that are alike.'],
+  tb:['Dmitri Mendeleev was a Russian chemist who was writing a chemistry textbook for his students.','In 1869, he arranged the 63 elements known then by the weight of their atoms, and noticed that their properties repeated in a pattern. He turned this into the periodic table.','His big idea was to leave gaps for elements that nobody had found yet. He even predicted what they would be like.','Over the next 17 years, three of his missing elements were discovered, gallium, scandium and germanium, and they matched his predictions.']},
+ wow:{le:'Element number 101 is called mendelevium, in his honor!',tb:'Mendeleev predicted an element he called “eka-silicon.” When germanium was found in 1886, its weight and density were almost exactly what he had said.'},
+ src:[['Science History Institute: Dmitri Mendeleev',SHI+'dmitri-mendeleev/'],['Britannica: Dmitri Mendeleev','https://www.britannica.com/biography/Dmitri-Mendeleev'],['Royal Society of Chemistry: Periodic table','https://www.rsc.org/periodic-table']]},
+curie:{name:'Marie Curie',who:1,fx:'sparkle',life:'1867 to 1934, in Poland and France',
+ text:{le:['Marie Curie was a scientist who was born in Poland and worked in France.','With her husband, Pierre, she discovered two new elements, polonium and radium. Radium glows in the dark!','She was the first woman to win a Nobel Prize, and the first person ever to win two.'],
+  tb:['Marie Skłodowska Curie (say it: skwoh-DOF-skuh kyoo-REE) grew up in Poland, where women could not go to the university, so she moved to Paris to study.','She studied radioactivity, the invisible energy given off by some atoms. She and Pierre came up with the word radioactivity.','In 1898, she and Pierre discovered polonium, named after Poland, and radium.','She won the Nobel Prize in Physics in 1903 and in Chemistry in 1911. Nobody yet knew how harmful radiation is, and her work made her sick. Her notebooks are still so radioactive that they are stored in lead-lined boxes.']},
+ wow:{le:'Her daughter Irène won a Nobel Prize too. The Curie family has won more Nobel Prizes than any other family!',tb:'During World War I, Marie Curie set up X-ray vans, nicknamed “little Curies,” to help doctors find bullets and broken bones in wounded soldiers.'},
+ src:[['The Nobel Prize: Marie Curie, biographical','https://www.nobelprize.org/prizes/physics/1903/marie-curie/biographical/'],['Science History Institute: Marie Skłodowska Curie',SHI+'marie-sklodowska-curie/']]},
+einstein:{name:'Albert Einstein',who:1,fx:'hum',life:'1879 to 1955, in Germany, Switzerland and the United States',
+ text:{le:['Albert Einstein was a scientist who was born in Germany and later lived in the United States.','He loved to imagine things, like riding along next to a beam of light.','His big ideas changed how we understand light, time, space and gravity.'],
+  tb:['Albert Einstein was born in Germany in 1879. In 1905, while working in a patent office in Switzerland, he published four papers that changed physics.','One showed that light comes in tiny packets of energy, now called photons. It won him the Nobel Prize in Physics.','Another gave us E = mc², which says a little bit of matter holds a huge amount of energy.','His theory of relativity showed that time and space can stretch, and that gravity comes from mass bending space and time. He moved to the United States in 1933.']},
+ wow:{le:'The maps on phones and in cars use GPS satellites, and GPS has to use Einstein’s ideas about time. Without them, it would get lost by kilometers every day!',tb:'Einstein predicted ripples in space called gravitational waves. Scientists finally detected them in 2015, 100 years after his theory of gravity.'},
+ src:[['The Nobel Prize: Albert Einstein, biographical','https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/'],['Britannica: Albert Einstein','https://www.britannica.com/biography/Albert-Einstein']]},
+wu:{name:'Chien-Shiung Wu',who:1,fx:'blip',life:'1912 to 1997, in China and the United States',
+ text:{le:['Chien-Shiung Wu (say it: chyen-shyung woo) was a physicist who was born in China and moved to the United States to study.','She was famous for doing very careful, exact experiments.','People called her the First Lady of Physics.'],
+  tb:['Chien-Shiung Wu grew up in China, where her father started one of the first schools for girls. In 1936 she sailed to the United States to study physics.','She became an expert on beta decay, a way some atoms break down and give off tiny particles.','In 1956 and 1957 she led an experiment showing that a rule of physics almost everyone believed, called the conservation of parity, is broken in some atomic events. It surprised scientists around the world.','The two men who suggested the idea won the 1957 Nobel Prize, and many people think Wu should have shared it. She later became the first woman to lead the American Physical Society.']},
+ wow:{le:'In 2021, the United States put Chien-Shiung Wu on a postage stamp!',tb:'An asteroid is named after her: 2752 Wu Chien-Shiung.'},
+ src:[['Britannica: Chien-Shiung Wu','https://www.britannica.com/biography/Chien-Shiung-Wu'],['Atomic Heritage Foundation: Chien-Shiung Wu','https://ahf.nuclearmuseum.org/ahf/profile/chien-shiung-wu/']]}
+};
+
+/* ---------- Photos: [alt text, credit, [license, license link], Wikimedia Commons file, 'top' to show the top of portraits] ---------- */
+const CM='https://commons.wikimedia.org/wiki/File:';
+const PD='Public domain';
+const BYSA4=['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],BYSA3=['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],BYSA3AT=['CC BY-SA 3.0 AT','https://creativecommons.org/licenses/by-sa/3.0/at/deed.en'],BYSA2=['CC BY-SA 2.0','https://creativecommons.org/licenses/by-sa/2.0/'],BY4=['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],BY3=['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'],BY2=['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'],CC0=['CC0','https://creativecommons.org/publicdomain/zero/1.0/'],PDL=[PD,''],NKR=['No known copyright restrictions','https://www.flickr.com/commons/usage/'];
+const PH={
+gravity:['Astronaut André Kuipers floating inside the International Space Station, with oranges and an apple floating around him','NASA',PDL,'ISS-30 Andre Kuipers in the Unity node.jpg'],
+friction:['An old photo, from before 1917, of kids sledding down snowy Parliament Hill in Ottawa, Canada','Ross Dunn',BYSA2,'Kids sledding down Parliament Hill (33954409440).jpg'],
+machines:['A red and blue seesaw in a park','Killarnee',BYSA4,'Playground seesaw.jpg'],
+floating:['A yellow rubber duck floating in a glass bowl of water on the grass','Nanda93',PDL,'Rubber duck in glass bowl.jpg'],
+energy:['Tall white wind turbines and an old windmill standing over green fields in Texas','Matthew T Rader',BYSA4,'Roscoe Wind Farm in West Texas.jpg'],
+heat:['A heat-camera picture of a cat. Its warm face glows bright, and cooler parts look dark.','gizmo-the-bandit',BY2,'Thermal image of my cat.jpg'],
+electricity:['An old photo from 1902 of lightning striking the Eiffel Tower in Paris at night','Gabriel Loppé',PDL,'Lightning striking the Eiffel Tower - NOAA.jpg','ptop'],
+magnets:['Iron filings on paper making curved lines around two magnets','Tangopaso',PDL,'Field lines around magnets.jpg'],
+light:['Beams of morning sunlight shining through the trees of a misty forest','Mahbub Hasan Mreedul',BYSA4,'Sunbeams Filtering Through the Forest Canopy at National Botanical Garden, Bangladesh.jpg'],
+rainbow:['A bright rainbow with a fainter second rainbow above it, over houses in Graz, Austria','Dnalor 01',BYSA3AT,'Double rainbow, Graz, Austria, 2020-04-27.jpg'],
+sound:['A U.S. Navy jet flying very fast, wrapped in a white cone of cloud','Ensign John Gay, U.S. Navy',PDL,'FA-18 Hornet breaking sound barrier (7 July 1999).jpg'],
+atoms:['A picture from a special microscope showing rows of single gold atoms as bumpy orange stripes','Erwinrossen',PDL,'Atomic resolution Au100.JPG'],
+states:['A melting ice cube sitting in a small puddle on a wooden table','Rebecca Partington',BYSA2,'Melting - Flickr - Trinity.jpg'],
+elements:['A huge glowing periodic table on a museum wall, with real samples of many elements','Ed Uthman',BY3,'Periodic table HMNS.jpg'],
+reactions:['A tall tower of white foam bursting out of a tube in the elephant toothpaste experiment','Jhon Matthew O. Leron',BYSA4,'Elephant Toothpaste Experiment.jpg'],
+fire:['A bright yellow candle flame glowing in the dark','domdomegg',BY4,'Candle flame closeup.jpg'],
+acids:['Test tubes of red cabbage juice turned pink, purple, blue and green by different chemicals','Pań w żółtym kapeluszu',BYSA3,'Red cabbage changing colors.jpg'],
+archimedes:['A painting from 1620 imagining Archimedes as a bearded man thinking at his desk. No one knows what he really looked like.','Domenico Fetti',PDL,'Domenico-Fetti Archimedes 1620.jpg','ptop'],
+'ibn-al-haytham':['The title page of a book of Ibn al-Haytham’s writings on light, printed in 1572, with pictures of mirrors, rainbows and sunbeams','Houghton Library, Harvard University',PDL,'Houghton GC5 R4947 572i - Opticæ thesavrvs.jpg','ptop'],
+galileo:['A painted portrait of Galileo Galilei with a white beard, holding a telescope','Justus Sustermans',PDL,'Justus Sustermans - Portrait of Galileo Galilei, 1636.jpg','ptop'],
+newton:['A painted portrait of Isaac Newton with long gray hair','After Godfrey Kneller',PDL,'GodfreyKneller-IsaacNewton-1689.jpg','ptop'],
+lavoisier:['A painting of Marie-Anne Lavoisier standing beside Antoine Lavoisier at a table with glass science equipment','Jacques-Louis David, The Metropolitan Museum of Art',CC0,'Antoine Laurent Lavoisier (1743–1794) and His Wife (Marie Anne Pierrette Paulze, 1758–1836) MET DP-13140-001.jpg','ptop'],
+faraday:['A painted portrait of Michael Faraday','Thomas Phillips',PDL,'M Faraday Th Phillips oil 1842.jpg','ptop'],
+mendeleev:['An old photo of Dmitri Mendeleev with a long white beard, sitting in a chair','Unknown photographer',PDL,'Dmitri Mendeleev 1890s.jpg','ptop'],
+curie:['An old photo of Marie Curie','Henri Manuel',PDL,'Marie Curie c. 1920s.jpg','ptop'],
+einstein:['An old photo of Albert Einstein standing by a blackboard','Ferdinand Schmutzer',PDL,'Einstein 1921 by F Schmutzer - restoration.jpg','ptop'],
+wu:['Chien-Shiung Wu in 1963, standing among the tall machines of her physics lab','Science Service, Smithsonian Institution',NKR,'Chien-Shiung Wu (1912-1997) in 1963 - Restoration.jpg']
+};
+const cmLink=f=>CM+encodeURIComponent(f.replace(/ /g,'_'));
+
+/* ---------- Reading level: shared with the other Wowee worlds, stored only on this device ---------- */
+let level=null;try{level=localStorage.getItem('wowee-level')}catch(e){}
+if(level!=='le'&&level!=='tb')level=null;
+const lv=()=>level||'le';
+const pickL=x=>x&&typeof x==='object'&&!Array.isArray(x)?(x[lv()]||x.le||x.tb):x;
+
+/* ---------- Lookups ---------- */
+const ALLG=[...TOP,...ERA];
+const topOf={},eraOf={};TOP.forEach(g=>g.kids.forEach(k=>topOf[k]=g));ERA.forEach(g=>g.kids.forEach(k=>eraOf[k]=g));
+const ALL=[...TOP.map(g=>g.id),...ERA.map(g=>g.id),...Object.keys(A)];
+const grp=id=>ALLG.find(g=>g.id===id);
+function nextFor(id){const t=topOf[id],e=eraOf[id];const sib=t.kids.filter(k=>k!==id);const i=t.kids.indexOf(id);
+ const a=sib[i%sib.length],b=sib[(i+1)%sib.length];const other=e.kids.filter(k=>k!==id&&topOf[k]!==t);const c=other[(i*3)%other.length]||e.id;
+ return [...new Set([a,b,c])]}
+const get=id=>{const g=grp(id);if(g)return{g,isGroup:1,name:g.name,text:g.text[lv()],wow:pickL(g.wow),src:g.src,xw:g.xw||[]};
+ const a=A[id];return a?{...a,text:a.text[lv()],wow:pickL(a.wow),t:topOf[id],e:eraOf[id],next:nextFor(id),xw:a.xw||[]}:null};
+
+/* ---------- Scenes: small drawings for each topic and era ---------- */
+const SC={
+forces:`<rect width="120" height="90" fill="#ffe3a0"/><rect y="72" width="120" height="18" fill="#d9a441"/><path d="M20 72 100 40" stroke="#8a5d22" stroke-width="6" stroke-linecap="round"/><path d="M52 72l8-14 8 14z" fill="#3a2600"/><circle cx="92" cy="30" r="10" fill="#ff6b4a"/><path d="M30 22v22M24 38l6 8 6-8" stroke="#3a2600" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="16" r="6" fill="#4caf50"/>`,
+energy:`<rect width="120" height="90" fill="#2a1f6b"/><path d="M64 8 38 50h18l-6 32 30-46H62z" fill="#ffd24a"/><g fill="none" stroke="#9fb4ff" stroke-width="3"><path d="M14 30a10 10 0 0 1 0 30"/><path d="M106 30a10 10 0 0 0 0 30"/></g><rect x="8" y="38" width="10" height="14" fill="#ff6b4a"/><rect x="102" y="38" width="10" height="14" fill="#9fb4ff"/>`,
+waves:`<rect width="120" height="90" fill="#c9ecfb"/><path d="M20 70 46 24 72 70z" fill="#ffffff" stroke="#08263a" stroke-width="2.5"/><path d="M0 50 32 48" stroke="#fff" stroke-width="4"/><g stroke-width="4"><path d="M58 46 120 30" stroke="#e53935"/><path d="M58 48 120 38" stroke="#fb8c00"/><path d="M58 50 120 46" stroke="#fdd835"/><path d="M58 52 120 54" stroke="#43a047"/><path d="M58 54 120 62" stroke="#1e88e5"/><path d="M58 56 120 70" stroke="#8e24aa"/></g>`,
+matter:`<rect width="120" height="90" fill="#1f5f52"/><circle cx="60" cy="45" r="8" fill="#ffd24a"/><g fill="none" stroke="#bff5e6" stroke-width="2.5"><ellipse cx="60" cy="45" rx="40" ry="14"/><ellipse cx="60" cy="45" rx="40" ry="14" transform="rotate(60 60 45)"/><ellipse cx="60" cy="45" rx="40" ry="14" transform="rotate(-60 60 45)"/></g><g fill="#ff6b4a"><circle cx="100" cy="45" r="4"/><circle cx="40" cy="80" r="4"/><circle cx="40" cy="10" r="4"/></g>`,
+chem:`<rect width="120" height="90" fill="#ffd0dc"/><path d="M48 10h24M52 10v24L30 76a6 6 0 0 0 5 8h50a6 6 0 0 0 5-8L68 34V10" fill="#fff" stroke="#3a0614" stroke-width="3" stroke-linejoin="round"/><path d="M40 58h40l10 20a4 4 0 0 1-4 6H34a4 4 0 0 1-4-6z" fill="#8e44ad"/><g fill="#fff"><circle cx="54" cy="68" r="3"/><circle cx="66" cy="62" r="2.4"/><circle cx="60" cy="74" r="2"/></g><g fill="#ff6b4a"><circle cx="78" cy="20" r="4"/><circle cx="86" cy="8" r="3"/></g>`,
+ancient:`<rect width="120" height="90" fill="#f6dfae"/><rect y="74" width="120" height="16" fill="#c9a364"/><path d="M14 30h92L60 10z" fill="#e9d2a0" stroke="#3a2400" stroke-width="2"/><rect x="14" y="30" width="92" height="6" fill="#e9d2a0" stroke="#3a2400" stroke-width="2"/><g fill="#fff6e0" stroke="#3a2400" stroke-width="2"><rect x="22" y="36" width="10" height="38"/><rect x="46" y="36" width="10" height="38"/><rect x="66" y="36" width="10" height="38"/><rect x="88" y="36" width="10" height="38"/></g>`,
+learning:`<rect width="120" height="90" fill="#24488a"/><circle cx="92" cy="22" r="10" fill="#ffe7a0"/><circle cx="96" cy="19" r="9" fill="#24488a"/><path d="M30 80V44a14 14 0 0 1 28 0v36z" fill="#f2d48a"/><path d="M44 18v12" stroke="#f2d48a" stroke-width="3"/><circle cx="44" cy="16" r="3" fill="#f2d48a"/><path d="M64 80V58h40v22z" fill="#e6c06a"/><path d="M70 80V66a6 6 0 0 1 12 0v14M86 80V66a6 6 0 0 1 12 0v14" fill="#24488a"/><g fill="#fff"><circle cx="20" cy="16" r="1.6"/><circle cx="66" cy="10" r="1.4"/><circle cx="110" cy="44" r="1.4"/></g>`,
+revolution:`<rect width="120" height="90" fill="#cdbcf0"/><circle cx="96" cy="20" r="12" fill="#fff6c8"/><g fill="#d2a54c"><circle cx="80" cy="34" r="2"/></g><path d="M20 78 58 40" stroke="#4a3a1a" stroke-width="10" stroke-linecap="round"/><path d="M58 40 72 26" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><path d="M40 60 30 84M40 60 52 84" stroke="#1d0f3a" stroke-width="3"/><circle cx="98" cy="64" r="8" fill="#e57373"/><path d="M98 56c2-4 6-5 8-4" stroke="#2e7d32" stroke-width="2" fill="none"/>`,
+sparks:`<rect width="120" height="90" fill="#22222f"/><path d="M60 12a20 20 0 0 1 12 36v10H48V48a20 20 0 0 1 12-36z" fill="#ffd24a"/><rect x="48" y="60" width="24" height="10" rx="2" fill="#9aa0b4"/><rect x="52" y="70" width="16" height="6" rx="2" fill="#6b7086"/><path d="M54 40l6-8 6 8" stroke="#ff8a1f" stroke-width="2.5" fill="none"/><g stroke="#ffd24a" stroke-width="3" stroke-linecap="round"><path d="M24 30h10M86 30h10M30 12l7 7M90 12l-7 7"/></g>`,
+atomic:`<rect width="120" height="90" fill="#a6efd8"/><g fill="#04261c"><circle cx="56" cy="42" r="5"/><circle cx="64" cy="42" r="5" fill="#ff6b4a"/><circle cx="60" cy="49" r="5" fill="#ff6b4a"/><circle cx="60" cy="36" r="5"/></g><g fill="none" stroke="#04261c" stroke-width="2"><circle cx="60" cy="44" r="22"/><circle cx="60" cy="44" r="36" stroke-dasharray="4 5"/></g><circle cx="82" cy="44" r="4" fill="#1e88e5"/><circle cx="28" cy="58" r="4" fill="#1e88e5"/>`
+};
+const scene=id=>`<svg viewBox="0 0 120 90" aria-hidden="true">${SC[id]}</svg>`;
+const ICON={
+le:`<circle cx="42" cy="42" r="26" fill="#bfe9ff" stroke="#0b1f3a" stroke-width="7"/><path d="M34 30a14 14 0 0 1 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 62 86 86" stroke="#ff6b4a" stroke-width="12" stroke-linecap="round"/>`,
+tb:`<circle cx="50" cy="50" r="40" fill="#ffd479" stroke="#0b1f3a" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="#f2f8ff"/><path d="M50 22 60 50 50 78 40 50z" fill="#ff6b4a"/><path d="M50 50 60 50 50 78 40 50z" fill="#0b1f3a"/><circle cx="50" cy="50" r="4" fill="#ffd479"/><g fill="#0b1f3a"><circle cx="50" cy="14" r="3"/><circle cx="86" cy="50" r="3"/><circle cx="50" cy="86" r="3"/><circle cx="14" cy="50" r="3"/></g>`};
+document.getElementById('ic-le').innerHTML=ICON.le;document.getElementById('ic-tb').innerHTML=ICON.tb;
+
+/* ---------- Explorer's log ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('physci-seen')||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('physci-seen',JSON.stringify([...seen]))}catch(e){}};
+const drawLog=()=>{document.getElementById('logtxt').textContent=`Explorer's log: ${[...seen].filter(x=>ALL.includes(x)).length} of ${ALL.length} discovered`;document.getElementById('dots').innerHTML=ALL.map(i=>`<i class="${seen.has(i)?'y':''}" title="${get(i).name}"></i>`).join('');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('seen',seen.has(c.dataset.id)))};
+
+/* ---------- Draw the bands ---------- */
+let mode='topic';try{if(localStorage.getItem('physci-mode')==='time')mode='time'}catch(e){}
+const lab=document.getElementById('lab');
+function drawBands(){const list=mode==='time'?ERA:TOP;
+ lab.setAttribute('aria-label',mode==='time'?'Physical science through time':'Physical science by topic');
+ lab.innerHTML=list.map(g=>`<section class="band ${g.dark?'dark':''}" style="background:${g.c[0]};color:${g.c[1]}" aria-labelledby="h-${g.id}">
+<div class="scene">${scene(g.id)}${mode==='time'?`<b>${g.place}</b>`:`<small>${g.place}</small>`}</div>
+<div><button class="bhead" data-id="${g.id}" type="button"><h2 id="h-${g.id}">${g.name}</h2><span>${g.hook} <u>Read about it</u></span></button>
+<div class="grid">${g.kids.map(k=>`<button class="card" type="button" data-id="${k}">${A[k].who?'<span class="who">Scientist</span>':''}<img src="photos/${k}.jpg" alt="" class="${PH[k][4]||''}" loading="lazy" decoding="async" width="300" height="300">${A[k].name}</button>`).join('')}</div></div></section>`).join('');
+ document.getElementById('wavepath').setAttribute('fill',list[0].c[0]);
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ drawLog()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;try{localStorage.setItem('physci-mode',mode)}catch(e){}sfx('chime');drawBands()});
+
+/* ---------- Sound effects: made in the browser with Web Audio. None of them are real recordings. ---------- */
+let AC=null,master=null,soundOn=true;
+try{soundOn=localStorage.getItem('physci-sound')!=='off'}catch(e){}
+const ac=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+const env=(g,s,v,at,d)=>{g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+at);g.gain.exponentialRampToValueAtTime(.0001,s+d)};
+function tone({f=440,f2=0,type='sine',t=0,d=.3,v=.2,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);o.connect(g).connect(master);o.start(s);o.stop(s+d+.05)}
+let NB=null;const nbuf=a=>{if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return NB};
+function noise({t=0,d=.3,v=.2,f=1000,f2=0,q=1,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf(a);b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,s);if(f2)b.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);n.connect(b).connect(g).connect(master);n.start(s);n.stop(s+d+.05)}
+const R=(a,b)=>a+Math.random()*(b-a);
+const FX={
+ boing:()=>{tone({f:620,f2:160,type:'triangle',d:.45,v:.18});tone({f:180,f2:620,type:'triangle',d:.25,v:.14,t:.5})},
+ whoosh:()=>noise({f:300,f2:2400,q:.7,d:.9,v:.4,at:.25}),
+ clunk:()=>{noise({f:180,q:1.2,d:.15,v:.8,at:.004});tone({f:140,f2:90,type:'square',d:.18,v:.06});noise({f:260,q:1.2,d:.15,v:.6,t:.35,at:.004})},
+ splash:()=>{noise({f:600,f2:2500,q:.7,d:.5,v:.25,at:.02});for(let i=0;i<4;i++)tone({f:R(200,340),f2:R(700,1100),d:.11,v:.18,t:.1+i*R(.07,.12)})},
+ hum:()=>{tone({f:110,type:'sawtooth',d:1.2,v:.04,at:.2});tone({f:220,f2:330,d:1.2,v:.08,at:.3})},
+ sizzle:()=>noise({f:6000,q:.8,d:1.1,v:.3,at:.05}),
+ thunder:()=>{tone({f:300,f2:1600,type:'triangle',d:.1,v:.12});noise({f:160,f2:60,q:.7,d:1.8,v:.9,at:.08,t:.15})},
+ snap:()=>{tone({f:500,f2:1200,type:'triangle',d:.12,v:.14});noise({f:3200,q:3,d:.04,v:.7,t:.12,at:.002})},
+ sparkle:()=>{for(let i=0;i<6;i++)tone({f:R(1600,2800),d:.18,v:.06,t:i*R(.06,.11)})},
+ chime:()=>[880,1175,1397,1760].forEach((f,i)=>tone({f,type:'triangle',d:.9,v:.09,t:i*.13})),
+ boom:()=>{noise({f:90,f2:40,q:.6,d:1.2,v:1,at:.005});tone({f:70,f2:35,d:.9,v:.3})},
+ blip:()=>[660,990,1320].forEach((f,i)=>tone({f,type:'square',d:.08,v:.05,t:i*.1})),
+ drip:()=>{for(let i=0;i<3;i++)tone({f:R(900,1300),f2:R(1800,2400),d:.09,v:.18,t:i*.35})},
+ fizz:()=>{for(let i=0;i<30;i++)noise({f:R(3000,7000),q:4,d:.03,v:.35,t:R(0,1.2),at:.003})},
+ crackle:()=>{noise({f:500,q:.6,d:1.4,v:.12,at:.2});for(let i=0;i<14;i++)noise({f:R(1500,4000),q:2,d:.03,v:.6,t:R(0,1.3),at:.002})},
+ zap:()=>{tone({f:300,f2:1600,type:'triangle',d:.12,v:.15});tone({f:1600,f2:300,type:'triangle',d:.14,v:.12,t:.16})},
+ right:()=>[523,659,784,1047].forEach((f,i)=>tone({f,type:'triangle',d:.4,v:.14,t:i*.09})),
+ wrong:()=>[392,311].forEach((f,i)=>tone({f,d:.32,v:.14,t:i*.2}))
+};
+const GFX={forces:'boing',energy:'hum',waves:'sparkle',matter:'blip',chem:'fizz',ancient:'chime',learning:'sparkle',revolution:'chime',sparks:'zap',atomic:'blip'};
+function sfx(k){if(!soundOn)return;try{const n=FX[k]?k:(A[k]?A[k].fx:GFX[k]);n&&FX[n]()}catch(e){}}
+const sb=document.getElementById('sndbtn');
+const drawTog=()=>{sb.textContent=soundOn?'Sounds on':'Sounds off';sb.setAttribute('aria-pressed',soundOn)};
+sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('physci-sound',soundOn?'on':'off')}catch(e){}if(soundOn)FX.chime();drawTog()};
+drawTog();
+
+/* ---------- Read aloud: picks the most natural voice on the device, reads one sentence at a time and highlights it ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const canSpeak='speechSynthesis' in window;let lastFocus=null;
+let readRun=0,readTimer=0;
+const clearHi=()=>sheet.querySelectorAll('.s.on').forEach(e=>e.classList.remove('on'));
+const stopSpeak=()=>{readRun++;clearTimeout(readTimer);try{canSpeak&&speechSynthesis.cancel()}catch(e){}clearHi();const b=document.getElementById('say');if(b)b.textContent='Read it to me'};
+const splitS=t=>t.split(/(?<=[.!?])\s+(?=["'“A-Z0-9])/);
+const SPEEDS=[['Slow',.72],['Just right',.85]];
+let rate=.85,voicePick='';
+try{rate=+(localStorage.getItem('physci-rate')||localStorage.getItem('animals-rate')||localStorage.getItem('ocean-rate'))||.85;voicePick=localStorage.getItem('physci-voice')||localStorage.getItem('animals-voice')||localStorage.getItem('ocean-voice')||''}catch(e){}
+if(!SPEEDS.some(s=>s[1]===rate))rate=.85;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|espeak/i;
+function voiceScore(v){const n=v.name;let s=0;
+ if(!/^en/i.test(v.lang))return -1;if(NOVELTY.test(n))return -1;
+ if(/natural|neural/i.test(n))s+=60;if(/online/i.test(n))s+=20;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;
+ if(/^google/i.test(n))s+=30;
+ if(/aria|jenny|ava|allison|samantha|susan|serena|emma|libby|sonia|natasha|clara|joanna|zoe|karen|moira|tessa|michelle|ana\b/i.test(n))s+=15;
+ if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=4;
+ if(v.default)s+=2;return s}
+const goodVoices=()=>{try{return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}catch(e){return[]}};
+const pickVoice=()=>{const vs=goodVoices();return vs.find(v=>v.name===voicePick)||vs[0]||null};
+function fillVoices(){const sel=document.getElementById('vsel');if(!sel)return;const vs=goodVoices().slice(0,8),cur=pickVoice();
+ sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${cur&&v.name===cur.name?' selected':''}>${v.name.replace(/^(Microsoft|Google|Apple)\s+/,'').replace(/\s*\(.*$/,'').replace(/\s+Online$/,'').replace(/</g,'&lt;')}</option>`).join(''):'<option>Default voice</option>';
+ sel.parentElement.hidden=!vs.length}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+function readAloud(btn){const run=++readRun;const parts=[...sheet.querySelectorAll('.s')];if(!parts.length)return;
+ const v=pickVoice();btn.textContent='Stop reading';let i=0;
+ const next=()=>{if(run!==readRun)return;clearHi();
+  if(i>=parts.length){btn.textContent='Read it to me';return}
+  const el=parts[i];i++;
+  el.classList.add('on');try{el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
+  const u=new SpeechSynthesisUtterance(el.textContent);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=rate;u.pitch=1.05;u.volume=1;
+  const done=()=>{if(run!==readRun)return;clearTimeout(readTimer);readTimer=setTimeout(next,(i<parts.length&&parts[i].parentElement!==el.parentElement)?650:280)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)};
+ next()}
+
+/* ---------- Article sheet ---------- */
+const credit=p=>`<a href="${cmLink(p[3])}" target="_blank" rel="noopener">${p[1]}</a> · ${p[2][1]?`<a href="${p[2][1]}" target="_blank" rel="noopener">${p[2][0]}</a>`:p[2][0]}`;
+function open(id,push=true){const a=get(id);if(!a)return;stopSpeak();
+ let top;
+ if(a.isGroup){const ks=a.g.kids.slice(0,3);
+  top=`<div class="art"><div class="collage">${ks.map(k=>`<img src="photos/${k}.jpg" alt="${PH[k][0]}" class="${PH[k][4]||''}" width="300" height="300" decoding="async">`).join('')}</div><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">Photos: ${ks.map(k=>`${A[k].name}, ${credit(PH[k])}`).join('; ')}</p>`}
+ else{const p=PH[id];top=`<div class="art"><img src="photos/${id}.jpg" alt="${p[0]}" class="${p[4]||''}" width="800" height="533" decoding="async"><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">${a.who?'Picture':'Photo'}: ${credit(p)}</p>`}
+ let si=0;const S=t=>splitS(t).map(x=>`<span class="s" data-s="${si++}">${x}</span>`).join(' ');
+ const tags=a.isGroup?`<span class="where">${TOP.includes(a.g)?'A big topic':'A time in history: '+a.g.place}</span>`:
+  `<button class="where" type="button" data-id="${a.t.id}">Topic: ${a.t.name}</button><button class="where" type="button" data-id="${a.e.id}">When: ${a.e.name}</button>${a.who?'<span class="where">Scientist</span>':''}`;
+ const extra=a.isGroup?'':a.who?`<div class="size"><b>When and where?</b><span>${a.life}</span></div>`:`<div class="try"><b><span class="s">Try it!</span></b>${S(a.try)}</div>`;
+ const nexts=a.isGroup?a.g.kids:a.next;
+ sheet.innerHTML=`${top}
+ <div class="body"><h2 id="atitle">${S(a.name)}</h2><div class="tags">${tags}</div>
+ ${a.text.map(p=>`<p>${S(p)}</p>`).join('')}
+ <div class="wow"><b><span class="s">Wow!</span></b>${S(a.wow)}</div>
+ ${extra}
+ <div class="sacts">${canSpeak?'<button class="btn" id="say" type="button">Read it to me</button>':''}<button class="btn alt" id="play" type="button">Play sound effect</button><button class="btn alt" id="w2" type="button">Wander</button></div>
+ <p class="fxnote">The sound effect is made by this page. It is not a real recording.</p>
+ ${canSpeak?`<div class="vbox"><label>Voice <select id="vsel" aria-label="Reading voice"></select></label><span class="spd" role="group" aria-label="Reading speed">${SPEEDS.map(([n,r])=>`<button type="button" data-r="${r}" aria-pressed="${r===rate}">${n}</button>`).join('')}</span></div>`:''}
+ <div class="next"><h3>${a.isGroup?'Explore this '+(TOP.includes(a.g)?'topic':'time'):'Explore next'}</h3><div>${nexts.map(n=>`<button class="btn alt" type="button" data-id="${n}">${get(n).name}</button>`).join('')}</div></div>
+ ${a.xw.length?`<div class="next"><h3>In other Wowee worlds</h3><div>${a.xw.map(([t,u])=>`<a class="btn alt" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>`:''}
+ <div class="src"><h3>Where these facts come from</h3><ul>${a.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>`;
+ document.getElementById('play').onclick=()=>sfx(id);
+ if(!sheet.classList.contains('open'))lastFocus=document.activeElement;
+ sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('open');scrim.classList.add('open')});sheet.scrollTop=0;
+ document.getElementById('x').focus();
+ seen.add(id);saveSeen();drawLog();sfx(id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const say=document.getElementById('say');
+ if(say){say.onclick=()=>{try{if(say.textContent==='Stop reading'){stopSpeak();return}stopSpeak();readAloud(say)}catch(e){}};
+  fillVoices();const sel=document.getElementById('vsel');
+  if(sel)sel.onchange=()=>{voicePick=sel.value;try{localStorage.setItem('physci-voice',voicePick)}catch(e){}if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}};
+  sheet.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;try{localStorage.setItem('physci-rate',rate)}catch(e){}sheet.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}});}
+}
+function close(){stopSpeak();sheet.classList.remove('open');scrim.classList.remove('open');setTimeout(()=>{if(!sheet.classList.contains('open'))sheet.hidden=true},300);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+const wander=()=>{const cur=location.hash.slice(1);const pool=ALL.filter(i=>i!==cur&&!seen.has(i));const p=pool.length?pool:ALL.filter(i=>i!==cur);open(p[Math.floor(Math.random()*p.length)])};
+
+/* ---------- Reading level picker ---------- */
+const pick=document.getElementById('pick'),lb=document.getElementById('lvlbtn');
+const drawLevel=()=>{document.body.classList.toggle('le',lv()==='le');lb.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[lv()]}</svg>${lv()==='le'?'Little Explorer':'Trailblazer'} <small style="font-weight:500;opacity:.75">change</small>`;pick.querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===level))};
+let pickFocus=null;
+const openPick=()=>{pickFocus=document.activeElement;pick.hidden=false;pick.querySelector(`.pc[data-lv="${lv()}"]`).focus()};
+const closePick=()=>{pick.hidden=true;if(pickFocus&&pickFocus.focus)pickFocus.focus()};
+pick.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('wowee-level',level)}catch(e){}drawLevel();sfx('chime');closePick();
+ if(sheet.classList.contains('open')){const h=location.hash.slice(1);if(get(h))open(h,false)}});
+lb.onclick=openPick;
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
+ if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pick.hidden&&level)closePick();else if(sheet.classList.contains('open'))close()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(get(h))open(h,false)});
+
+/* ---------- Quiz ---------- */
+const QS=[
+['What force pulls a ball back down to the ground?',['Friction','Gravity','Magnetism'],1,'gravity'],
+['Which of these makes the most friction?',['Smooth ice','A rubber sneaker sole','A wet slide'],1,'friction'],
+['What is white sunlight made of?',['Only white light','All the colors of the rainbow','Only yellow light'],1,'rainbow'],
+['Sound is made when something…',['Vibrates','Glows','Freezes'],0,'sound'],
+['What does water turn into when it boils?',['Ice','Steam','Sand'],1,'states'],
+['What three things does a fire need?',['Fuel, oxygen and heat','Water, wind and ice','Sand, salt and sugar'],0,'fire'],
+['Who found out how to use magnets to make electricity?',['Michael Faraday','Archimedes','Dmitri Mendeleev'],0,'faraday'],
+['Who was the first person to win two Nobel Prizes?',['Isaac Newton','Marie Curie','Galileo Galilei'],1,'curie'],
+['Red cabbage juice turns pink when you add…',['Baking soda','Lemon juice','Plain water'],1,'acids']
+];
+let qi=0,score=0,answered=false;const qb=document.getElementById('quiz');
+function drawQ(){if(qi>=QS.length){qb.innerHTML=`<p class="q">You got ${score} out of ${QS.length}!</p><p class="fb">${score===QS.length?'A perfect score. You are a true scientist!':'Great exploring! Read a few more pages and try again.'}</p><div class="qnav"><button class="btn" id="qr" type="button">Play again</button></div>`;document.getElementById('qr').onclick=()=>{qi=0;score=0;drawQ()};return}
+ const [q,o]=QS[qi];answered=false;
+ qb.innerHTML=`<p class="qnum">Question ${qi+1} of ${QS.length}</p><p class="q">${q}</p><div class="opts">${o.map((t,i)=>`<button class="opt" type="button" data-o="${i}">${t}</button>`).join('')}</div><p class="fb" id="fb"></p><div class="qnav" id="qn"></div>`;
+ qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickA(+b.dataset.o))}
+function pickA(i){if(answered)return;answered=true;const [,o,r,link]=QS[qi];const bs=qb.querySelectorAll('.opt');
+ bs[r].classList.add('right');sfx(i===r?'right':'wrong');if(i===r){score++;document.getElementById('fb').textContent='Yes! That’s right.'}else{bs[i].classList.add('wrong');document.getElementById('fb').textContent='Not quite. The answer is: '+o[r]+'.'}
+ document.getElementById('qn').innerHTML=`<button class="btn" id="qnx" type="button">${qi<QS.length-1?'Next question':'See my score'}</button><button class="btn alt" type="button" data-id="${link}">Read about it</button>`;
+ document.getElementById('qnx').onclick=()=>{qi++;drawQ()};
+ qb.querySelector('[data-id]').onclick=()=>open(link)}
+
+document.getElementById('credits').innerHTML='Articles are written for young readers by Claude. Facts were checked against trusted sources like NASA, NOAA, the U.S. Geological Survey, the U.S. Energy Information Administration, the American Chemical Society, the Royal Society of Chemistry, the Science History Institute, the Nobel Prize organization, Encyclopaedia Britannica and the University of St Andrews’ MacTutor archive, and each article lists its sources at the bottom. All sounds are sound effects made by the page itself, not real recordings. Photos and paintings come from Wikimedia Commons: many are public domain (old paintings and photos, and pictures by NASA, NOAA and the U.S. Navy), one is shared by the Metropolitan Museum of Art (CC0), one comes from the Smithsonian with no known copyright restrictions, and the rest were shared by their photographers under Creative Commons licenses. Each picture shows its credit and license.';
+
+drawLevel();drawBands();drawQ();
+if(!level)openPick();
+{const h=location.hash.slice(1);if(get(h))open(h,false)}
+}
+</script>
+</body>
+</html>

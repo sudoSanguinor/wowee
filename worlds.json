@@ -7,7 +7,7 @@
       "title": "The Ocean Explorer",
       "artifactId": "8a618f25-7445-45a6-9710-44beee86bb92",
       "url": "https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny",
-      "syncedVersion": "1796920168-3fbd",
+      "syncedVersion": "1796940960-654f",
       "syncedAt": "2026-12-10"
     },
     {
@@ -31,7 +31,7 @@
       "title": "The Space Explorer",
       "artifactId": "88b228e9-0050-4184-8128-8997f5b5c893",
       "url": "https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8",
-      "syncedVersion": "1796922260-1979",
+      "syncedVersion": "1796940960-8e4f",
       "syncedAt": "2026-12-10"
     },
     {
@@ -39,7 +39,15 @@
       "title": "Wowee: Land Animals",
       "artifactId": "86a48ab3-701d-49f0-af45-19c7876bea16",
       "url": "https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT",
-      "syncedVersion": "1796920085-9fd1",
+      "syncedVersion": "1796940961-d3f1",
+      "syncedAt": "2026-12-10"
+    },
+    {
+      "id": "physical-science",
+      "title": "Wowee: Physical Science",
+      "artifactId": "131713dc-3007-4bd5-a74c-080a1961b9e6",
+      "url": "https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf",
+      "syncedVersion": "1796940924-6abb",
       "syncedAt": "2026-12-10"
     }
   ]
