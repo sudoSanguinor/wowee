@@ -7,7 +7,7 @@
       "title": "The Ocean Explorer",
       "artifactId": "8a618f25-7445-45a6-9710-44beee86bb92",
       "url": "https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny",
-      "syncedVersion": "1796918545-6282",
+      "syncedVersion": "1796920168-3fbd",
       "syncedAt": "2026-12-10"
     },
     {
@@ -15,7 +15,7 @@
       "title": "Wowee: Long Ago",
       "artifactId": "f1822a7b-09e1-4354-8ee8-e6833936d849",
       "url": "https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6",
-      "syncedVersion": "1796918384-f9ad",
+      "syncedVersion": "1796920170-b4cc",
       "syncedAt": "2026-12-10"
     },
     {
@@ -23,7 +23,7 @@
       "title": "Wowee History",
       "artifactId": "1dd201ff-2978-45c6-ad04-64d685d06e7a",
       "url": "https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y",
-      "syncedVersion": "1796880006-b309",
+      "syncedVersion": "1796920169-f004",
       "syncedAt": "2026-12-10"
     },
     {
@@ -31,7 +31,15 @@
       "title": "The Space Explorer",
       "artifactId": "88b228e9-0050-4184-8128-8997f5b5c893",
       "url": "https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8",
-      "syncedVersion": "1796879882-9ef7",
+      "syncedVersion": "1796920169-e2bf",
+      "syncedAt": "2026-12-10"
+    },
+    {
+      "id": "land-animals",
+      "title": "Wowee: Land Animals",
+      "artifactId": "86a48ab3-701d-49f0-af45-19c7876bea16",
+      "url": "https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT",
+      "syncedVersion": "1796920085-9fd1",
       "syncedAt": "2026-12-10"
     }
   ]

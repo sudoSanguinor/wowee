@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowee: Land Animals</title>
+<meta name="claude:search" content="A kids' interactive land animals encyclopedia, part of Wowee, a modern Encarta for ages 6 and up. Explore 35 animals two ways: by where they live (savannas, rainforests, forests, deserts, icy polar lands, rivers and swamps, backyards) or by what kind of animal they are (mammals, birds, reptiles and amphibians, bugs and spiders). Each short article has a real free-license photo with its credit, a Wow fact, a size comparison, say-it guides for science words, read-aloud with sentence highlighting, a sound effect, and the sources the facts came from. Includes a wander button, an explorer's log and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious, a friendly guide for a 6-year-old; short sentences, big type.
+   IDEA: a safari journal. The page is a trek across the world's land habitats, and can be re-sorted into animal families.
+   PICTURE: one colored band per habitat (sunny savanna, deep green rainforest, sandy desert, icy pole), real photos of each animal.
+   COLOUR and TYPE: warm savanna gold header, a band color per habitat, coral accent shared with the Ocean; Fredoka titles, Atkinson Hyperlegible text.
+   LAYOUT: header with the browse switch, full-width bands, reader sheet slides over, quiz and credits at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ea,#14110a);--ink:light-dark(#2a1d05,#fbf3e2);--sheet:light-dark(#ffffff,#1d1a12);--soft:light-dark(#f6efe0,#2c271b);--coral:#ff6b4a;--sand:#ffd479;--line:light-dark(#eadfc6,#3a3426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif}
+.btn{font-size:17px;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2a1d05;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(#ffeebf,#ffd88a);color:#2a1d05;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative}
+.brand{font:600 15px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand b{font-size:28px;font-weight:700;color:var(--coral);text-shadow:0 2px 0 #2a1d051f}.brand span{opacity:.8}
+.top h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lede{max-width:34em;margin:10px 0 18px;font-size:19px}
+.worlds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;background:#ffffffb0;color:#5a3d0a;display:inline-block;text-decoration:none}
+a.chip:hover{background:#fff}
+.chip.on{background:#2a1d05;color:#fff}
+.chip small{font-weight:500;opacity:.7}
+.top .btn.alt{background:#ffffffb8;color:#2a1d05}
+.tog[aria-pressed=true]{box-shadow:inset 0 0 0 2px #2a1d05}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:18px}
+.log{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a1d0533}.dots i.y{background:var(--coral)}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:24px}
+.browse b{font:600 18px Fredoka,sans-serif}
+.seg{display:inline-flex;background:#ffffff8c;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;border-radius:999px;min-height:46px;padding:8px 18px;font:600 17px Fredoka,sans-serif;background:transparent;color:#2a1d05;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button svg{width:26px;height:26px}
+.seg button[aria-pressed=true]{background:#2a1d05;color:#fff}
+.hills{display:block;width:calc(100% + 2*max(5vw,16px));margin:0 calc(-1*max(5vw,16px)) -1px;height:34px}
+
+.band{position:relative;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+.band .scene{display:flex;flex-direction:column;gap:6px}
+.band .scene svg{width:130px;height:auto;border-radius:22px;box-shadow:0 0 0 3px #ffffff59}
+.band .scene small{font:500 15px "Atkinson Hyperlegible",sans-serif;opacity:.9;max-width:150px}
+.band h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.bhead{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font:inherit}
+.bhead span{display:block;font-size:17px;max-width:36em;margin-top:6px;opacity:.92}
+.bhead u{font-family:Fredoka,sans-serif;font-weight:600;text-decoration-thickness:2px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.card{border:0;border-radius:22px;padding:8px 8px 12px;cursor:pointer;color:inherit;background:#ffffff4d;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 Fredoka,sans-serif;text-align:center;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#0002}
+.card.seen::after{content:"Discovered";font:500 12px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+.dark .card{background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff26}
+@media(max-width:600px){.band{grid-template-columns:1fr;gap:10px}.band .scene{flex-direction:row;align-items:center;gap:12px}.band .scene svg{width:84px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.floor{background:#2a1d05;color:#fbf3e2;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.quiz{max-width:720px;margin:0 auto;background:#3a2a0c;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:inset 0 0 0 1px #5a4520}
+.quiz h2{margin:0 0 4px;font-size:clamp(30px,4vw,40px)}
+.qnum{font-size:15px;opacity:.75;margin:0 0 16px}
+.q{font:600 24px/1.25 Fredoka,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 19px Fredoka,sans-serif;text-align:left;padding:14px 18px;border-radius:18px;border:2px solid #5a4520;background:#4a3812;color:#fbf3e2;cursor:pointer;min-height:54px}
+.opt.right{border-color:#5fd39a;background:#1c4a3a}.opt.wrong{border-color:var(--coral);background:#4a2420}
+.fb{min-height:1.6em;margin:14px 0 0;font-size:18px}
+.qnav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.floor .btn.alt{background:#4a3812;color:#fbf3e2}
+.credits{max-width:720px;margin:28px auto 0;font-size:15px;opacity:.85}
+.credits a{color:var(--sand)}
+
+.scrim{position:fixed;inset:0;background:#1a120099;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sheet);color:var(--ink);z-index:11;transform:translateX(100%);transition:transform .3s;overflow-y:auto;box-shadow:-10px 0 40px #0004}
+.sheet.open{transform:none}
+.art{position:relative;padding:18px;display:grid;place-items:center;min-height:220px}
+.art svg{width:min(300px,80%);height:auto;border-radius:26px}
+.art.ph{padding:0;min-height:0;display:block;background:#2a1d05}
+.art.ph img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.collage img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pcap{margin:0;padding:7px 24px 0;font-size:13px;line-height:1.4;opacity:.75}
+.pcap a{color:inherit;text-underline-offset:2px}
+.s{border-radius:6px;transition:background-color .2s,box-shadow .2s}
+.s.on{background:#ffe27a;color:#2b1d00;box-shadow:0 0 0 3px #ffe27a}
+.vbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 15px Fredoka,sans-serif;margin:-6px 0 14px}
+.vbox select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 8px;max-width:100%}
+.spd{display:inline-flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.spd button{border:0;border-radius:999px;min-height:38px;padding:4px 14px;font:600 15px Fredoka,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.spd button[aria-pressed=true]{background:var(--coral);color:#fff}
+.close{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#ffffffd0;color:#2a1d05;font:700 22px Fredoka,sans-serif;cursor:pointer}
+.body{padding:6px 24px 32px}
+.body h2{font-size:clamp(32px,5vw,42px);line-height:1.05;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.where{display:inline-block;font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;background:var(--soft);border:0;color:inherit;cursor:pointer}
+.body p{font-size:20px;line-height:1.6;margin:0 0 14px}
+.wow{background:#fff3d6;color:#3d2a00;border-radius:20px;padding:14px 18px;margin:16px 0}
+.wow b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.size{display:flex;gap:10px;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;margin-top:6px}
+.size b{font-family:Fredoka,sans-serif;white-space:nowrap;flex:none}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.fxnote{font-size:14px;opacity:.7;margin:-8px 0 14px}
+.next h3{font-size:20px;margin:18px 0 8px}
+.next div{display:flex;flex-wrap:wrap;gap:8px}
+.src{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:15px}
+.src h3{font-size:17px;margin:0 0 6px}
+.src ul{margin:0;padding-left:20px}.src li{margin:4px 0}
+.src a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="brand"><b>Wowee</b> <span>The Explorer's Encyclopedia</span></p>
+  <h1>Land Animals</h1>
+  <p class="lede">Lions, tigers and bears (oh my!), plus bugs, birds and more. Trek across the world’s wild places, or sort the animals into their families. Tap any animal to read about it.</p>
+  <ul class="worlds" aria-label="Worlds">
+    <li><a class="chip" href="https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny" target="_blank" rel="noopener">The Ocean</a></li>
+    <li class="chip on">Land Animals</li>
+    <li><a class="chip" href="https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6" target="_blank" rel="noopener">Long Ago</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8" target="_blank" rel="noopener">Space</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y" target="_blank" rel="noopener">History</a></li>
+    <li class="chip">Tiny World <small>soon</small></li>
+    <li class="chip">World Atlas <small>soon</small></li>
+  </ul>
+  <div class="acts">
+    <button class="btn" id="wander" type="button">Wander somewhere new</button>
+    <a class="btn alt" href="#quiz-time">Take the quiz</a>
+    <button class="btn alt tog" id="sndbtn" type="button" aria-pressed="true">Sounds on</button>
+    <div class="log"><span id="logtxt">Explorer's log: 0 discovered</span><span class="dots" id="dots"></span></div>
+  </div>
+  <div class="browse" role="group" aria-label="Explore by">
+    <b>Explore by:</b>
+    <div class="seg">
+      <button type="button" data-mode="habitat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="7" r="3" fill="#ffb03b"/><path d="M2 20l6-9 4 5 3-3 7 7z" fill="currentColor"/></svg>Where they live</button>
+      <button type="button" data-mode="type" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="5" cy="10" r="2.2"/><circle cx="9" cy="6" r="2.2"/><circle cx="15" cy="6" r="2.2"/><circle cx="19" cy="10" r="2.2"/></g></svg>Kind of animal</button>
+    </div>
+  </div>
+  <svg class="hills" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path id="hillpath" d="M0 20 Q100 4 220 16 T470 14 T720 18 T960 10 T1200 18 V34 H0Z" fill="#f4c96b"/></svg>
+</header>
+
+<main id="land" aria-label="Animals"></main>
+
+<section class="floor" id="quiz-time">
+  <div class="quiz" aria-live="polite">
+    <h2>Animal quiz</h2>
+    <div id="quiz"></div>
+  </div>
+  <p class="credits" id="credits"></p>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="atitle" hidden></aside>
+<script>
+{
+/* ---------- Groups: habitats and kinds of animal ---------- */
+const HAB=[
+{id:'savanna',name:'Savannas & grasslands',c:['#f4c96b','#3a2600'],place:'Africa, Australia and more',
+ hook:'Wide, grassy plains with trees far apart, where big herds roam.',
+ text:['A savanna (say it: suh-VAN-uh) is a warm, wide-open land covered in grass, with trees spread far apart.','Savannas have a rainy season and a long dry season. When the rain comes, the grass grows fast.','Grass-eaters like zebras and elephants munch the grass and leaves. Hunters like lions and cheetahs follow the herds.'],
+ wow:'In Africa’s Serengeti, up to about 1.3 million wildebeest, more than 200,000 zebras and hundreds of thousands of gazelles walk in a giant loop every year, following the rain to find fresh grass. It is called the Great Migration.',
+ src:[['National Geographic: How wildebeest reshape the Serengeti during the Great Migration','https://www.nationalgeographic.com/animals/article/wildebeest-great-migration-africa-serengeti']],
+ kids:['lion','elephant','giraffe','zebra','cheetah','ostrich','kangaroo']},
+{id:'rainforest',name:'Rainforests',c:['#2f7d4a','#f0fff4'],dark:1,place:'South America, Africa, Asia, Australia',
+ hook:'Hot, wet and green, and packed with life from the ground to the treetops.',
+ text:['Rainforests are thick, steamy forests where it rains a lot, often almost every day.','The tall trees make a roof of leaves high above the ground, called the canopy (say it: KAN-uh-pee). Sloths, birds and monkeys live way up there.','Most rainforests grow near the equator (say it: ee-KWAY-ter), the warm middle of the Earth.'],
+ wow:'Rainforests cover less than 3 percent of our planet, but more than half of all the kinds of land animals live in them!',
+ src:[['Rainforest Alliance: 9 rainforest facts everyone should know','https://www.rainforest-alliance.org/articles/9-rainforest-facts-everyone-should-know']],
+ kids:['gorilla','sloth','toucan','dart-frog','chameleon','leafcutter-ant']},
+{id:'forest',name:'Woods & forests',c:['#3d6634','#f2fbe9'],dark:1,place:'Every continent except Antarctica',
+ hook:'Shady woods full of tall trees, from leafy forests to snowy pines.',
+ text:['A forest is a place where lots of trees grow close together.','Some forests have trees that drop their leaves every fall. They are called deciduous (say it: dih-SID-joo-us) trees. Other forests are full of evergreens, like pines, that stay green all year.','Forests give animals food, shelter and places to hide, from owls in tree holes to bears in dens.'],
+ wow:'Forests cover about one third of all the land on Earth. Put together, that is about 4 billion hectares, or 10 billion acres!',
+ src:[['Food and Agriculture Organization of the United Nations: Global Forest Resources Assessment 2025','https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en']],
+ kids:['tiger','brown-bear','wolf','owl','panda','koala']},
+{id:'desert',name:'Deserts',c:['#e9a866','#3a1d00'],place:'Every continent',
+ hook:'Very dry places with little rain. Some are hot, and some are freezing!',
+ text:['A desert is a place that gets very little rain, usually less than 25 centimeters (10 inches) in a whole year.','Desert animals have clever ways to survive. Many hide underground in the heat of the day and come out at night.','Many desert plants, like cactuses, store water inside their thick stems.'],
+ wow:'The biggest desert in the world is not hot or sandy. It is icy Antarctica! It counts as a desert because so little rain and snow fall there.',
+ src:[['National Geographic Education: Deserts','https://education.nationalgeographic.org/resource/deserts/']],
+ kids:['camel','rattlesnake','tortoise','scorpion']},
+{id:'polar',name:'Icy polar lands',c:['#dcf0fb','#0b2540'],place:'The Arctic and Antarctica',
+ hook:'The frozen top and bottom of the world.',
+ text:['The Arctic is around the North Pole, at the top of the Earth. Antarctica is around the South Pole, at the bottom.','These are the coldest places on Earth. Animals here have thick fur, thick feathers or a layer of fat to stay warm.','The flat, treeless land near the Arctic is called the tundra (say it: TUN-druh).'],
+ wow:'Polar bears and penguins never meet in the wild! Polar bears live only in the far north. Almost all wild penguins live in the southern half of the world.',
+ src:[['National Geographic: Arctic and Antarctic wildlife myths explained','https://www.nationalgeographic.com/animals/article/arctic-antarctica-wildlife-myths-explained'],['Live Science: Why aren’t there polar bears in Antarctica?','https://www.livescience.com/why-no-polar-bears-antarctica']],
+ kids:['polar-bear','penguin','arctic-fox','snowy-owl']},
+{id:'wetlands',name:'Rivers, lakes & swamps',c:['#27828a','#effcfd'],dark:1,place:'Every continent',
+ hook:'Watery places where land animals swim, wade and build.',
+ text:['Rivers, lakes, ponds and swamps are full of fresh water, which is not salty like the ocean.','Wetlands are places where the ground is soggy or covered by shallow water for much of the year.','Lots of animals live here, and many more come to drink, swim, hunt and raise their babies.'],
+ wow:'Wetlands work like giant sponges! They soak up rain and floodwater and let it out slowly, which helps protect towns from floods.',
+ src:[['U.S. Environmental Protection Agency: Why are wetlands important?','https://www.epa.gov/wetlands/why-are-wetlands-important']],
+ kids:['hippo','alligator','beaver','eagle']},
+{id:'backyard',name:'Backyards & meadows',c:['#a9d673','#1e3300'],place:'Maybe right outside your door',
+ hook:'Look closely! Amazing little animals live right outside your door.',
+ text:['You don’t have to go far to explore. Gardens, parks, fields and meadows are full of tiny animals.','Bees and butterflies visit flowers, ladybugs hunt in the leaves, and spiders spin webs between the plants.','Most of these little animals are insects. Scientists have found more kinds of insects than all other kinds of animals put together.'],
+ wow:'Scientists think there are about 10 quintillion insects alive at any moment. That is a 1 with 19 zeros: 10,000,000,000,000,000,000!',
+ src:[['Smithsonian Institution: Numbers of insects','https://www.si.edu/spotlight/buginfo/bugnos']],
+ kids:['honeybee','monarch','ladybug','spider']}
+];
+const TYP=[
+{id:'mammals',name:'Mammals',c:['#e0a070','#3a1a00'],place:'Fur, milk and warm blood',
+ hook:'Furry or hairy animals whose babies drink milk. You are one too!',
+ text:['Mammals (say it: MAM-uls) have hair or fur, and mother mammals make milk to feed their babies.','Mammals are warm-blooded. Their bodies make their own heat, so they stay warm even when it is cold outside.','Lions, elephants, bears and kangaroos are mammals. So are you!'],
+ wow:'Almost all mammal babies are born, not hatched. But the platypus and the echidnas (say it: ih-KID-nuhs) are mammals that lay eggs!',
+ src:[['San Diego Zoo Wildlife Alliance: Mammals','https://animals.sandiegozoo.org/animals/mammals']],
+ kids:['lion','elephant','giraffe','zebra','cheetah','kangaroo','tiger','gorilla','sloth','brown-bear','wolf','panda','koala','camel','polar-bear','arctic-fox','hippo','beaver']},
+{id:'birds',name:'Birds',c:['#8fcbea','#0b2540'],place:'Feathers, beaks and eggs',
+ hook:'Animals with feathers, beaks and wings.',
+ text:['Every bird has feathers, and no other animal alive today does.','All birds have beaks and wings, and they lay eggs with hard shells. Most birds can fly, but some, like ostriches and penguins, cannot.','Birds are warm-blooded, just like mammals.'],
+ wow:'Birds are the dinosaurs that survived! Scientists have found that birds come from the same group of dinosaurs as Tyrannosaurus rex.',
+ src:[['Missouri Department of Conservation: What is a bird?','https://mdc.mo.gov/sites/default/files/2020-05/k-2_what_is_a_bird_fact_sheet.pdf'],['Australian Museum: The living dinosaurs','https://australian.museum/learn/dinosaurs/the-living-dinosaurs/']],
+ kids:['ostrich','toucan','owl','penguin','snowy-owl','eagle']},
+{id:'reptiles',name:'Reptiles & amphibians',c:['#97c45e','#1c2e00'],place:'Scales, slime and sunbathing',
+ hook:'Scaly reptiles and smooth, damp amphibians.',
+ text:['Reptiles (say it: REP-tiles), like snakes, lizards, turtles and alligators, have dry, scaly skin.','Amphibians (say it: am-FIB-ee-uns), like frogs and salamanders, have smooth, damp skin. Many start life in water as tadpoles, then grow legs and live on land.','Reptiles and amphibians are cold-blooded. They warm up in the sun and cool off in the shade. Scientists call them ectotherms (say it: EK-toh-therms).'],
+ wow:'The word amphibian comes from Greek words that mean “both lives,” because many amphibians live in water when they are young and on land when they grow up.',
+ src:[['San Diego Zoo Wildlife Alliance: Reptiles','https://animals.sandiegozoo.org/animals/reptiles'],['San Diego Zoo Wildlife Alliance: Amphibians','https://animals.sandiegozoo.org/animals/amphibians'],['National Park Service: Amphibians of Shenandoah','https://www.nps.gov/shen/learn/nature/amphibians.htm']],
+ kids:['chameleon','rattlesnake','tortoise','alligator','dart-frog']},
+{id:'bugs',name:'Bugs & spiders',c:['#f2cf52','#3a2a00'],place:'Six legs or eight',
+ hook:'Insects, spiders and scorpions: small but mighty.',
+ text:['Insects have six legs and three body parts: a head, a thorax (say it: THOR-ax) and an abdomen (say it: AB-duh-men).','Spiders and scorpions are not insects. They have eight legs, and they are called arachnids (say it: uh-RAK-nids).','Instead of bones inside, these animals have a hard shell on the outside, called an exoskeleton (say it: EK-so-skel-uh-ten).'],
+ wow:'“Bugs” is a fun nickname for all these creepy-crawlies. But to scientists, true bugs are one special group of insects with straw-like mouths, like stink bugs. So a ladybug is not really a bug. It is a beetle!',
+ src:[['Smithsonian National Museum of Natural History: What is an insect?','https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect'],['Smithsonian Institution: Insect info','https://www.si.edu/spotlight/buginfo']],
+ kids:['leafcutter-ant','scorpion','honeybee','monarch','ladybug','spider']}
+];
+
+/* ---------- Animals ---------- */
+const A={
+lion:{name:'Lion',text:['Lions are big cats that live in Africa. A small group of lions also lives in a forest in India.','Most cats live alone, but lions live together in family groups called prides. The lionesses do most of the hunting, working as a team.','A grown-up male lion has a big shaggy mane around his face. It makes him look bigger and tougher.'],
+ wow:'A lion’s roar can be heard up to 8 kilometers (5 miles) away! Male lions roar to warn others away and to say, “This place and this pride are mine.”',
+ size:'A big male can weigh more than 180 kilograms (400 pounds), as much as two or three grown-ups.',
+ src:[['Cleveland Zoological Society: A lion’s roar can be heard 5 miles away','https://www.clevelandzoosociety.org/z/2020/02/23/truth-or-tail-a-lions-roar-can-be-heard-5-miles-away'],['Smithsonian’s National Zoo: Do lions actually purr?','https://nationalzoo.si.edu/animals/news/do-lions-actually-purr-and-other-questions-answered']]},
+elephant:{name:'African Elephant',text:['African elephants are the biggest animals that live on land.','An elephant’s trunk is its nose and upper lip joined together. It uses its trunk to smell, breathe, drink, grab food and even give hugs.','Elephants flap their big ears to cool down. Blood flowing through the ears gets cooler, like air through a car’s radiator.','Elephants eat plants for about 16 hours a day!'],
+ wow:'An elephant’s trunk has no bones at all, but it has about 150,000 tiny bundles of muscle. That is why it can bend, twist and curl in every direction.',
+ size:'A big male can stand about 3 meters (10 feet) tall at the shoulder and weigh about 6,800 kilograms (15,000 pounds), as heavy as four cars.',
+ src:[['San Diego Zoo Wildlife Alliance: Elephants','https://animals.sandiegozoo.org/animals/elephant']]},
+giraffe:{name:'Giraffe',text:['Giraffes are the tallest animals in the world. They live on the savannas of Africa.','Their long necks help them reach leaves high up in trees, where other animals cannot reach.','A giraffe grabs leaves with its long tongue, about 50 centimeters (20 inches) long. It can wrap that tongue around branches like a hand!'],
+ wow:'A giraffe’s super-long neck has only seven neck bones, the same number as yours! Each bone is just much, much longer.',
+ size:'Grown-up males are about 5 meters (16 feet) tall, taller than a one-story house.',
+ src:[['San Diego Zoo Wildlife Alliance Library: Giraffe fact sheet','https://ielc.libguides.com/sdzg/factsheets/giraffes/characteristics']]},
+zebra:{name:'Zebra',text:['Zebras are wild members of the horse family. They live in herds on the grasslands of Africa.','Every zebra has black and white stripes, and no two zebras have exactly the same pattern, just like your fingerprints.','Zebras eat mostly grass. Each year, big herds of zebras travel across the Serengeti with wildebeest, following the rain.'],
+ wow:'Stripes may help keep bugs away! Scientists found that biting flies have trouble landing on stripes. They fly past or bump into zebras instead.',
+ size:'About as tall as a grown-up’s chest at the shoulder, and as heavy as a big piano.',
+ src:[['Cleveland Zoological Society: No two zebras have the same stripes','https://www.clevelandzoosociety.org/z/2021/03/16/truth-or-tail-no-two-zebra-have-the-same-stripe-pattern'],['University of California, Davis: How zebra stripes disrupt flies','https://www.ucdavis.edu/news/how-zebra-stripes-disrupt-flies-flight-patterns']]},
+cheetah:{name:'Cheetah',text:['The cheetah is the fastest runner on land. Most cheetahs live on the grasslands of Africa.','A cheetah has a long, light body and long legs. Its long tail helps it balance and steer when it makes sharp turns.','Cheetahs hunt in the daytime. They sneak close to their prey, then sprint in a short, super-fast chase.'],
+ wow:'Cheetahs can’t roar like lions. Instead they chirp like birds, purr like house cats, and also bark, hiss and growl.',
+ sl:'How fast?',size:'60 to 70 miles per hour (about 100 to 110 kilometers per hour), as fast as a car on the highway! It can go from standing still to 45 mph in just 2.5 seconds.',
+ src:[['Smithsonian’s National Zoo: Why do cheetahs have spots? And other cheetah facts','https://nationalzoo.si.edu/node/10504']]},
+ostrich:{name:'Ostrich',text:['Ostriches are the biggest birds in the world. They live in Africa.','Ostriches are too heavy to fly. Instead, they run on their long, strong legs, as fast as 70 kilometers per hour (43 miles per hour). Each foot has only two toes.','If a hunter gets too close, an ostrich can run away or give a very powerful kick.'],
+ wow:'An ostrich egg weighs about 1.4 kilograms (3 pounds). That is as heavy as about two dozen chicken eggs!',
+ size:'Up to about 2.7 meters (9 feet) tall, and 110 to 135 kilograms (250 to 300 pounds).',
+ src:[['Smithsonian’s National Zoo: How fast is an ostrich? And more fun facts','https://nationalzoo.si.edu/animals/news/how-fast-ostrich-and-more-fun-facts']]},
+kangaroo:{name:'Kangaroo',text:['Kangaroos live only in Australia. They hop on their big, strong back legs and use their thick tail for balance.','Kangaroos are marsupials (say it: mar-SOO-pee-uls). That means the mother carries her baby in a pouch on her tummy.','A baby kangaroo is called a joey. It grows in the pouch for about four months. Then it starts hopping out to explore, and jumps back in when it is tired or scared.'],
+ wow:'A newborn kangaroo is only about the size of a jelly bean! It crawls all by itself up into its mom’s pouch.',
+ size:'A big male kangaroo can stand about as tall as a grown-up person.',
+ src:[['Arizona State University, Ask A Biologist: Kangaroo joey','https://askabiologist.asu.edu/kangaroo-joey'],['Tourism Australia: Interesting kangaroo facts','https://www.australia.com/en/things-to-do/wildlife/kangaroo-interesting-facts.html']]},
+tiger:{name:'Tiger',text:['Tigers are the biggest cats in the world. They live in forests across Asia, from hot, steamy jungles to snowy woods in Russia.','Unlike most cats, tigers love water. They are excellent swimmers and often cool off in pools and rivers.','Tigers usually live and hunt alone. Their stripes help them hide in tall grass and shadows.'],
+ wow:'A tiger’s stripes are not just on its fur. They are on its skin too! And no two tigers have the same stripes.',
+ size:'The biggest tigers can weigh up to 300 kilograms (660 pounds) and be 3 meters (10 feet) long from nose to tail tip.',
+ src:[['Smithsonian’s National Zoo: How big are tigers? And more tiger facts','https://nationalzoo.si.edu/animals/news/how-big-are-tigers-and-more-tiger-facts'],['WWF Australia: 10 facts about tigers','https://wwf.org.au/blogs/10-facts-about-tigers-you-might-not-have-known']]},
+gorilla:{name:'Gorilla',text:['Gorillas are the biggest apes in the world. They live in the forests of central Africa.','Gorillas live in family groups called troops. The leader is usually a big grown-up male called a silverback, because of the silvery hair on his back.','Gorillas eat mostly plants: leaves, stems, roots and fruit.'],
+ wow:'Gorillas make a bed out of leaves and branches when they want to rest, and they hardly ever sleep in the same bed twice!',
+ size:'A grown-up male can weigh about 180 kilograms (400 pounds), more than two grown-up people.',
+ src:[['Smithsonian’s National Zoo: Gorilla nest building','https://nationalzoo.si.edu/animals/news/gorillastory-nest-building'],['Smithsonian’s National Zoo: Western lowland gorilla','https://nationalzoo.si.edu/animals/western-lowland-gorilla']]},
+sloth:{name:'Sloth',text:['Sloths live high up in the trees of the rainforests of Central and South America.','They hang upside down from branches with their long, curved claws. They eat and sleep upside down!','Leaves don’t give them much energy, so sloths move very slowly and sleep about 15 hours a day.','A sloth climbs down from its tree only about once a week, to poop! And surprise: sloths are good swimmers.'],
+ wow:'Tiny green living things called algae (say it: AL-jee) grow in grooves in a sloth’s fur. They turn the sloth a little bit green, which helps it hide in the leaves.',
+ size:'About as big as a small dog.',
+ src:[['Smithsonian’s National Zoo: Why are sloths so slow? And other sloth facts','https://nationalzoo.si.edu/node/11358']]},
+toucan:{name:'Toucan',text:['Toucans are colorful birds that live in the rainforests of Central and South America.','A toucan’s giant, bright bill can look almost as long as its body. But it is not heavy. It is light and spongy inside, and covered with keratin (say it: KAIR-uh-tin), the same stuff as your fingernails.','Toucans use their long bills to pick fruit at the ends of thin branches.'],
+ wow:'A toucan’s big bill works like an air conditioner! When the toucan is hot, it sends warm blood into its bill to let heat escape. Scientists saw this with a special heat camera.',
+ size:'About as long as your arm, from the tip of its bill to the end of its tail.',
+ src:[['Cornell Lab of Ornithology, All About Birds: Toucans use their enormous bills to cool off','https://www.allaboutbirds.org/news/toucans-use-enormous-bills-to-cool-off/'],['Smithsonian Magazine: Oversized beak keeps toucan cool','https://www.smithsonianmag.com/legacy_blog/oversized-beak-keeps-toucan-cool/']]},
+'dart-frog':{name:'Poison Dart Frog',text:['Poison dart frogs are small frogs that live in the rainforests of Central and South America.','Their skin comes in bright colors like blue, yellow, red and green. The bright colors send a message to hungry animals: “Don’t eat me. I could make you sick!”','Frogs are amphibians (say it: am-FIB-ee-uns). In many kinds of poison frogs, a parent carries the tadpoles on its back to little pools of water.'],
+ wow:'Wild poison frogs get their poison from the tiny ants, termites and mites they eat. In zoos they eat other bugs, like crickets, so they are not poisonous at all!',
+ size:'About as long as your thumb.',
+ src:[['Smithsonian’s National Zoo: After an insect detox, can once-poisonous frogs get their spice back?','https://nationalzoo.si.edu/center-species-survival/news/after-insect-detox-can-once-poisonous-frogs-get-their-spice-back'],['San Diego Zoo Wildlife Alliance: Poison frog','https://animals.sandiegozoo.org/animals/poison-frog']]},
+chameleon:{name:'Chameleon',text:['Chameleons are lizards. Most live in Africa and on the island of Madagascar.','A chameleon’s eyes can move separately, so it can look in two different directions at the same time! It can see almost all the way around its body.','When it spots a bug, it shoots out its sticky tongue super fast and pulls the bug into its mouth. In some kinds, the tongue is longer than the chameleon’s whole body!'],
+ wow:'Chameleons are famous for changing color, but they don’t really do it to match what is around them. Their colors change with their mood, the light and the temperature, and send messages to other chameleons.',
+ size:'A male panther chameleon, like the one in the photo, can be about as long as a ruler with its tail. The smallest chameleons could sit on your fingertip.',
+ src:[['San Diego Zoo Wildlife Alliance: Chameleon','https://animals.sandiegozoo.org/animals/chameleon']]},
+'leafcutter-ant':{name:'Leafcutter Ant',text:['Leafcutter ants live in the rainforests and other warm places of Central and South America.','Worker ants cut pieces of leaves with their sharp jaws and carry them home in long lines, like a parade of tiny green flags.','But they don’t eat the leaves! They use them to grow a garden of fungus (say it: FUN-gus) in their underground nest. The fungus is their food. They are farmers!'],
+ wow:'A big leafcutter ant colony can have more than 8 million ants. That is about as many as all the people in New York City!',
+ size:'Most workers are about as long as a grain of rice, or smaller. The queen is much bigger.',
+ src:[['McGill University Office for Science and Society: Leafcutter ants are farmers who grow fungi','https://www.mcgill.ca/oss/article/did-you-know/did-you-know-leafcutter-ants-are-farmers-who-grow-fungi'],['Smithsonian Magazine: Were ants the world’s first farmers?','https://www.smithsonianmag.com/smithsonian-institution/were-ants-worlds-first-farmers-180959840/']]},
+'brown-bear':{name:'Grizzly Bear',text:['Grizzly bears are a kind of brown bear. They live in forests, meadows and mountains in North America.','They have a big hump of muscle on their shoulders and long claws, which make them great diggers.','Grizzlies are omnivores (say it: OM-nih-vores). That means they eat plants and meat: berries, roots, insects, fish and more. Even though they are huge, they can run 35 to 40 miles per hour.'],
+ wow:'Grizzlies spend the winter in a den, in a long, deep sleep called hibernation (say it: hy-bur-NAY-shun). Mother bears even give birth in the den in the middle of winter!',
+ size:'Grown-up males in Yellowstone weigh about 187 kilograms (413 pounds). The biggest one ever measured there weighed 324 kilograms (715 pounds)!',
+ src:[['National Park Service: Yellowstone grizzly bear facts','https://www.nps.gov/yell/learn/yellowstone-grizzly-bear-facts.htm'],['National Park Service: Grizzly bears in North Cascades','https://www.nps.gov/noca/learn/nature/grizzly-bears.htm']]},
+wolf:{name:'Gray Wolf',text:['Gray wolves live in forests, mountains and open lands in North America, Europe and Asia.','Wolves live in families called packs. A pack is usually a mom and dad wolf and their pups.','Wolves howl to talk to their pack, and to tell other packs to stay away. Even though they are called gray wolves, many are black!'],
+ wow:'About 100 years ago, there were no wolves left in Yellowstone National Park. Starting in 1995, scientists brought 41 wolves back, and now wolf packs roam the park again.',
+ size:'Male wolves in Yellowstone weigh 45 to 59 kilograms (100 to 130 pounds), bigger than most pet dogs.',
+ src:[['National Park Service: Yellowstone wolf ecology','https://www.nps.gov/yell/learn/nature/wolf.htm'],['National Park Service: Wolf restoration in Yellowstone','https://www.nps.gov/yell/learn/nature/wolf-restoration.htm']]},
+owl:{name:'Great Horned Owl',text:['Great horned owls live all over North and South America, in forests, deserts, cities and even backyards.','They are nocturnal (say it: nok-TUR-nul), which means they are awake and hunt at night, then sleep in the day.','The “horns” on their heads are not horns or ears. They are just tufts of feathers!'],
+ wow:'An owl can’t move its eyes, so it turns its whole head instead, about 270 degrees, which is three quarters of the way around! Soft, fringed feathers also let it fly almost silently.',
+ size:'Females are bigger than males. A great horned owl can catch animals even bigger than itself!',
+ src:[['Alaska Department of Fish and Game: Some special owl features','https://www.adfg.alaska.gov/index.cfm?adfg=owls.features'],['Cornell Lab of Ornithology, All About Birds: Great horned owl','https://www.allaboutbirds.org/guide/Great_Horned_Owl/overview']]},
+panda:{name:'Giant Panda',text:['Giant pandas live in cool, misty bamboo forests in the mountains of China.','Pandas eat almost nothing but bamboo. Bamboo does not have much energy, so a panda eats 70 to 100 pounds (30 to 45 kilograms) of it every day!','Pandas have a special wrist bone that works like an extra thumb. It helps them hold bamboo while they munch.'],
+ wow:'A newborn panda is about 1/900th the size of its mother. Compared to their moms, panda babies are some of the smallest newborns of any mammal!',
+ size:'A grown-up panda can weigh more than a grown-up person, up to about 115 kilograms (250 pounds). Only about 1,860 giant pandas live in the wild.',
+ src:[['Smithsonian’s National Zoo: 50 panda facts','https://nationalzoo.si.edu/animals/news/50-panda-facts-celebrate-50-years-giant-pandas-smithsonians-national-zoo']]},
+koala:{name:'Koala',text:['Koalas live in eucalyptus (say it: yoo-kuh-LIP-tus) forests in eastern Australia.','People sometimes call them koala bears, but koalas are not bears at all. They are marsupials, like kangaroos. Moms carry their babies in a pouch.','Koalas eat eucalyptus leaves. The leaves don’t have much energy, so koalas sleep or rest 18 to 22 hours a day!'],
+ wow:'Koala fingerprints look so much like human fingerprints that they are hard to tell apart, even under a microscope!',
+ size:'A newborn koala is only about the size of a peanut. It stays in its mom’s pouch for about six months.',
+ src:[['Tourism Australia: Facts about koalas','https://www.australia.com/en/things-to-do/wildlife/facts-about-koalas.html']]},
+camel:{name:'Dromedary Camel',text:['Dromedary (say it: DROM-uh-dair-ee) camels have one hump. They live in the hot deserts of North Africa, the Middle East and South Asia, like the Thar Desert in India in the photo.','Camels are built for the desert. They have long eyelashes to keep out blowing sand, and they can close their nostrils in a sandstorm.','People have kept camels for thousands of years to carry heavy loads across the desert.'],
+ wow:'A camel’s hump does not hold water. It stores fat! When food is hard to find, the camel uses the fat for energy, and the hump gets floppy.',
+ sl:'How thirsty?',size:'A thirsty camel can drink up to 75 liters (20 gallons) of water at a time. That would fill about 37 big soda bottles!',
+ src:[['Library of Congress: How much water does a camel’s hump hold?','https://www.loc.gov/everyday-mysteries/zoology/item/how-much-water-does-a-camels-hump-hold/'],['San Diego Zoo: Camel','https://zoo.sandiegozoo.org/animals/camel']]},
+rattlesnake:{name:'Rattlesnake',text:['Rattlesnakes live in North and South America. Many live in deserts, like the western diamondback in the photo.','At the end of the tail is a rattle made of hollow pieces that click together when the snake shakes it. It is a warning that says, “Back off!”','Rattlesnakes have special pits on their faces that feel heat. They can sense a warm mouse even in the dark.','If you ever see a rattlesnake, stay far away and tell a grown-up.'],
+ wow:'Each time a rattlesnake sheds its skin, its rattle gets a new piece. Pieces can break off, though, so you can’t tell a snake’s age by counting them.',
+ size:'Western diamondbacks are usually about 1 to 1.5 meters (3 to 5 feet) long.',
+ src:[['National Park Service: Prairie rattlesnakes','https://www.nps.gov/articles/000/prairie-rattlesnakes.htm'],['Arizona-Sonora Desert Museum: Rattlesnakes','https://desertmuseum.org/books/nhsd_rattlesnakes.php']]},
+tortoise:{name:'Desert Tortoise',text:['Desert tortoises live in the Mojave and Sonoran deserts of the southwestern United States and Mexico.','A tortoise is a reptile with a hard shell that lives on land. It digs underground tunnels called burrows (say it: BUR-ohs) with its strong front legs.','Desert tortoises eat grasses and wildflowers, and they can live 60 to 80 years! They are protected, so never pick one up in the wild.'],
+ wow:'Desert tortoises spend about 95 percent of their lives in their burrows. They can even store water in their bodies, like a canteen, for when there is nothing to drink.',
+ size:'Its shell is about as long as a ruler.',
+ src:[['National Park Service: Desert tortoise in Mojave National Preserve','https://www.nps.gov/moja/learn/nature/desert-tortoise.htm'],['National Park Service: Desert tortoise in Joshua Tree National Park','https://www.nps.gov/jotr/learn/nature/tortoise.htm']]},
+scorpion:{name:'Scorpion',text:['Scorpions are arachnids (say it: uh-RAK-nids), cousins of spiders. They have eight legs, two big pincers and a curled tail with a stinger.','Many scorpions live in deserts. They hide under rocks in the hot day and come out at night to hunt insects.','Scorpion moms carry their babies on their backs. A bark scorpion mom can carry up to 30 babies for about three weeks! Some scorpion stings are dangerous, so look but never touch.'],
+ wow:'Scorpions glow bright blue-green under a special purple light called a black light, or ultraviolet (say it: ul-truh-VY-uh-let) light! Scientists are still not sure why.',
+ size:'Most scorpions are about as long as your finger. Some kinds are as long as your hand.',
+ src:[['National Park Service: Bark scorpion at Grand Canyon','https://www.nps.gov/grca/learn/nature/bark-scorpion.htm'],['San Diego Zoo Wildlife Alliance: Scorpion','https://animals.sandiegozoo.org/animals/scorpion']]},
+'polar-bear':{name:'Polar Bear',text:['Polar bears live in the icy Arctic, near the North Pole.','They spend most of their lives on floating sea ice, where they hunt seals. They often wait by holes in the ice where seals come up to breathe.','Polar bears are strong swimmers. They paddle with their big front paws.'],
+ wow:'Polar bears look white, but their skin is black and their hairs are hollow. Their fur has no white color in it at all!',
+ size:'A grown-up male is about 2.4 to 2.7 meters (8 to 9 feet) long. A newborn cub is only about the size of a guinea pig.',
+ src:[['World Wildlife Fund: Why do polar bears have white fur? And 10 other polar bear facts','https://www.worldwildlife.org/resources/facts/why-do-polar-bears-have-white-fur-and-10-other-polar-bear-facts/']]},
+penguin:{name:'Emperor Penguin',text:['Emperor penguins live in Antarctica, the icy land around the South Pole. They are the biggest penguins in the world.','Penguins are birds, but they can’t fly. Their wings work like flippers, and they are amazing swimmers.','In freezing winter storms, emperor penguins huddle close together in big groups to keep warm.'],
+ wow:'The mom lays one egg, and the dad keeps it warm on his feet for 65 to 75 days, through the dark, freezing winter. By the time the chick hatches, he has gone about 4 months without eating!',
+ size:'About as tall as a 6-year-old.',
+ src:[['Australian Antarctic Division: Emperor penguin breeding cycle','https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/breeding-cycle/'],['Woods Hole Oceanographic Institution: Fascinating facts about emperor penguins','https://www.whoi.edu/oceanus/feature/fascinating-facts-about-emperor-penguins/']]},
+'arctic-fox':{name:'Arctic Fox',text:['Arctic foxes live in the far north, on the cold, treeless tundra.','Their coat changes with the seasons. In winter it turns white to hide in the snow. In summer it turns brown and gray, like the rocks and plants.','Arctic foxes eat lemmings, voles, birds, eggs and berries. In winter, some follow polar bears and eat their leftovers.'],
+ wow:'An Arctic fox can hear a lemming moving under the snow. It leaps high into the air and pounces down, nose first, to catch it!',
+ size:'About the size of a house cat, with a big fluffy tail.',
+ src:[['National Park Service: Arctic fox in Kobuk Valley','https://www.nps.gov/kova/learn/nature/arctic-fox.htm'],['The Conversation: How do Arctic foxes hunt in the snow?','https://theconversation.edu.au/how-do-arctic-foxes-hunt-in-the-snow-153371']]},
+'snowy-owl':{name:'Snowy Owl',text:['Snowy owls raise their chicks on the Arctic tundra. In winter, some fly south, even to beaches and fields in the United States.','Most owls hunt at night, but snowy owls hunt in the daytime too. In the Arctic summer, the sun never sets!','Their feet are covered with feathers, like fluffy slippers, to keep them warm.'],
+ wow:'One snowy owl may eat more than 1,600 lemmings in a single year! Lemmings are small, furry animals a bit like hamsters.',
+ size:'About 2 kilograms (4 pounds), as heavy as a bag of sugar. Snowy owls are the heaviest owls in North America. Males are almost pure white, and females have dark bars.',
+ src:[['U.S. Fish and Wildlife Service: 8 fascinating facts about snowy owls','https://fws.gov/story/8-fascinating-facts-about-snowy-owls'],['Cornell Lab of Ornithology, All About Birds: Snowy owl','https://www.allaboutbirds.org/guide/Snowy_Owl/overview']]},
+hippo:{name:'Hippopotamus',text:['Hippos live in rivers and lakes in Africa. Their name means “river horse,” but they are not horses.','Hippos stay in the water during the hot day to keep cool. In the evening, they climb out to eat grass.','Hippos can’t really swim! They push off the bottom with their feet and bounce along underwater. They can hold their breath for five minutes or longer.'],
+ wow:'Hippos make their own sunscreen! Their skin oozes a reddish liquid that protects them from the sun. People call it “blood sweat,” but it is not blood or sweat.',
+ size:'Up to about 1.6 meters (5 feet) tall at the shoulder. A grown-up female weighs about 1,400 kilograms (3,000 pounds), as much as a car, and big males can weigh three times that!',
+ src:[['San Diego Zoo Wildlife Explorers: River hippo','https://sdzwildlifeexplorers.org/animals/river-hippo'],['San Diego Zoo Wildlife Alliance: Hippopotamus','https://animals.sandiegozoo.org/animals/hippo']]},
+alligator:{name:'American Alligator',text:['American alligators live in swamps, rivers and lakes in the southeastern United States.','Alligators are reptiles with tough, scaly skin and very strong jaws. Their eyes and nostrils sit on top of their heads, so they can see and breathe while the rest of the body hides underwater.','An alligator mom builds a nest of mud and plants for her eggs. When the babies hatch, she carries them to the water in her mouth, and they stay near her for up to a year.','Alligators were once endangered. People protected them, and in 1987 they were taken off the endangered list.'],
+ wow:'The temperature of the nest decides if baby alligators will be boys or girls! Warmer eggs hatch as boys, and cooler eggs hatch as girls.',
+ size:'Big males can grow 4 to 4.5 meters (13 to 15 feet) long, longer than a car.',
+ src:[['National Park Service: American alligator in Everglades National Park','https://www.nps.gov/ever/learn/nature/alligator.htm']]},
+beaver:{name:'Beaver',text:['Beavers live in streams, ponds and rivers. North American beavers are the biggest rodents (say it: ROH-dents) in North America.','Beavers are builders! They cut down trees with their strong teeth and use sticks, mud and rocks to build dams across streams.','The dam makes a pond. In it, beavers build a home called a lodge. The doors are underwater, so enemies can’t get in. If danger comes, a beaver slaps its flat tail on the water to warn its family.'],
+ wow:'Beaver teeth are orange because they have iron in them! Their teeth never stop growing, but all that chewing keeps them from getting too long.',
+ size:'About the size of a medium dog. It can stay underwater for about 6 to 8 minutes.',
+ src:[['Smithsonian’s National Zoo: 8 facts to celebrate International Beaver Day','https://nationalzoo.si.edu/animals/news/8-facts-celebrate-international-beaver-day'],['National Park Service: The water wizard (beavers)','https://www.nps.gov/gaar/learn/nature/beaver-water-wizard.htm']]},
+eagle:{name:'Bald Eagle',text:['Bald eagles live near rivers, lakes and coasts across North America. They catch fish with their sharp, curved claws, called talons (say it: TAL-uns).','Bald eagles are not bald! Long ago, the word “balde” meant white-headed. Young eagles are brown all over and get their white heads when they grow up.','In 1976, only about 400 pairs of bald eagles were nesting in the lower 48 states. People protected them, and now there are hundreds of thousands. It is the national bird of the United States.'],
+ wow:'Bald eagles add to their nests every year. The biggest one ever found, in Florida, was about 3 meters (10 feet) wide and 6 meters (20 feet) tall, and weighed more than 2 tons!',
+ size:'Its wings are about 2 meters (over 6 feet) from tip to tip, wider than a grown-up is tall.',
+ src:[['National Audubon Society: 10 fun facts about the bald eagle','https://www.audubon.org/magazine/10-fun-facts-about-bald-eagle'],['U.S. Fish and Wildlife Service: Bald eagle','https://fws.gov/species/bald-eagle-haliaeetus-leucocephalus']]},
+honeybee:{name:'Honey Bee',text:['Honey bees live together in a hive, a big family of 10,000 to 80,000 worker bees and just one queen.','Bees visit flowers to drink sweet nectar and collect pollen. Pollen sticks to them and gets carried from flower to flower, which helps plants make fruit and seeds. That makes bees pollinators (say it: POL-ih-nay-ters).','Back at the hive, bees turn nectar into honey.'],
+ wow:'When a bee finds good flowers, it flies home and does a wiggly dance! The dance tells its sisters which way to fly and how far to go.',
+ sl:'How much honey?',size:'One worker bee makes only about 1/12 of a teaspoon of honey in its whole life. To make one pound of honey, bees visit about 2 million flowers!',
+ src:[['Indiana Department of Natural Resources: Honeybees','https://www.in.gov/dnr/kids/animals/insects/honeybees'],['North Carolina State Extension: Honey bee dance language','https://content.ces.ncsu.edu/honey-bee-dance-language']]},
+monarch:{name:'Monarch Butterfly',text:['Monarch butterflies have bright orange wings with black lines and white dots.','A monarch starts life as a tiny egg on a milkweed plant. The caterpillar hatches, eats and grows, then makes a chrysalis (say it: KRIS-uh-lis). It comes out as a butterfly! This big change is called metamorphosis (say it: met-uh-MOR-fuh-sis).','Milkweed is the only food monarch caterpillars can eat, so planting milkweed helps monarchs.'],
+ wow:'Every fall, monarchs from the north fly more than 3,000 miles (about 4,800 kilometers) to Mexico! This special “super generation” can live up to eight months, about eight times longer than their parents.',
+ size:'Its wings are about 10 centimeters (4 inches) across, about as wide as your hand.',
+ src:[['U.S. Fish and Wildlife Service: The monarch super generation and their phenomenal migration','https://www.fws.gov/story/phenomenal-monarch-migration'],['U.S. Fish and Wildlife Service: Monarch','https://www.fws.gov/species/monarch-danaus-plexippus']]},
+ladybug:{name:'Ladybug',text:['Ladybugs are small, round beetles. Scientists call them lady beetles, and in some countries people call them ladybirds.','Their bright red or orange color with black spots warns birds: “Don’t eat me, I taste terrible!”','Gardeners love ladybugs because they eat aphids (say it: AY-fids), tiny bugs that suck the juice out of plants.'],
+ wow:'One ladybug can eat about 50 aphids a day, and as many as 5,000 in its whole life!',
+ size:'About as big as a pencil eraser.',
+ src:[['University of California Agriculture and Natural Resources: How much do lady beetles love aphids?','https://ucanr.edu/blog/bug-squad/article/how-much-do-lady-beetles-love-aphids'],['National Geographic Kids: Ladybug','https://kids.nationalgeographic.com/animals/invertebrates/facts/ladybug']]},
+spider:{name:'Garden Spider',text:['Garden spiders build big round webs in gardens and fields. The spider sits in the middle and waits.','Spiders are not insects. Insects have six legs, but spiders have eight. Spiders are arachnids, like scorpions.','When a bug flies into the sticky web, the spider feels the web shake and rushes over to catch it.'],
+ wow:'Some of these spiders build a brand-new web every day. They eat the old web, and their bodies recycle the silk to make the new one!',
+ size:'A grown-up female’s body is about as big as your fingernail.',
+ src:[['Indiana Public Media, A Moment of Science: Spiders recycling','https://www.ipm.org/show/amomentofscience/2019-09-16/spiders-recycling'],['Smithsonian National Museum of Natural History: What is an insect?','https://naturalhistory.si.edu/education/teaching-resources/life-science/what-insect']]}
+};
+
+/* ---------- Photos: [alt text, credit, license name, license link, Wikimedia Commons file] ---------- */
+const CM='https://commons.wikimedia.org/wiki/File:';
+const PD='Public domain';
+const BYSA4=['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],BYSA3=['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],BY4=['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],BY3=['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'],BY2=['CC BY 2.0','https://creativecommons.org/licenses/by/2.0/'],CC0=['CC0','https://creativecommons.org/publicdomain/zero/1.0/'],PDL=[PD,''];
+const PH={
+lion:['A male lion with a big mane looking out over the grass in the Serengeti','Giles Laurent',BYSA4,'002 The lion king Snyggve in the Serengeti National Park Photo by Giles Laurent.jpg'],
+elephant:['An African elephant walking through dry grass in Kruger National Park, South Africa','Diego Delso',BYSA4,'Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 06.jpg'],
+giraffe:['A giraffe’s head and long neck, with a small bird called an oxpecker on it','Charles J. Sharp',BYSA4,'South African giraffe (Giraffa camelopardalis giraffa) head with oxpecker Kruger.jpg'],
+zebra:['A plains zebra walking on dry ground in the Kalahari Desert of Namibia','Giles Laurent',BYSA4,'114 Plains zebra walking in the Kalahari Desert of Namibia Photo by Giles Laurent.jpg'],
+cheetah:['A cheetah sitting in the grass in a South African game reserve','Charles J. Sharp',BYSA4,'Cheetah (Acinonyx jubatus) female 2.jpg'],
+ostrich:['An ostrich walking across dry, rocky ground in Tunisia','Bill.pix',BYSA4,'Common Ostrish.jpg'],
+kangaroo:['A mother eastern grey kangaroo with her joey in Australia','JJ Harrison',BYSA4,'Macropus giganteus - Brunkerville.jpg'],
+tiger:['A Bengal tiger in Kanha National Park, India','Charles J. Sharp',BYSA4,'Bengal tiger (Panthera tigris tigris) female 3.jpg'],
+gorilla:['A mountain gorilla in the forest of Bwindi Impenetrable National Park, Uganda','Diego Delso',BYSA4,'Gorila de montaña (Gorilla beringei beringei), parque nacional de la Selva Impenetrable de Bwindi, Uganda, 2024-02-02, DD 80.jpg'],
+sloth:['A two-toed sloth hanging in a tree in Panama','Charles J. Sharp',BYSA4,'Hoffmann\'s two-toed sloth (Choloepus hoffmanni) male 1.jpg'],
+toucan:['A keel-billed toucan with its huge rainbow bill, sitting on a palm in Belize','Charles J. Sharp',BYSA4,'Keel-billed toucan (Ramphastos sulfuratus sulfuratus) on foxtail palm (Wodyetia bifurcata) Cayo.jpg'],
+'dart-frog':['A bright blue poison dart frog with black spots','H. Zell',BYSA3,'Dendrobates tinctorius var. azureus - Karlsruhe Zoo 03.jpg'],
+chameleon:['A colorful male panther chameleon on a branch in Madagascar','Charles J. Sharp',BYSA4,'Panther chameleon (Furcifer pardalis) male Nosy Be.jpg'],
+'leafcutter-ant':['A leafcutter ant carrying a piece of leaf in Belize','Charles J. Sharp',BYSA4,'Leaf-cutter ant (Atta cephalotes) Belize 2.jpg'],
+'brown-bear':['A wild grizzly bear walking through green plants, looking for food','Ashley98lee',BY4,'Wild Grizzly Bear.jpg'],
+wolf:['A dark gray wolf walking across Biscuit Basin in Yellowstone National Park','Jim Peaco, National Park Service',PDL,'Wolf at Biscuit Basin (50087877481).jpg'],
+owl:['A great horned owl with its feather tufts and big yellow eyes','Jean-Pol Grandmont',BY4,'0 Bubo virginianus - Grand-duc d\'Amérique (1).JPG'],
+panda:['Two giant pandas cuddling at the Wolong panda center in Sichuan, China','Chi King',BY2,'Pandas!! (GIANT PANDA-WOLONG-SICHUAN-CHINA) (2150603391).jpg'],
+koala:['A wild koala climbing up a tree in Great Otway National Park, Australia','Diliff',BYSA3,'Koala climbing tree.jpg'],
+camel:['A one-humped camel with a colorful saddle, resting on the sand in the Thar Desert in India','Clément Bardot',BYSA4,'Dromedary in Thar desert.jpg'],
+rattlesnake:['A western diamondback rattlesnake coiled up','Holger Krisp',BY3,'Crotalus-atrox-diamantklapperschlange.jpg'],
+tortoise:['A desert tortoise walking near Las Vegas, Nevada','Chris Rondeau, U.S. Fish and Wildlife Service',PDL,'Desert Tortoise (6215569730).jpg'],
+scorpion:['A pale yellow desert hairy scorpion with its pincers and curled tail','Kyle Nessen',CC0,'Hadrurus obscurus.jpg'],
+'polar-bear':['A polar bear leaping between pieces of ice in Svalbard, Norway','Arturo de Frias Marques',BYSA4,'Polar Bear AdF.jpg'],
+penguin:['A grown-up emperor penguin standing with a group of fluffy gray chicks in Antarctica','Dafna Ben Nun',BYSA4,'Emperor penguins in Antarctica.jpg'],
+'arctic-fox':['An Arctic fox on Banks Island in the Canadian Arctic','Stephan Sprinz',BY4,'Arctic Fox on Banks Island 04.jpg'],
+'snowy-owl':['A snowy owl resting on the sand at Jones Beach, New York','Rhododendrites',BYSA4,'Snowy owl at Jones Beach (04863).jpg'],
+hippo:['A hippo opening its huge mouth in shallow water in Chobe National Park, Botswana','Diego Delso',BYSA4,'Hipopótamos (Hippopotamus amphibius), parque nacional de Chobe, Botsuana, 2018-07-28, DD 79.jpg'],
+alligator:['An American alligator resting in the water among reeds in Florida','Ianaré Sévi',BYSA3,'Alligator mississipiensis FL.JPG'],
+beaver:['Two North American beavers chewing willow branches at the edge of an icy river in Wyoming','Tom Koerner, U.S. Fish and Wildlife Service',PDL,'North American Beaver at Seedskadee National Wildlife Refuge (53470377873).jpg'],
+eagle:['A bald eagle with its white head and yellow hooked beak','Saffron Blaze',BYSA3,'Bald Eagle Portrait.jpg'],
+honeybee:['A honey bee sitting on purple lavender flowers','Martin Falbisoner',BYSA4,'Bee on Lavender Blossom 2.jpg'],
+monarch:['An orange and black monarch butterfly on a flower','Thomas Bresson',BY2,'ComputerHotline - Danaus plexippus (by) (3).jpg'],
+ladybug:['A seven-spot ladybug on a daisy','Romzig',CC0,'Marienkäfer (März 2026) 2.jpg'],
+spider:['A European garden spider sitting in its web','Robert Flogaus-Faust',BY4,'Araneus diadematus RF.jpg']
+};
+const cmLink=f=>CM+encodeURIComponent(f.replace(/ /g,'_'));
+
+/* ---------- Lookups ---------- */
+const ALLG=[...HAB,...TYP];
+const habOf={},typOf={};HAB.forEach(h=>h.kids.forEach(k=>habOf[k]=h));TYP.forEach(t=>t.kids.forEach(k=>typOf[k]=t));
+const ALL=[...HAB.map(h=>h.id),...TYP.map(t=>t.id),...Object.keys(A)];
+const grp=id=>ALLG.find(g=>g.id===id);
+function nextFor(id){const h=habOf[id],t=typOf[id];const sib=h.kids.filter(k=>k!==id);const i=h.kids.indexOf(id);
+ const a=sib[i%sib.length],b=sib[(i+1)%sib.length];const other=t.kids.filter(k=>k!==id&&habOf[k]!==h);const c=other[(i*3)%other.length]||t.id;
+ return [...new Set([a,b,c])]}
+const get=id=>{const g=grp(id);if(g)return{g,isGroup:1,name:g.name,text:g.text,wow:g.wow,src:g.src,next:g.kids.slice(0,3)};const a=A[id];return a?{...a,h:habOf[id],t:typOf[id],next:nextFor(id)}:null};
+
+/* ---------- Scenes (small drawings for each group) ---------- */
+const SC={
+savanna:`<rect width="120" height="90" fill="#ffd27a"/><circle cx="92" cy="26" r="12" fill="#ff9a3c"/><rect y="62" width="120" height="28" fill="#d9a441"/><path d="M28 62V40" stroke="#6b4520" stroke-width="4"/><ellipse cx="28" cy="38" rx="22" ry="6" fill="#5e7d2c"/><path d="M70 64c6-8 18-8 24 0" stroke="#8a5d22" stroke-width="3" fill="none"/>`,
+rainforest:`<rect width="120" height="90" fill="#1f5f36"/><path d="M0 90C10 50 30 40 40 20 50 40 40 60 60 90z" fill="#3fa05a"/><path d="M50 90c8-30 28-46 50-56-6 20-14 40-30 56z" fill="#2c8a4a"/><path d="M80 90c0-20 14-36 40-40v40z" fill="#56b86a"/><circle cx="24" cy="16" r="4" fill="#ffd24a"/><circle cx="96" cy="22" r="3" fill="#ff6b4a"/><path d="M10 0v30M60 0v18M104 0v12" stroke="#7fc28a" stroke-width="2"/>`,
+forest:`<rect width="120" height="90" fill="#c8e2b4"/><rect y="74" width="120" height="16" fill="#6b8f4e"/><g fill="#2f5e2a"><path d="M20 74 36 22l16 52z"/><path d="M48 76 66 12l18 64z"/><path d="M84 74 98 30l14 44z"/></g><g fill="#6b4520"><rect x="34" y="72" width="4" height="6"/><rect x="64" y="74" width="4" height="6"/><rect x="96" y="72" width="4" height="6"/></g>`,
+desert:`<rect width="120" height="90" fill="#ffe2b0"/><circle cx="30" cy="24" r="13" fill="#ffb347"/><path d="M0 70Q30 54 60 66T120 62V90H0z" fill="#e3a55c"/><path d="M0 82Q40 70 80 80T120 78V90H0z" fill="#cf8a45"/><path d="M90 66V36M90 50h-8V40M90 46h8v-8" stroke="#3f8a4a" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+polar:`<rect width="120" height="90" fill="#bfe3f7"/><path d="M0 64l20-10 18 6 22-14 26 12 34-8v40H0z" fill="#fff"/><path d="M0 76h120v14H0z" fill="#e2f2fb"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M90 12v18M81 21h18M84 15l12 12M96 15 84 27"/></g><circle cx="26" cy="22" r="2" fill="#fff"/><circle cx="50" cy="12" r="1.6" fill="#fff"/>`,
+wetlands:`<rect width="120" height="90" fill="#bfe8e0"/><rect y="52" width="120" height="38" fill="#2f8f97"/><path d="M0 60q15-6 30 0t30 0 30 0 30 0" stroke="#7fd3d6" stroke-width="3" fill="none"/><g stroke="#4f7a2c" stroke-width="3" stroke-linecap="round"><path d="M16 56V24M24 58V30M100 56V28M108 58V34"/></g><g fill="#7a4a20"><ellipse cx="16" cy="24" rx="3" ry="7"/><ellipse cx="100" cy="28" rx="3" ry="7"/></g><ellipse cx="62" cy="62" rx="14" ry="4" fill="#5fb36a"/>`,
+backyard:`<rect width="120" height="90" fill="#dff3c4"/><rect y="66" width="120" height="24" fill="#7fbf4a"/><g stroke="#3f7a2c" stroke-width="3"><path d="M30 68V40M64 68V34M96 68V44"/></g><g fill="#ff7aa8"><circle cx="30" cy="36" r="8"/></g><g fill="#ffd24a"><circle cx="64" cy="30" r="9"/></g><g fill="#9b6bd6"><circle cx="96" cy="40" r="7"/></g><g fill="#fff"><circle cx="30" cy="36" r="3"/><circle cx="64" cy="30" r="3.5"/><circle cx="96" cy="40" r="2.6"/></g><ellipse cx="80" cy="18" rx="5" ry="3.4" fill="#ffcf33"/><path d="M78 15v6M82 15v6" stroke="#222" stroke-width="1.4"/>`,
+mammals:`<rect width="120" height="90" fill="#f6c9a6"/><g fill="#8a5a3c"><circle cx="60" cy="50" r="24"/><circle cx="40" cy="30" r="9"/><circle cx="80" cy="30" r="9"/></g><ellipse cx="60" cy="58" rx="12" ry="9" fill="#e8d3bd"/><circle cx="51" cy="45" r="3" fill="#222"/><circle cx="69" cy="45" r="3" fill="#222"/><ellipse cx="60" cy="55" rx="4" ry="3" fill="#222"/>`,
+birds:`<rect width="120" height="90" fill="#cfeafa"/><ellipse cx="58" cy="52" rx="26" ry="18" fill="#3b82c4"/><circle cx="80" cy="36" r="12" fill="#3b82c4"/><path d="M90 36l14 4-14 4z" fill="#ffb03b"/><circle cx="83" cy="33" r="2.6" fill="#fff"/><circle cx="83.6" cy="33" r="1.4" fill="#111"/><path d="M40 46c10-14 26-14 34-4-12 0-22 4-34 4z" fill="#255f99"/><path d="M34 54 14 48l8 12z" fill="#255f99"/><path d="M54 70v10M64 70v10" stroke="#ffb03b" stroke-width="3"/>`,
+reptiles:`<rect width="120" height="90" fill="#d8edb8"/><path d="M14 60c10-14 30-14 46-6s34 6 46-6c-6 16-24 22-46 18S24 62 14 60z" fill="#4f9a3a"/><circle cx="100" cy="50" r="2.4" fill="#111"/><g fill="#7cc25c"><circle cx="40" cy="58" r="3"/><circle cx="54" cy="58" r="3"/><circle cx="68" cy="60" r="3"/><circle cx="82" cy="58" r="3"/></g><path d="M108 54l8 2-8 2" stroke="#d6453c" stroke-width="2" fill="none"/>`,
+bugs:`<rect width="120" height="90" fill="#fff0b8"/><g stroke="#222" stroke-width="3" stroke-linecap="round"><path d="M42 40 26 30M42 50H24M42 60 26 70M78 40l16-10M78 50h18M78 60l16 10"/><path d="M54 24l-6-10M66 24l6-10"/></g><ellipse cx="60" cy="52" rx="20" ry="24" fill="#e0303a"/><path d="M60 28v48" stroke="#222" stroke-width="2.5"/><circle cx="60" cy="28" r="9" fill="#222"/><g fill="#222"><circle cx="50" cy="44" r="4"/><circle cx="70" cy="44" r="4"/><circle cx="50" cy="62" r="4"/><circle cx="70" cy="62" r="4"/></g>`
+};
+const scene=(id,l)=>`<svg viewBox="0 0 120 90" role="img" aria-label="${l||''}">${SC[id]}</svg>`;
+
+/* ---------- Explorer's log ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('animals-seen')||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('animals-seen',JSON.stringify([...seen]))}catch(e){}};
+const drawLog=()=>{document.getElementById('logtxt').textContent=`Explorer's log: ${[...seen].filter(x=>ALL.includes(x)).length} of ${ALL.length} discovered`;document.getElementById('dots').innerHTML=ALL.map(i=>`<i class="${seen.has(i)?'y':''}" title="${get(i).name}"></i>`).join('');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('seen',seen.has(c.dataset.id)))};
+
+/* ---------- Draw the bands ---------- */
+let mode='habitat';try{if(localStorage.getItem('animals-mode')==='type')mode='type'}catch(e){}
+const land=document.getElementById('land');
+function drawBands(){const list=mode==='type'?TYP:HAB;
+ land.setAttribute('aria-label',mode==='type'?'Animals by kind':'Animals by where they live');
+ land.innerHTML=list.map(g=>`<section class="band ${g.dark?'dark':''}" style="background:${g.c[0]};color:${g.c[1]}" aria-labelledby="h-${g.id}">
+<div class="scene">${scene(g.id,'')}<small>${g.place}</small></div>
+<div><button class="bhead" data-id="${g.id}" type="button"><h2 id="h-${g.id}">${g.name}</h2><span>${g.hook} <u>Read about it</u></span></button>
+<div class="grid">${g.kids.map(k=>`<button class="card" type="button" data-id="${k}"><img src="photos/${k}.jpg" alt="" loading="lazy" decoding="async" width="300" height="300">${A[k].name}</button>`).join('')}</div></div></section>`).join('');
+ document.getElementById('hillpath').setAttribute('fill',list[0].c[0]);
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ drawLog()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;try{localStorage.setItem('animals-mode',mode)}catch(e){}sfx('chime');drawBands()});
+
+/* ---------- Sound effects: made in the browser with Web Audio. None of them are real animal recordings. ---------- */
+let AC=null,master=null,soundOn=true;
+try{soundOn=localStorage.getItem('animals-sound')!=='off'}catch(e){}
+const ac=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+const env=(g,s,v,at,d)=>{g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+at);g.gain.exponentialRampToValueAtTime(.0001,s+d)};
+function tone({f=440,f2=0,type='sine',t=0,d=.3,v=.2,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);o.connect(g).connect(master);o.start(s);o.stop(s+d+.05)}
+let NB=null;const nbuf=a=>{if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return NB};
+function noise({t=0,d=.3,v=.2,f=1000,f2=0,q=1,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf(a);b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,s);if(f2)b.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);n.connect(b).connect(g).connect(master);n.start(s);n.stop(s+d+.05)}
+const R=(a,b)=>a+Math.random()*(b-a);
+const FX={
+ roar:()=>{noise({f:220,f2:110,q:.9,d:1.3,v:.9,at:.12});tone({f:120,f2:70,type:'sawtooth',d:1.2,v:.07,at:.12})},
+ trumpet:()=>{tone({f:330,f2:620,type:'sawtooth',d:.35,v:.09,at:.04});tone({f:620,f2:480,type:'sawtooth',d:.7,v:.09,at:.02,t:.33});tone({f:660,f2:500,type:'square',d:.7,v:.03,at:.02,t:.33})},
+ hoot:()=>{tone({f:430,f2:390,d:.3,v:.22,at:.06});tone({f:400,f2:360,d:.55,v:.2,at:.08,t:.45});tone({f:380,f2:340,d:.5,v:.16,at:.08,t:1.05})},
+ chirp:()=>{for(let i=0;i<3;i++)tone({f:R(2200,2600),f2:R(3400,3900),d:.09,v:.1,t:i*.14})},
+ buzz:()=>{tone({f:220,type:'sawtooth',d:1,v:.05,at:.1});tone({f:226,type:'sawtooth',d:1,v:.05,at:.1});tone({f:440,f2:470,type:'square',d:.9,v:.012,at:.1})},
+ hiss:()=>noise({f:5200,q:.6,d:1.1,v:.35,at:.08}),
+ rattle:()=>{for(let i=0;i<22;i++)noise({f:4200,q:2.5,d:.025,v:.5,t:i*.045,at:.003})},
+ croak:()=>{tone({f:140,f2:95,type:'square',d:.18,v:.07});tone({f:150,f2:100,type:'square',d:.22,v:.07,t:.28})},
+ howl:()=>{tone({f:380,f2:720,d:.7,v:.14,at:.2});tone({f:720,f2:520,d:1.2,v:.14,at:.05,t:.68})},
+ yip:()=>{for(let i=0;i<3;i++)tone({f:900,f2:1400,type:'triangle',d:.1,v:.12,t:i*.18})},
+ munch:()=>{for(let i=0;i<4;i++)noise({f:R(700,1100),q:1.5,d:.08,v:.5,t:i*.2,at:.005})},
+ boing:()=>{tone({f:180,f2:620,type:'triangle',d:.3,v:.18});tone({f:160,f2:560,type:'triangle',d:.3,v:.14,t:.42})},
+ thump:()=>{for(let i=0;i<5;i++){noise({f:120,q:1,d:.12,v:.9,t:i*.13,at:.004});tone({f:90,f2:60,d:.1,v:.2,t:i*.13})}},
+ grunt:()=>{tone({f:95,f2:70,type:'sawtooth',d:.35,v:.12,at:.03});tone({f:90,f2:65,type:'sawtooth',d:.45,v:.12,at:.03,t:.45})},
+ yawn:()=>tone({f:340,f2:180,type:'triangle',d:1.6,v:.12,at:.3}),
+ zap:()=>{tone({f:300,f2:1600,type:'triangle',d:.12,v:.15});tone({f:1600,f2:300,type:'triangle',d:.14,v:.12,t:.16})},
+ click:()=>{for(let i=0;i<5;i++)noise({f:3000,q:4,d:.02,v:.6,t:i*.09,at:.002})},
+ pluck:()=>[784,659,523].forEach((f,i)=>tone({f,type:'triangle',d:.4,v:.12,t:i*.12})),
+ neigh:()=>{for(let i=0;i<6;i++)tone({f:700-i*40,f2:900-i*50,type:'sawtooth',d:.09,v:.05,t:i*.08})},
+ sparkle:()=>{for(let i=0;i<6;i++)tone({f:R(1600,2800),d:.18,v:.06,t:i*R(.06,.11)})},
+ splash:()=>{noise({f:600,f2:2500,q:.7,d:.5,v:.25,at:.02});for(let i=0;i<4;i++)tone({f:R(200,340),f2:R(700,1100),d:.11,v:.18,t:.1+i*R(.07,.12)})},
+ wind:()=>noise({f:500,f2:900,q:.5,d:2,v:.35,at:.6}),
+ rain:()=>{for(let i=0;i<26;i++)noise({f:R(2500,5000),q:3,d:.03,v:.3,t:R(0,1.4),at:.003});FX.chirp()},
+ birdsong:()=>{for(let i=0;i<5;i++)tone({f:R(1800,2400),f2:R(2600,3400),d:.12,v:.08,t:i*.22})},
+ pond:()=>{FX.croak();setTimeout(()=>{try{FX.splash()}catch(e){}},500)},
+ chime:()=>[880,1175,1397,1760].forEach((f,i)=>tone({f,type:'triangle',d:.9,v:.09,t:i*.13})),
+ right:()=>[523,659,784,1047].forEach((f,i)=>tone({f,type:'triangle',d:.4,v:.14,t:i*.09})),
+ wrong:()=>[392,311].forEach((f,i)=>tone({f,d:.32,v:.14,t:i*.2}))
+};
+const SND={lion:'roar',tiger:'roar','brown-bear':'roar','polar-bear':'roar',elephant:'trumpet',owl:'hoot','snowy-owl':'hoot',toucan:'chirp',eagle:'chirp',penguin:'chirp',cheetah:'chirp',ostrich:'grunt',wolf:'howl','arctic-fox':'yip',honeybee:'buzz','leafcutter-ant':'munch',ladybug:'sparkle',monarch:'sparkle',spider:'pluck',scorpion:'click',rattlesnake:'rattle',alligator:'hiss',chameleon:'zap','dart-frog':'croak',tortoise:'munch',giraffe:'munch',zebra:'neigh',camel:'grunt',panda:'munch',koala:'grunt',kangaroo:'boing',gorilla:'thump',hippo:'grunt',beaver:'splash',sloth:'yawn',
+ savanna:'wind',rainforest:'rain',forest:'birdsong',desert:'wind',polar:'wind',wetlands:'pond',backyard:'buzz',mammals:'chime',birds:'birdsong',reptiles:'hiss',bugs:'buzz'};
+function sfx(k){if(!soundOn)return;try{const n=FX[k]?k:SND[k];n&&FX[n]()}catch(e){}}
+const sb=document.getElementById('sndbtn');
+const drawTog=()=>{sb.textContent=soundOn?'Sounds on':'Sounds off';sb.setAttribute('aria-pressed',soundOn)};
+sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('animals-sound',soundOn?'on':'off')}catch(e){}if(soundOn)FX.chirp();drawTog()};
+drawTog();
+
+/* ---------- Read aloud: picks the most natural voice on the device, reads one sentence at a time and highlights it ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const canSpeak='speechSynthesis' in window;let lastFocus=null;
+let readRun=0,readTimer=0;
+const clearHi=()=>sheet.querySelectorAll('.s.on').forEach(e=>e.classList.remove('on'));
+const stopSpeak=()=>{readRun++;clearTimeout(readTimer);try{canSpeak&&speechSynthesis.cancel()}catch(e){}clearHi();const b=document.getElementById('say');if(b)b.textContent='Read it to me'};
+const splitS=t=>t.split(/(?<=[.!?])\s+(?=["'“A-Z0-9])/);
+const SPEEDS=[['Slow',.72],['Just right',.85]];
+let rate=.85,voicePick='';
+try{rate=+(localStorage.getItem('animals-rate')||localStorage.getItem('ocean-rate'))||.85;voicePick=localStorage.getItem('animals-voice')||localStorage.getItem('ocean-voice')||''}catch(e){}
+if(!SPEEDS.some(s=>s[1]===rate))rate=.85;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|espeak/i;
+function voiceScore(v){const n=v.name;let s=0;
+ if(!/^en/i.test(v.lang))return -1;if(NOVELTY.test(n))return -1;
+ if(/natural|neural/i.test(n))s+=60;if(/online/i.test(n))s+=20;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;
+ if(/^google/i.test(n))s+=30;
+ if(/aria|jenny|ava|allison|samantha|susan|serena|emma|libby|sonia|natasha|clara|joanna|zoe|karen|moira|tessa|michelle|ana\b/i.test(n))s+=15;
+ if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=4;
+ if(v.default)s+=2;return s}
+const goodVoices=()=>{try{return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}catch(e){return[]}};
+const pickVoice=()=>{const vs=goodVoices();return vs.find(v=>v.name===voicePick)||vs[0]||null};
+function fillVoices(){const sel=document.getElementById('vsel');if(!sel)return;const vs=goodVoices().slice(0,8),cur=pickVoice();
+ sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${cur&&v.name===cur.name?' selected':''}>${v.name.replace(/^(Microsoft|Google|Apple)\s+/,'').replace(/\s*\(.*$/,'').replace(/\s+Online$/,'').replace(/</g,'&lt;')}</option>`).join(''):'<option>Default voice</option>';
+ sel.parentElement.hidden=!vs.length}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+function readAloud(btn){const run=++readRun;const parts=[...sheet.querySelectorAll('.s')];if(!parts.length)return;
+ const v=pickVoice();btn.textContent='Stop reading';let i=0;
+ const next=()=>{if(run!==readRun)return;clearHi();
+  if(i>=parts.length){btn.textContent='Read it to me';return}
+  const el=parts[i];i++;
+  el.classList.add('on');try{el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
+  const u=new SpeechSynthesisUtterance(el.textContent);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=rate;u.pitch=1.05;u.volume=1;
+  const done=()=>{if(run!==readRun)return;clearTimeout(readTimer);readTimer=setTimeout(next,(i<parts.length&&parts[i].parentElement!==el.parentElement)?650:280)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)};
+ next()}
+
+/* ---------- Article sheet ---------- */
+const credit=(p)=>`<a href="${cmLink(p[3])}" target="_blank" rel="noopener">${p[1]}</a> · ${p[2][1]?`<a href="${p[2][1]}" target="_blank" rel="noopener">${p[2][0]}</a>`:p[2][0]}`;
+function open(id,push=true){const a=get(id);if(!a)return;stopSpeak();
+ let top;
+ if(a.isGroup){const ks=a.g.kids.slice(0,3);
+  top=`<div class="art ph"><div class="collage">${ks.map(k=>`<img src="photos/${k}.jpg" alt="${PH[k][0]}" width="300" height="300" decoding="async">`).join('')}</div><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">Photos: ${ks.map(k=>`${A[k].name}, ${credit(PH[k])}`).join('; ')}</p>`}
+ else{const p=PH[id];top=`<div class="art ph"><img src="photos/${id}.jpg" alt="${p[0]}" width="800" height="533" decoding="async"><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">Photo: ${credit(p)}</p>`}
+ let si=0;const S=t=>splitS(t).map(x=>`<span class="s" data-s="${si++}">${x}</span>`).join(' ');
+ const tags=a.isGroup?`<span class="where">${HAB.includes(a.g)?'A place where animals live':'A kind of animal'}</span>`:
+  `<button class="where" type="button" data-id="${a.h.id}">Lives in: ${a.h.name}</button><button class="where" type="button" data-id="${a.t.id}">Kind: ${a.t.name}</button>`;
+ const sizeRow=a.isGroup?`<div class="size"><b>${HAB.includes(a.g)?'Where?':'Examples'}</b><span>${HAB.includes(a.g)?a.g.place:a.g.kids.slice(0,5).map(k=>A[k].name).join(', ')}</span></div>`:`<div class="size"><b>${a.sl||'How big?'}</b><span>${a.size}</span></div>`;
+ sheet.innerHTML=`${top}
+ <div class="body"><h2 id="atitle">${S(a.name)}</h2><div class="tags">${tags}</div>
+ ${a.text.map(p=>`<p>${S(p)}</p>`).join('')}
+ <div class="wow"><b><span class="s">Wow!</span></b>${S(a.wow)}</div>
+ ${sizeRow}
+ <div class="sacts">${canSpeak?'<button class="btn" id="say" type="button">Read it to me</button>':''}<button class="btn alt" id="play" type="button">Play sound effect</button><button class="btn alt" id="w2" type="button">Wander</button></div>
+ <p class="fxnote">The sound effect is made by this page. It is not a real animal recording.</p>
+ ${canSpeak?`<div class="vbox"><label>Voice <select id="vsel" aria-label="Reading voice"></select></label><span class="spd" role="group" aria-label="Reading speed">${SPEEDS.map(([n,r])=>`<button type="button" data-r="${r}" aria-pressed="${r===rate}">${n}</button>`).join('')}</span></div>`:''}
+ <div class="next"><h3>${a.isGroup?'Meet the animals':'Explore next'}</h3><div>${(a.isGroup?a.g.kids:a.next).map(n=>`<button class="btn alt" type="button" data-id="${n}">${get(n).name}</button>`).join('')}</div></div>
+ <div class="src"><h3>Where these facts come from</h3><ul>${a.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>`;
+ document.getElementById('play').onclick=()=>sfx(id);
+ if(!sheet.classList.contains('open'))lastFocus=document.activeElement;
+ sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('open');scrim.classList.add('open')});sheet.scrollTop=0;
+ document.getElementById('x').focus();
+ seen.add(id);saveSeen();drawLog();sfx(id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const say=document.getElementById('say');
+ if(say){say.onclick=()=>{try{if(say.textContent==='Stop reading'){stopSpeak();return}stopSpeak();readAloud(say)}catch(e){}};
+  fillVoices();const sel=document.getElementById('vsel');
+  if(sel)sel.onchange=()=>{voicePick=sel.value;try{localStorage.setItem('animals-voice',voicePick)}catch(e){}if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}};
+  sheet.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;try{localStorage.setItem('animals-rate',rate)}catch(e){}sheet.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}});}
+}
+function close(){stopSpeak();sheet.classList.remove('open');scrim.classList.remove('open');setTimeout(()=>{if(!sheet.classList.contains('open'))sheet.hidden=true},300);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+const wander=()=>{const cur=location.hash.slice(1);const pool=ALL.filter(i=>i!==cur&&!seen.has(i));const p=pool.length?pool:ALL.filter(i=>i!==cur);open(p[Math.floor(Math.random()*p.length)])};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
+ if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(get(h))open(h,false)});
+
+/* ---------- Quiz ---------- */
+const QS=[
+['Which animal is the fastest runner on land?',['Lion','Cheetah','Ostrich'],1,'cheetah'],
+['What does a camel keep in its hump?',['Water','Fat','Sand'],1,'camel'],
+['How many neck bones does a giraffe have?',['7, the same as you','20','100'],0,'giraffe'],
+['What color is a polar bear’s skin?',['White','Pink','Black'],2,'polar-bear'],
+['How many legs does a spider have?',['Six','Eight','Ten'],1,'spider'],
+['What do leafcutter ants do with leaves?',['Eat them','Grow fungus gardens','Build boats'],1,'leafcutter-ant'],
+['Which dad keeps the egg warm on his feet all winter?',['Emperor penguin','Bald eagle','Ostrich'],0,'penguin'],
+['A newborn kangaroo is about the size of…',['A jelly bean','A house cat','A watermelon'],0,'kangaroo']
+];
+let qi=0,score=0,answered=false;const qb=document.getElementById('quiz');
+function drawQ(){if(qi>=QS.length){qb.innerHTML=`<p class="q">You got ${score} out of ${QS.length}!</p><p class="fb">${score===QS.length?'A perfect score. You are a true animal explorer!':'Great exploring! Read a few more pages and try again.'}</p><div class="qnav"><button class="btn" id="qr" type="button">Play again</button></div>`;document.getElementById('qr').onclick=()=>{qi=0;score=0;drawQ()};return}
+ const [q,o]=QS[qi];answered=false;
+ qb.innerHTML=`<p class="qnum">Question ${qi+1} of ${QS.length}</p><p class="q">${q}</p><div class="opts">${o.map((t,i)=>`<button class="opt" type="button" data-o="${i}">${t}</button>`).join('')}</div><p class="fb" id="fb"></p><div class="qnav" id="qn"></div>`;
+ qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.o))}
+function pick(i){if(answered)return;answered=true;const [,o,r,link]=QS[qi];const bs=qb.querySelectorAll('.opt');
+ bs[r].classList.add('right');sfx(i===r?'right':'wrong');if(i===r){score++;document.getElementById('fb').textContent='Yes! That’s right.'}else{bs[i].classList.add('wrong');document.getElementById('fb').textContent='Not quite. The answer is: '+o[r]+'.'}
+ document.getElementById('qn').innerHTML=`<button class="btn" id="qnx" type="button">${qi<QS.length-1?'Next question':'See my score'}</button><button class="btn alt" type="button" data-id="${link}">Read about it</button>`;
+ document.getElementById('qnx').onclick=()=>{qi++;drawQ()};
+ qb.querySelector('[data-id]').onclick=()=>open(link)}
+
+document.getElementById('credits').innerHTML='Articles are written for young readers by Claude. Every fact was checked against trusted sources like the Smithsonian’s National Zoo, the National Park Service, the U.S. Fish and Wildlife Service, the San Diego Zoo and university scientists, and each article lists its sources at the bottom. All sounds are sound effects made by the page itself, not real animal recordings. Photos come from Wikimedia Commons: three are public domain (from the National Park Service and the U.S. Fish and Wildlife Service), and the rest were shared by their photographers under Creative Commons licenses. Each photo shows its credit and license. Learn more at the Smithsonian’s National Zoo (<a href="https://nationalzoo.si.edu" target="_blank" rel="noopener">nationalzoo.si.edu</a>) and the National Park Service (<a href="https://www.nps.gov/subjects/wildlife/index.htm" target="_blank" rel="noopener">nps.gov</a>).';
+
+drawBands();drawQ();
+{const h=location.hash.slice(1);if(get(h))open(h,false)}
+}
+</script>
+</body>
+</html>
