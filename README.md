@@ -14,6 +14,12 @@ photos, sounds and credits:
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.
 
+## Why I made this
+
+I realized that I missed what Encarta did for me as a kid. So I decided to make something sorta similar, but using open, free resources. The goal is to make this available to any kid who wants it. I'm particularly passionate about marine biology and history, and I feel that kids should be able to explore as they like in a friendly way without the data seeming dry. Yes, I used AI to make this. I totally understand if you do not wish to use a tool made with AI, but I feel it can be a very useful resource for us to make these sorts of ideas come to fruition, when they otherwise would stay ideas rattling in people's heads. If you want to contribute, feel free to reach out to me.
+
+-sudoSanguinor
+
 ## Layout
 
 ```
