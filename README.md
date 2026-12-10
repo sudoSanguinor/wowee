@@ -1,9 +1,15 @@
 # Wowee
 
 A kids' explorer encyclopedia. Each "world" is a self-contained web page with its own
-photos, sounds and credits:
+photos, sounds and credits.
 
-| World | Folder | Live artifact |
+**Play it online:** https://sudosanguinor.github.io/wowee/
+
+
+Each world started as a Claude artifact, and `worlds/` keeps exact copies of them. The build turns the
+artifact links between worlds into local links, so the website, the download and the app never send kids to claude.ai.
+
+| World | Folder | Source artifact |
 |---|---|---|
 | The Ocean Explorer | [`worlds/ocean`](worlds/ocean) | https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny |
 | Long Ago (dinosaurs and early life) | [`worlds/long-ago`](worlds/long-ago) | https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6 |
@@ -42,7 +48,8 @@ scripts/verify.mjs   checks referenced media exist and every media file is credi
 scripts/serve.mjs    no-dependency local web server for www/
 Dockerfile           builds www/ and serves it with nginx
 scripts/package.mjs  builds dist/Wowee.zip, the double-click download
-.github/workflows/   rebuilds Wowee.zip on the "Latest download" release after each change to main
+.github/workflows/   after each change to main: rebuilds Wowee.zip on the "Latest download" release,
+                     and publishes www/ to GitHub Pages
 www/                 build output (not committed); this is what the iOS/Android app will load
 docs/SYNC.md         how to pull new versions of a world from its artifact
 docs/MOBILE.md       plan for wrapping www/ as an iOS and Android app
