@@ -67,3 +67,9 @@ Re-run either command after pulling new world updates so `www/` is rebuilt.
 
 The app wrapper loads the same `www/` folder that `npm start` serves, so what you see locally is what
 the app will show. Setup steps are in [docs/MOBILE.md](docs/MOBILE.md).
+
+## License
+
+- **Code** (the scripts, build files and the code inside each world's page) is under the [MIT License](LICENSE).
+- **Written content** (the encyclopedia text in each world) is under [Creative Commons Attribution-ShareAlike 4.0](LICENSE-CONTENT) (CC BY-SA 4.0).
+- **Photos and sounds** are not covered by either license. Each keeps its own license, listed with its source and author in `worlds/<world>/CREDITS.md`.
