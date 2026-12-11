@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowee: The Human Body</title>
+<meta name="claude:search" content="A kids' interactive human body encyclopedia, part of Wowee, a modern Encarta for ages 6 and up. Explore cells and DNA, bones and muscles, the heart, blood and lungs, digestion, the brain and nerves, the five senses, germs and the immune system, growing up and where babies come from, plus ten body detectives from Hippocrates, Sushruta and Ibn Sina to Florence Nightingale, Charles Drew and Rosalind Franklin. Browse by body system or through time, with links to the History world. Each short article has a credited free-license diagram or picture, a guess-first question, a try-it-yourself activity, sources, two reading levels (Little Explorer and Trailblazer), sentence-by-sentence read-aloud, sound effects, a wander button, an explorer's log and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious, a friendly guide for a 6-year-old; short sentences, big type, a try-it-on-yourself activity on every body part.
+   IDEA: your own body is the place to explore. One band per body system, re-sortable into a walk through time, from ancient healers to DNA.
+   PICTURE: one colored band per topic or era, clear labeled diagrams and microscope pictures (never gory), and portraits of each body detective.
+   COLOUR and TYPE: warm peach header, a band color per topic, coral accent shared with the other worlds; Fredoka titles, Atkinson Hyperlegible text.
+   LAYOUT: header with level and browse switch, full-width bands, reader sheet slides over, quiz and grown-ups note at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff7f3,#1c1012);--ink:light-dark(#3a0d14,#fdeeee);--sheet:light-dark(#ffffff,#24171a);--soft:light-dark(#fbe9e3,#3a2427);--coral:#ff6b4a;--sand:#ffd479;--line:light-dark(#f0d6cc,#4a2f33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif}
+.btn{font-size:17px;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #3a0d14;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(#fff0ea,#ffc9b8);color:#3a0d14;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative}
+.brand{font:600 15px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand b{font-size:28px;font-weight:700;color:var(--coral);text-shadow:0 2px 0 #3a0d141f}.brand span{opacity:.8}
+.top h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lede{max-width:34em;margin:10px 0 18px;font-size:19px}
+.worlds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;background:#ffffffb0;color:#6b1d2a;display:inline-block;text-decoration:none}
+a.chip:hover{background:#fff}
+.chip.on{background:#3a0d14;color:#fff}
+.chip small{font-weight:500;opacity:.7}
+.top .btn.alt{background:#ffffffb8;color:#3a0d14}
+.tog[aria-pressed=true]{box-shadow:inset 0 0 0 2px #3a0d14}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:18px}
+.lvl svg{width:28px;height:28px}
+.log{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#3a0d1433}.dots i.y{background:var(--coral)}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:24px}
+.browse b{font:600 18px Fredoka,sans-serif}
+.seg{display:inline-flex;background:#ffffff8c;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;border-radius:999px;min-height:46px;padding:8px 18px;font:600 17px Fredoka,sans-serif;background:transparent;color:#3a0d14;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button svg{width:26px;height:26px}
+.seg button[aria-pressed=true]{background:#3a0d14;color:#fff}
+.wave{display:block;width:calc(100% + 2*max(5vw,16px));margin:0 calc(-1*max(5vw,16px)) -1px;height:34px}
+
+.band{position:relative;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+.band .scene{display:flex;flex-direction:column;gap:6px}
+.band .scene svg{width:130px;height:auto;border-radius:22px;box-shadow:0 0 0 3px #ffffff59}
+.band .scene small{font:500 15px "Atkinson Hyperlegible",sans-serif;opacity:.9;max-width:150px}
+.band .scene b{font:700 22px/1.1 Fredoka,sans-serif}
+.band h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.bhead{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font:inherit}
+.bhead span{display:block;font-size:17px;max-width:36em;margin-top:6px;opacity:.92}
+.bhead u{font-family:Fredoka,sans-serif;font-weight:600;text-decoration-thickness:2px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.card{position:relative;border:0;border-radius:22px;padding:8px 8px 12px;cursor:pointer;color:inherit;background:#ffffff4d;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 Fredoka,sans-serif;text-align:center;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#0002}
+.card img.ptop{object-position:50% 15%}
+.card .who{position:absolute;top:14px;left:14px;font:600 12px Fredoka,sans-serif;background:#3a0d14cc;color:#fff;border-radius:999px;padding:3px 9px}
+.card.seen::after{content:"Discovered";font:500 12px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+.dark .card{background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff26}
+@media(max-width:600px){.band{grid-template-columns:1fr;gap:10px}.band .scene{flex-direction:row;align-items:center;gap:12px}.band .scene svg{width:84px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.floor{background:#3a1218;color:#fdeeee;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.quiz,.grown{max-width:720px;margin:0 auto;background:#5a1f28;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:inset 0 0 0 1px #7a3540}
+.grown{margin-top:24px;background:#4a1820}.grown h2{font-size:clamp(24px,3vw,30px);margin:0 0 8px}.grown li{margin:6px 0}.grown p{margin:0 0 10px}
+.quiz h2{margin:0 0 4px;font-size:clamp(30px,4vw,40px)}
+.qnum{font-size:15px;opacity:.75;margin:0 0 16px}
+.q{font:600 24px/1.25 Fredoka,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 19px Fredoka,sans-serif;text-align:left;padding:14px 18px;border-radius:18px;border:2px solid #7a3540;background:#6b2732;color:#fdeeee;cursor:pointer;min-height:54px}
+.opt.right{border-color:#5fd39a;background:#1c4a3a}.opt.wrong{border-color:var(--coral);background:#4a2420}
+.fb{min-height:1.6em;margin:14px 0 0;font-size:18px}
+.qnav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.floor .btn.alt{background:#6b2732;color:#fdeeee}
+.credits{max-width:720px;margin:28px auto 0;font-size:15px;opacity:.85}
+.credits a,.grown a{color:var(--sand)}
+
+.pick{position:fixed;inset:0;z-index:20;background:#3a0d14d9;display:grid;place-items:center;padding:16px}
+.pick[hidden]{display:none}
+.pbox{background:var(--sheet);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,36px);max-width:640px;width:100%;box-shadow:0 20px 60px #0006}
+.pbox h2{margin:0 0 4px;font-size:clamp(28px,4vw,38px);line-height:1.1}.pbox>p{margin:0 0 18px}
+.pchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pc{border:3px solid var(--line);border-radius:24px;background:var(--soft);color:var(--ink);padding:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:inherit}
+.pc[aria-pressed=true]{border-color:var(--coral)}
+.pc svg{width:88px;height:88px}.pc b{font:700 22px Fredoka,sans-serif}.pc span{font-size:15px}
+.pnote{font-size:14px;opacity:.8;margin:16px 0 0}
+@media(max-width:480px){.pchoices{grid-template-columns:1fr}.pc{flex-direction:row;text-align:left}.pc svg{width:56px;height:56px;flex:none}}
+
+.scrim{position:fixed;inset:0;background:#1f060a99;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sheet);color:var(--ink);z-index:11;transform:translateX(100%);transition:transform .3s;overflow-y:auto;box-shadow:-10px 0 40px #0004}
+.sheet.open{transform:none}
+.art{position:relative;padding:0;display:block;background:#3a0d14}
+.art img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover}
+.art img.ptop{object-position:50% 12%}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.collage img{width:100%;aspect-ratio:1;object-fit:cover;display:block;max-height:none}
+.pcap{margin:0;padding:7px 24px 0;font-size:13px;line-height:1.4;opacity:.75}
+.pcap a{color:inherit;text-underline-offset:2px}
+.s{border-radius:6px;transition:background-color .2s,box-shadow .2s}
+.s.on{background:#ffe27a;color:#2b1d00;box-shadow:0 0 0 3px #ffe27a}
+.vbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 15px Fredoka,sans-serif;margin:-6px 0 14px}
+.vbox select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 8px;max-width:100%}
+.spd{display:inline-flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.spd button{border:0;border-radius:999px;min-height:38px;padding:4px 14px;font:600 15px Fredoka,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.spd button[aria-pressed=true]{background:var(--coral);color:#fff}
+.close{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#ffffffd0;color:#3a0d14;font:700 22px Fredoka,sans-serif;cursor:pointer}
+.body{padding:6px 24px 32px}
+.body h2{font-size:clamp(32px,5vw,42px);line-height:1.05;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.where{display:inline-block;font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;background:var(--soft);border:0;color:inherit;cursor:pointer}
+.body p{font-size:20px;line-height:1.6;margin:0 0 14px}
+.wow{background:#fff3d6;color:#3d2a00;border-radius:20px;padding:14px 18px;margin:16px 0}
+.wow b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.try{background:#dff5ea;color:#0c3322;border-radius:20px;padding:14px 18px;margin:16px 0}
+.try b{font-family:Fredoka,sans-serif;display:block;font-size:17px}
+.size{display:flex;gap:10px;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;margin-top:6px}
+.size b{font-family:Fredoka,sans-serif;white-space:nowrap;flex:none}
+.size{flex-wrap:wrap}
+.card small{font:500 14px "Atkinson Hyperlegible",sans-serif;opacity:.85}
+.art img.fit{object-fit:contain;background:#fff}
+.card img.fit{object-fit:contain;background:#fff}
+.hist{margin:16px 0;padding:14px 16px;border-radius:20px;border:2px dashed var(--line)}
+.hist b{font-family:Fredoka,sans-serif;font-size:18px;display:block;margin-bottom:8px}
+.hist div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.fxnote{font-size:14px;opacity:.7;margin:-8px 0 14px}
+.next h3{font-size:20px;margin:18px 0 8px}
+.next div{display:flex;flex-wrap:wrap;gap:8px}
+.src{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:15px}
+.src h3{font-size:17px;margin:0 0 6px}
+.src ul{margin:0;padding-left:20px}.src li{margin:4px 0}
+.src a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+</style>
+</head>
+<body class="le">
+<header class="top">
+  <p class="brand"><b>Wowee</b> <span>The Explorer's Encyclopedia</span></p>
+  <h1>The Human Body</h1>
+  <p class="lede">What are you made of? How does your heart pump, and how do you taste, think and grow? Explore your own amazing body, try things out on yourself, and meet the people who figured it all out. Tap anything to read about it.</p>
+  <ul class="worlds" aria-label="Worlds">
+    <li><a class="chip" href="https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny" target="_blank" rel="noopener">The Ocean</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT" target="_blank" rel="noopener">Land Animals</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6" target="_blank" rel="noopener">Long Ago</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8" target="_blank" rel="noopener">Space</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y" target="_blank" rel="noopener">History</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf" target="_blank" rel="noopener">Physical Science</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/Vv5bR79pvHyFQbM1GBpWfe" target="_blank" rel="noopener">Music and Art</a></li>
+    <li class="chip on">The Human Body</li>
+  </ul>
+  <div class="acts">
+    <button class="btn alt lvl" id="lvlbtn" type="button"></button>
+    <button class="btn" id="wander" type="button">Wander somewhere new</button>
+    <a class="btn alt" href="#quiz-time">Take the quiz</a>
+    <button class="btn alt tog" id="sndbtn" type="button" aria-pressed="true">Sounds on</button>
+    <div class="log"><span id="logtxt">Explorer's log</span><span class="dots" id="dots"></span></div>
+  </div>
+  <div class="browse" role="group" aria-label="Explore by">
+    <b>Explore by:</b>
+    <div class="seg">
+      <button type="button" data-mode="topic" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#ff6b4a" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Body system</button>
+      <button type="button" data-mode="time" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2.5" fill="none" stroke="#ff6b4a" stroke-width="2.4" stroke-linecap="round"/></svg>Through time</button>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path id="wavepath" d="M0 18 Q75 4 150 18 T300 18 T450 18 T600 18 T750 18 T900 18 T1050 18 T1200 18 V34 H0Z" fill="#ffcf6b"/></svg>
+</header>
+
+<main id="lab" aria-label="The human body"></main>
+
+<section class="floor" id="quiz-time">
+  <div class="quiz" aria-live="polite">
+    <h2>Body quiz</h2>
+    <div id="quiz"></div>
+  </div>
+  <div class="grown" id="grown-ups">
+    <h2>A note for grown-ups</h2>
+    <ul>
+      <li><b>You pick the reading level.</b> Little Explorer (about 6 to 8) keeps each page short and simple. Trailblazer (about 9 to 12) adds how and why, numbers and more of the history. The choice is shared with the other Wowee worlds and saved only on this device.</li>
+      <li><b>Try it on yourself.</b> Most pages have a small activity using your own body, like finding a pulse or testing reaction time. A few, like the taste and smell tests, say to do them with a grown-up.</li>
+      <li><b>Where babies come from.</b> One page explains it simply and scientifically: an egg cell and a sperm cell join, and the baby grows in the uterus for about nine months. It does not describe sex. Trailblazer adds fertilization, the placenta and the umbilical cord, and mentions that families also form through adoption and foster care. The Growing up page mentions puberty briefly. You may want to read these together.</li>
+      <li><b>Pictures are diagrams, not medical photos.</b> Body parts are shown with labeled drawings and microscope pictures, never surgery or injury photos. Germs are told gently: most are harmless or helpful, and handwashing is a superpower.</li>
+      <li><b>Not medical advice.</b> These pages explain how a healthy body works. For questions about your child's health, ask a doctor or nurse.</li>
+      <li><b>Honest history.</b> Trailblazer pages mention hard parts plainly and briefly, like Rosalind Franklin's data being shared without her permission, and the U.S. military separating blood by race, which Charles Drew spoke out against.</li>
+    </ul>
+  </div>
+  <p class="credits" id="credits"></p>
+</section>
+
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-h" hidden>
+  <div class="pbox">
+    <h2 id="pick-h">Who's exploring today?</h2>
+    <p>A grown-up can pick the reading level. You can change it any time.</p>
+    <div class="pchoices">
+      <button class="pc" type="button" data-lv="le"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-le"></svg><div><b>Little Explorer</b><br><span>About ages 6 to 8. Short and simple.</span></div></button>
+      <button class="pc" type="button" data-lv="tb"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-tb"></svg><div><b>Trailblazer</b><br><span>About ages 9 to 12. More how and why.</span></div></button>
+    </div>
+    <p class="pnote">Wowee doesn't ask for a name or age. This choice stays on this device.</p>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="atitle" hidden></aside>
+<script>
+{
+const HIST='https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y',PHYS='https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf',MUSIC='https://claude.ai/artifact/Vv5bR79pvHyFQbM1GBpWfe',LAND='https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT',OCEAN='https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny';
+const BRIT='https://www.britannica.com/';
+
+/* ---------- Groups: body topics, and times of discovery ---------- */
+const TOP=[
+{id:'building',name:'Building blocks',c:['#ffd9cf','#3a0d14'],place:'Cells, DNA and organs',
+ hook:'What are you made of? Tiny cells, a secret code and organs that work as a team.',
+ text:{le:['Your body is made of tiny living pieces called cells.','Inside each cell is a set of instructions called DNA.','Cells join together to make organs, like your heart and your stomach.'],
+  tb:['Every living thing is made of cells. Your body has trillions of them, of about 200 main kinds.','Cells follow instructions written in DNA. Cells of the same kind team up to make tissues, and tissues team up to make organs.','Organs that work together make a body system, like the digestive system or the nervous system.']},
+ wow:'Your body makes millions of new red blood cells every single second!',
+ src:[['KidsHealth (Nemours): About body basics','https://kidshealth.org/en/parents/body-basics.html'],['Britannica: Cell','https://www.britannica.com/science/cell-biology']],
+ kids:['cells','dna','organs']},
+{id:'move',name:'Bones & muscles',c:['#f3e7c9','#2e2200'],place:'How you stand and move',
+ hook:'Bones hold you up, joints let you bend, and muscles do the pulling.',
+ text:{le:['Bones are the frame that holds your body up, like the poles of a tent.','Joints are the places where bones meet, so you can bend and twist.','Muscles pull on your bones to make you move.'],
+  tb:['Your skeleton gives your body its shape, protects soft organs, and even makes new blood cells inside some bones.','Joints connect bones. Some, like your knees, bend like a door hinge. Others, like your shoulders, can spin around.','Muscles can only pull, never push. So they work in pairs: one pulls a bone one way, and its partner pulls it back.']},
+ wow:'Babies are born with more bones than grown-ups. Some of their bones join together as they grow!',
+ src:[['KidsHealth (Nemours): Bones, muscles and joints','https://kidshealth.org/en/parents/bones-muscles-joints.html']],
+ kids:['skeleton','joints','muscles']},
+{id:'pump',name:'Heart, blood & breath',c:['#c8333f','#fff2f2'],dark:1,place:'Pumping and breathing',
+ hook:'Your heart pumps, your blood delivers, and your lungs bring in fresh air.',
+ text:{le:['Your heart is a strong pump. It pushes blood all around your body.','Blood carries food and air to every cell.','Your lungs breathe in air, so your blood can pick up the oxygen your cells need.'],
+  tb:['The heart, blood and blood vessels make up the circulatory system (say it: SUR-kyuh-luh-tor-ee). The lungs make up most of the respiratory system (say it: RES-per-uh-tor-ee).','The two systems work as a team. Blood picks up oxygen in the lungs, the heart pumps it to every cell, and the blood brings back a waste gas called carbon dioxide for you to breathe out.','The air you breathe out also lets you talk and sing!']},
+ wow:'Your heart starts beating before you are born, and it keeps going your whole life without ever taking a break.',
+ src:[['KidsHealth (Nemours): Heart and circulatory system','https://kidshealth.org/en/parents/circulatory-system.html'],['KidsHealth (Nemours): Lungs and respiratory system','https://kidshealth.org/en/parents/respiratory-system.html']],
+ kids:['heart','blood','vessels','lungs','voice']},
+{id:'food',name:'Food’s journey',c:['#ffc46b','#3a2200'],place:'From your plate to every cell',
+ hook:'Follow a bite of food from your mouth all the way through your body.',
+ text:{le:['When you eat, your body breaks food into tiny pieces your cells can use.','This is called digestion (say it: dy-JES-chun).','Your teeth, stomach and intestines all help. Your liver and kidneys help clean up.'],
+  tb:['Digestion breaks food down into nutrients (say it: NOO-tree-ents), tiny pieces small enough to pass into your blood.','Your teeth chop and grind, your stomach churns and mixes, and your small intestine soaks up the nutrients. Your large intestine takes back water.','Your liver and kidneys are the cleanup crew. They sort out what your body needs and get rid of what it doesn’t.']},
+ wow:'A meal takes about one to three days to make the whole trip through your body!',
+ src:[['KidsHealth (Nemours): Digestive system','https://kidshealth.org/en/parents/digestive-system.html'],['National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK): Your digestive system and how it works','https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works']],
+ kids:['teeth','stomach','intestines','liver','kidneys']},
+{id:'brain',name:'Brain & nerves',c:['#5b4bb7','#f4f1ff'],dark:1,place:'Your body’s control center',
+ hook:'Your brain is the boss. Nerves carry its messages, and sleep helps it rest.',
+ text:{le:['Your brain is the boss of your body. It helps you think, remember, feel and move.','Nerves are like wires. They carry messages between your brain and the rest of your body.','When you sleep, your brain sorts out everything you learned that day.'],
+  tb:['Your brain, spinal cord and nerves make up the nervous system.','Nerve cells, called neurons (say it: NOOR-ons), pass messages along using tiny electrical signals and chemicals.','Some messages are so fast that you pull your hand away from something hot before your brain has even felt the “ouch.” That quick move is called a reflex.']},
+ wow:'Your brain has about 86 billion nerve cells. That is more than ten times the number of people on Earth!',
+ src:[['KidsHealth (Nemours): All about the brain and nervous system','https://kidshealth.org/en/parents/nervous-system.html'],['National Institute of Neurological Disorders and Stroke (NINDS): Brain basics','https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain']],
+ kids:['brain','nerves','sleep']},
+{id:'senses',name:'Your senses',c:['#8fd8c8','#06302a'],place:'See, hear, smell, taste and touch',
+ hook:'Your eyes, ears, nose, tongue and skin send news about the world to your brain.',
+ text:{le:['You have five main senses: sight, hearing, smell, taste and touch.','Your eyes, ears, nose, tongue and skin collect clues about the world.','Your brain puts the clues together, so you know what is around you.'],
+  tb:['Each sense organ has special cells called receptors (say it: ree-SEP-ters). Some react to light, some to sound, some to chemicals and some to touch.','Receptors turn what they sense into nerve signals for your brain.','Scientists say we have more than five senses, like balance and knowing where your arms and legs are without looking.']},
+ wow:'Most of what you think of as “taste” really comes from your nose! That is why food tastes boring when you have a stuffy nose.',
+ src:[['KidsHealth (Nemours): Eyes','https://kidshealth.org/en/parents/eyes.html'],['NIH MedlinePlus: Taste and smell','https://medlineplus.gov/tasteandsmelldisorders.html']],
+ kids:['eyes','ears','nose','tongue','skin']},
+{id:'well',name:'Growing & staying well',c:['#a9d86e','#173000'],place:'Germs, defenders and growing up',
+ hook:'Meet germs and your body’s defenders, and find out how you grow.',
+ text:{le:['Germs are tiny living things. Most are harmless, and some even help you!','Your body has its own team of defenders that fight off the germs that could make you sick.','Good food, play, sleep and clean hands help your body stay strong while you grow.'],
+  tb:['Bacteria and viruses are tiny germs. Your immune system (say it: ih-MYOON) learns to recognize the harmful ones and fight them.','Washing hands and vaccines help stop germs from spreading.','From a single cell, a baby grows into a child and then a grown-up. Your body keeps changing as you grow up.']},
+ wow:'Washing your hands with soap is one of the best ways to stop germs from spreading. It really is a superpower!',
+ src:[['CDC: Clean hands','https://www.cdc.gov/clean-hands/about/index.html'],['KidsHealth (Nemours): Immune system','https://kidshealth.org/en/parents/immune-system.html']],
+ kids:['germs','immune','handwashing','healthy','growth','babies']},
+{id:'detectives',name:'Body detectives',c:['#2f4f6f','#eef6ff'],dark:1,place:'People who figured it out',
+ hook:'Meet the doctors and scientists who solved the body’s mysteries.',
+ text:{le:['For thousands of years, people have wondered how the body works.','Doctors and scientists from many lands asked questions, looked closely and tested their ideas.','Each one added a clue, like detectives solving a mystery together.'],
+  tb:['Healers in ancient Greece, India and Egypt wrote down careful observations. Scholars in Persia and the Arab world built on them.','Later, scientists in Europe used new tools like microscopes to look closer. In the 1900s, scientists around the world looked inside cells and DNA.','Many discoveries were made by people who were not expected to be scientists at the time, like Florence Nightingale, Charles Drew and Rosalind Franklin.']},
+ wow:'Some ideas from these detectives are thousands of years old, and doctors still use them today!',
+ src:[['National Library of Medicine: Ancient Greek medicine','https://www.nlm.nih.gov/hmd/greek/index.html'],['Britannica: History of medicine','https://www.britannica.com/science/history-of-medicine']],
+ kids:['hippocrates','sushruta','ibn-sina','vesalius','harvey','leeuwenhoek','jenner','nightingale','drew','franklin']}
+];
+const ERA=[
+{id:'ancient',name:'Ancient healers',c:['#e9c98f','#3a2400'],place:'Before 500 CE',
+ hook:'Healers in Egypt, Greece and India studied the body and wrote down what they learned.',
+ text:{le:['Thousands of years ago, healers in Egypt, India, China and Greece watched sick and healthy people very closely.','They wrote down what they saw, so other healers could learn.','Some of their ideas were wrong, but many were very clever.'],
+  tb:['Ancient Egyptian healers wrote medical books on papyrus. One, called the Edwin Smith Papyrus, is the oldest known writing that describes the brain.','In Greece, Hippocrates taught that sickness has natural causes, not curses or angry gods. In India, Sushruta wrote a famous book about surgery.','For more than a thousand years, doctors in many lands learned from these books.']},
+ wow:'Ancient Egyptian mummy makers left the heart inside the body, because they believed the heart was where a person thinks and feels.',
+ src:[['Britannica: Edwin Smith papyrus','https://www.britannica.com/topic/Edwin-Smith-papyrus'],['Britannica: Hippocrates','https://www.britannica.com/biography/Hippocrates']],
+ hist:[['How mummies were made','mummy-making'],['Cities with drains','indus-cities']],
+ kids:['hippocrates','sushruta','organs','brain']},
+{id:'golden',name:'Golden ages of learning',c:['#2f5aa8','#eef4ff'],dark:1,place:'About 500 to 1500',
+ hook:'Doctors in Baghdad, Cairo, Persia and China built hospitals and wrote giant books of medicine.',
+ text:{le:['About 1,000 years ago, big cities like Baghdad and Cairo had some of the best hospitals in the world.','Doctors there collected medical books from many lands and added new discoveries.','Ibn Sina wrote a book of medicine that doctors used for hundreds of years.'],
+  tb:['From about 800 to 1300, scholars in the Islamic world translated Greek, Persian and Indian medical books into Arabic, then went further.','Hospitals in cities like Baghdad, Damascus and Cairo cared for people for free and trained new doctors.','Ibn al-Haytham explained how the eye sees light, and Ibn al-Nafis worked out that blood travels through the lungs. In China, people used toothbrushes with bristles.']},
+ wow:'Ibn Sina’s big book, The Canon of Medicine, was still used to teach doctors in Europe about 600 years after he wrote it!',
+ src:[['Britannica: Avicenna','https://www.britannica.com/biography/Avicenna'],['National Library of Medicine: Islamic culture and the medical arts','https://www.nlm.nih.gov/exhibition/islamic_medical/islamic_00.html']],
+ soon:'Islamic Golden Age',
+ kids:['ibn-sina','eyes','lungs','teeth']},
+{id:'looking',name:'Looking inside',c:['#b9a3e8','#1d0f3a'],place:'1500s and 1600s',
+ hook:'Doctors drew the body carefully, found out how blood moves, and saw cells for the first time.',
+ text:{le:['About 500 years ago, doctors began to check old ideas by looking for themselves.','Andreas Vesalius made the best drawings of the human body anyone had seen.','William Harvey showed that the heart pumps blood around and around, and the first microscopes showed tiny cells.'],
+  tb:['In 1543, Andreas Vesalius published a huge book with detailed drawings of bones, muscles and organs. It showed that some old ideas from ancient books were wrong.','In 1628, William Harvey proved that the heart pumps the same blood around the body in a loop.','Microscopes let Robert Hooke see and name cells in 1665, and Antonie van Leeuwenhoek saw blood cells and tiny living things in the 1670s.']},
+ wow:'Vesalius’s drawings show skeletons and muscle men standing in the countryside, as if they were going for a walk!',
+ src:[['National Library of Medicine: Historical anatomies on the web, Vesalius','https://www.nlm.nih.gov/exhibition/historicalanatomies/vesalius_home.html'],['Britannica: William Harvey','https://www.britannica.com/biography/William-Harvey']],
+ soon:'The Renaissance',
+ kids:['vesalius','harvey','leeuwenhoek','skeleton','muscles','heart','vessels','cells','blood']},
+{id:'germs-era',name:'Germs and vaccines',c:['#2a3a2a','#eaffea'],dark:1,place:'1700s and 1800s',
+ hook:'People learned that tiny germs cause many sicknesses, and found ways to fight back.',
+ text:{le:['About 200 years ago, Edward Jenner made the first vaccine, to protect people from a sickness called smallpox.','Scientists found out that tiny germs can make people sick.','Florence Nightingale showed that clean hospitals save lives, and doctors began washing their hands.'],
+  tb:['In 1796, Edward Jenner tested the first vaccine. In the 1860s and 1870s, Louis Pasteur and Robert Koch showed that germs cause many diseases. This was called germ theory.','Ignaz Semmelweis and Florence Nightingale showed that clean hands and clean hospitals stop sickness from spreading.','Scientists also discovered that nerves carry electrical signals, and in 1895, Wilhelm Röntgen discovered X-rays, which let doctors see bones inside a living body.']},
+ wow:'Smallpox was once one of the most feared sicknesses in the world. Thanks to vaccines, it was wiped out everywhere by 1980!',
+ src:[['CDC: History of smallpox','https://www.cdc.gov/smallpox/about/history.html'],['Britannica: Germ theory','https://www.britannica.com/science/germ-theory']],
+ soon:'Inventions that changed everything',
+ kids:['jenner','nightingale','germs','immune','handwashing','nerves','voice']},
+{id:'modern',name:'Inside the cell',c:['#7fe0c2','#04261c'],place:'1900 to today',
+ hook:'Scientists found DNA, saved lives with blood banks, and learned how sleep and smell work.',
+ text:{le:['In the last 100 years, scientists looked deep inside cells.','They found out that DNA is shaped like a twisty ladder.','Doctors learned to save lives by giving blood, and even moving organs from one person to another.'],
+  tb:['Charles Drew helped set up big blood banks in the 1940s. In 1953, scientists worked out the shape of DNA, using X-ray pictures made by Rosalind Franklin.','In 1954, doctors did the first successful kidney transplant. In 2003, scientists finished reading almost all of the human DNA code.','Today, scientists are learning how the trillions of helpful germs living in your gut keep you healthy.']},
+ wow:'The first successful organ transplant was between identical twins in 1954. One brother gave the other a kidney!',
+ src:[['National Human Genome Research Institute: The Human Genome Project','https://www.genome.gov/human-genome-project'],['National Library of Medicine, Profiles in Science: Charles R. Drew','https://profiles.nlm.nih.gov/spotlight/bg']],
+ soon:'The world wars',
+ kids:['drew','franklin','dna','sleep','kidneys','liver','joints','tongue','ears','nose','intestines']},
+{id:'everyday',name:'Every day, in you',c:['#ffe3a6','#3a2600'],place:'Right now',
+ hook:'Some of the most amazing things your body does happen every day, without you noticing.',
+ text:{le:['Your body is busy every minute: digesting, growing, healing and protecting you.','You don’t have to think about any of it. It just happens!','These pages are about the things your body does every day.'],
+  tb:['Many of your body’s jobs happen on autopilot, controlled by your brain without you thinking about them.','Your skin is always making new cells, your stomach is always ready for food, and your bones grow while you sleep.','Doctors still study all of these every day, because there is always more to learn.']},
+ wow:'You blink about 15 to 20 times every minute, and you hardly ever notice!',
+ src:[['KidsHealth (Nemours): Skin','https://kidshealth.org/en/parents/skin.html']],
+ kids:['stomach','skin','growth','babies','healthy']}
+];
+
+/* ---------- Body parts and body detectives ----------
+   text and wow can be {le,tb}. how = [question, answer]: the answer stays hidden until the kid guesses.
+   try = a "Try it" activity. found = the discovery shown on the card in the "Through time" view. who = a person. */
+const A={
+/* Building blocks */
+cells:{name:'Cells',fx:'blip',found:'1665: cells get their name',
+ text:{le:['Your body is made of tiny living building blocks called cells. They are much too small to see without a microscope.','You have trillions of them! Different cells do different jobs. Some carry air, some fight germs and some help you think.','Most cells have a control center inside them, called the nucleus (say it: NOO-klee-us).'],
+  tb:['Cells are the smallest living parts of your body. Each one takes in food, uses energy, gets rid of waste and can make copies of itself.','Inside a cell, the nucleus holds the cell’s instructions. The cell’s power plants, called mitochondria (say it: my-toe-KON-dree-uh), turn food into energy.','Cells come in many shapes. Nerve cells are long and thin like wires, red blood cells are round and squishy, and muscle cells can squeeze.','In 1665, Robert Hooke looked at a thin slice of cork through a microscope. The tiny boxes he saw reminded him of small rooms, so he called them cells.']},
+ wow:'Your body makes millions of new red blood cells every second!',
+ how:['How many?','A grown-up has about 37 trillion cells. If you counted one cell every second, it would take you more than a million years!'],
+ try:'Look closely at the skin on your hand with a magnifying glass. You still can’t see single cells. They are even smaller than the tiny lines you can see!',
+ src:[['Britannica: Cell','https://www.britannica.com/science/cell-biology'],['E. Bianconi and others, Annals of Human Biology (2013): An estimation of the number of cells in the human body','https://doi.org/10.3109/03014460.2013.807878'],['Britannica: Robert Hooke','https://www.britannica.com/biography/Robert-Hooke']]},
+dna:{name:'DNA',fx:'sparkle',found:'1953: the shape of DNA',
+ text:{le:['Inside almost every cell is a set of instructions for building and running your body. It is called DNA.','DNA is shaped like a long, twisty ladder, called a double helix (say it: HEE-licks).','You got half of your DNA from each of your birth parents. That is one reason kids often look a little like their families.'],
+  tb:['DNA is short for deoxyribonucleic acid (say it: dee-OX-ee-ry-boh-noo-KLAY-ik). It is a very long code written with just four chemical letters: A, T, C and G.','Sections of DNA called genes carry the instructions for making the parts of your body, and help decide things like your eye color.','In 1953, James Watson and Francis Crick worked out DNA’s twisty-ladder shape. They used an X-ray picture made in Rosalind Franklin’s lab, without her knowing.','In 2003, scientists finished reading almost all of the human DNA code, called the human genome (say it: JEE-nome).']},
+ wow:'All people share about 99.9 percent of their DNA. The tiny difference is part of what makes you, you!',
+ how:['How long?','If you unwound the DNA from just one of your cells and stretched it out, it would be about 2 meters (6 feet) long. That is taller than most grown-ups!'],
+ try:'Look at a family photo, or at a friend and their family. What features look alike? What looks different?',
+ src:[['National Human Genome Research Institute: Deoxyribonucleic acid (DNA) fact sheet','https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet'],['National Human Genome Research Institute: The Human Genome Project','https://www.genome.gov/human-genome-project'],['Britannica: DNA','https://www.britannica.com/science/DNA']]},
+organs:{name:'Organs',fx:'thump',found:'Ancient Egypt: mummy makers know the organs',
+ text:{le:['An organ is a body part made of many cells working together on one big job.','Your heart pumps blood, your lungs breathe and your stomach helps digest food.','Organs work in teams called body systems, like a sports team where every player has a job.'],
+  tb:['Cells of the same kind join together to make tissues, like muscle tissue. Different tissues join together to make an organ.','Organs that work together make a body system, like the digestive system or the nervous system.','Your biggest organ is on the outside: your skin!','Ancient Egyptians knew many organs well. When they made mummies, they took out the lungs, liver, stomach and intestines and kept them in special jars.']},
+ wow:{le:'Your organs never take a day off. Your heart, lungs and brain keep working even while you sleep!',tb:'Ancient Egyptian mummy makers left the heart inside the body, because they believed the heart was where a person thinks and feels.'},
+ how:['How heavy?','Your biggest organ is your skin. On a grown-up it weighs about 3.6 kilograms (8 pounds), about as much as a house cat.'],
+ try:'Put one hand on your chest and the other on your tummy. Take a deep breath. Which organs do you think are under each hand?',
+ src:[['KidsHealth (Nemours): About body basics','https://kidshealth.org/en/parents/body-basics.html'],['Britannica: Organ (biology)','https://www.britannica.com/science/organ-biology'],['Smithsonian Institution: Egyptian mummies','https://www.si.edu/spotlight/ancient-egypt/mummies']],
+ xw:[['How mummies were made, in History',HIST+'#mummy-making']]},
+
+/* Bones and muscles */
+skeleton:{name:'Bones',fx:'clack',found:'1543: careful drawings of the skeleton',
+ text:{le:['Your bones make up your skeleton (say it: SKEL-uh-tun). It holds you up, like the poles of a tent.','Bones also protect soft parts inside you. Your skull protects your brain, and your ribs protect your heart and lungs.','Bones are alive! They grow as you grow, and a broken bone can heal itself.'],
+  tb:['A grown-up skeleton has 206 bones. A baby is born with about 300, and some of them join together while the child grows.','Bones are hard on the outside but have a spongy inside. Some bones have soft marrow in the middle, which makes new blood cells.','Bones store calcium (say it: KAL-see-um), a mineral that keeps them strong. Milk, yogurt, beans and green vegetables have calcium.','In 1895, Wilhelm Röntgen (say it: RENT-gun) discovered X-rays. They let doctors see bones inside a living body for the first time.']},
+ wow:'The smallest bone in your body is in your ear. It is called the stirrup, and it is about the size of a grain of rice!',
+ how:['How many?','A grown-up has 206 bones. More than half of them are in the hands and feet!'],
+ try:'Gently press on your arm, your knee and your head. Where can you feel bone just under the skin?',
+ src:[['KidsHealth (Nemours): Bones, muscles and joints','https://kidshealth.org/en/parents/bones-muscles-joints.html'],['Britannica: Human skeleton','https://www.britannica.com/science/human-skeleton'],['Britannica: Wilhelm Röntgen','https://www.britannica.com/biography/Wilhelm-Rontgen']],
+ xw:[['See fossil skeletons in Long Ago','https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6']]},
+joints:{name:'Joints',fx:'creak',found:'1962: the first lasting new hip joint',
+ text:{le:['A joint is a place where two bones meet. Joints let you bend, twist and wiggle.','Your knee and elbow are hinge joints. They bend one way, like a door.','Your shoulder and hip are ball-and-socket joints. A round end of bone sits in a cup, so it can move in a circle.'],
+  tb:['Joints are held together by tough straps called ligaments (say it: LIG-uh-ments).','The ends of the bones are covered with smooth, slippery cartilage (say it: KAR-tuh-lij), and many joints have a slippery liquid inside, so bones glide instead of grinding.','Some joints, like those in your skull, hardly move at all once you are grown.','When a grown-up’s hip wears out, surgeons can give them a new one made of metal and plastic. Doctor John Charnley made the first long-lasting artificial hip in England in 1962.']},
+ wow:'The bend in your ear and the tip of your nose are made of cartilage, the same bendy stuff that cushions your joints. Wiggle your ear!',
+ how:['How many?','A grown-up has about 350 joints, if you count all the little ones, like the ones between the bones of your spine.'],
+ try:'Make a list of your joints: bend your fingers, wrists, elbows, shoulders, knees, ankles and toes. Which ones bend like a door, and which ones can move in a circle?',
+ src:[['KidsHealth (Nemours): Bones, muscles and joints','https://kidshealth.org/en/parents/bones-muscles-joints.html'],['Britannica: Joint (skeleton)','https://www.britannica.com/science/joint-skeleton'],['Science Museum Group: Charnley hip replacement','https://collection.sciencemuseumgroup.org.uk/search?q=charnley%20hip']]},
+muscles:{name:'Muscles',fx:'boing',found:'1543: drawing the muscles',
+ text:{le:['Muscles make you move. Every time you run, smile or blink, muscles are working.','Muscles move your bones by pulling on them. They can pull, but they can’t push!','Your heart is a muscle too. It works all day and all night.'],
+  tb:['You have more than 600 muscles. There are three kinds: skeletal muscles that move your bones, smooth muscles in organs like your stomach, and heart muscle.','Skeletal muscles are joined to bones by tough cords called tendons. You can choose when to move them.','Smooth muscle and heart muscle work on their own, without you thinking about them.','Muscles work in pairs. Your biceps (say it: BY-seps) bends your arm, and your triceps (say it: TRY-seps) straightens it again.']},
+ wow:'It takes many muscles in your face to smile. Your face has more than 40 muscles!',
+ how:['How many?','You have more than 600 muscles. They make up about a third to a half of a grown-up’s weight!'],
+ try:'Put your hand on the front of your upper arm, then bend your elbow. Feel the muscle bunch up? Now straighten your arm and feel the back of your arm work instead.',
+ src:[['KidsHealth (Nemours): Bones, muscles and joints','https://kidshealth.org/en/parents/bones-muscles-joints.html'],['Britannica: Muscle','https://www.britannica.com/science/muscle']]},
+
+/* Heart, blood and breath */
+heart:{name:'Heart',fx:'heartbeat',found:'1628: the heart is a pump',
+ text:{le:['Your heart is a muscle about the size of your fist. It sits in your chest, a little to the left.','It is a pump. Each time it squeezes, it pushes blood out to your whole body. That squeeze is your heartbeat.','When you run and play, your heart beats faster to send more blood to your muscles.'],
+  tb:['Your heart has four rooms, called chambers. The top two, the atria (say it: AY-tree-uh), collect blood. The bottom two, the ventricles (say it: VEN-trih-kuls), pump it out.','The right side sends blood to the lungs to pick up oxygen. The left side pumps that fresh blood to the rest of your body.','Little flaps called valves open and close to keep blood moving one way. The “lub-dub” sound of your heartbeat is the valves closing.','In 1628, William Harvey showed that the heart pumps the same blood around the body again and again, in a loop.']},
+ wow:'Your heart beats about 100,000 times every day!',
+ how:['How fast?','A kid’s heart at rest beats about 70 to 110 times a minute. A grown-up’s beats about 60 to 100 times.'],
+ try:'Find your pulse: press two fingers gently on the side of your neck or the inside of your wrist. Count the beats for 15 seconds. Then jump up and down for a minute and count again. What changed?',
+ src:[['KidsHealth (Nemours): Heart and circulatory system','https://kidshealth.org/en/parents/circulatory-system.html'],['American Heart Association: Target heart rates','https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates'],['Britannica: William Harvey','https://www.britannica.com/biography/William-Harvey']],
+ xw:[['Feel the beat in Music and Art',MUSIC+'#beat']]},
+blood:{name:'Blood',fx:'drip',found:'1670s: blood cells seen in a microscope',
+ text:{le:['Blood is the body’s delivery service. It carries food, water and oxygen to every part of you.','It also carries away waste your cells don’t need.','Blood looks like a plain red liquid, but it is full of tiny cells.'],
+  tb:['Blood is made of a yellowish liquid called plasma (say it: PLAZ-muh) with cells floating in it.','Red blood cells carry oxygen. White blood cells fight germs. Tiny pieces called platelets (say it: PLATE-lets) help plug cuts and make scabs.','Red blood cells get their color from a protein called hemoglobin (say it: HEE-muh-glow-bin), which grabs onto oxygen.','When people are badly hurt or very sick, they can get blood given by other people. That is why giving blood saves lives.']},
+ wow:'In the microscope picture, the red disk is a red blood cell, the fuzzy blue ball is a white blood cell (a germ fighter!) and the small yellow one is a platelet.',
+ how:['How much?','A grown-up has about 5 liters of blood, about as much as two and a half big bottles of soda. A kid has less, because a kid is smaller.'],
+ try:'Look at the inside of your wrist. Can you see blue-looking lines? Those are veins. Your blood is always red, but veins look blue through your skin.',
+ src:[['KidsHealth (Nemours): Blood','https://kidshealth.org/en/parents/blood.html'],['American Red Cross: Blood components','https://www.redcrossblood.org/donate-blood/how-to-donate/types-of-blood-donations/blood-components.html']]},
+vessels:{name:'Blood vessels',fx:'whoosh',found:'1628: blood goes round and round',
+ text:{le:['Blood travels through tubes called blood vessels. They reach every part of your body, from your head to your toes.','Arteries (say it: AR-tuh-reez) carry blood away from your heart.','Veins (say it: VAYNZ) carry blood back to your heart.'],
+  tb:['Arteries have thick, stretchy walls, because the heart pushes blood into them hard. That push is what you feel as your pulse.','Arteries branch into tinier and tinier tubes. The tiniest ones, capillaries (say it: KAP-uh-lair-eez), are so thin that red blood cells pass through in single file. There, oxygen and food slip out to the cells.','Veins have little flaps inside that stop blood from flowing backward on its long trip back up to the heart.','This whole loop is called circulation. William Harvey proved it in 1628.']},
+ wow:'Your blood makes a whole trip around your body, from your heart and back again, in about one minute!',
+ how:['How thin?','The tiniest blood vessels, the capillaries, are about a tenth as wide as one of your hairs. Red blood cells have to line up in single file to squeeze through!'],
+ try:'Hold one arm up high and let the other hang down for 30 seconds. Then compare your hands. Which one looks paler? Why do you think so?',
+ src:[['KidsHealth (Nemours): Heart and circulatory system','https://kidshealth.org/en/parents/circulatory-system.html'],['Britannica: William Harvey','https://www.britannica.com/biography/William-Harvey']]},
+lungs:{name:'Lungs',fx:'breath',found:'1242: blood flows through the lungs',
+ text:{le:['You have two lungs in your chest, one on each side of your heart. They are spongy and pink.','When you breathe in, your lungs fill with air like balloons. Your blood picks up oxygen from that air.','When you breathe out, you get rid of a waste gas called carbon dioxide (say it: dy-OX-ide).'],
+  tb:['Air goes in through your nose or mouth, down a tube called the windpipe, or trachea (say it: TRAY-kee-uh), and into smaller and smaller tubes in your lungs.','At the end of the tiniest tubes are millions of tiny air sacs called alveoli (say it: al-VEE-uh-lie). Oxygen passes from them into the blood, and carbon dioxide passes out.','A big flat muscle under your lungs, the diaphragm (say it: DY-uh-fram), pulls down to help you breathe in.','In 1242, a doctor in Cairo named Ibn al-Nafis wrote that blood must travel from the heart through the lungs and back. Europe did not learn this for about 300 years.']},
+ wow:'Your left lung is a little smaller than your right one, to leave room for your heart!',
+ how:['How many?','You breathe about 20,000 times a day. Kids breathe a bit faster than grown-ups.'],
+ try:'Lie down and put a small toy on your tummy. Breathe in slowly, then out. Watch the toy go up and down. That is your diaphragm at work!',
+ src:[['KidsHealth (Nemours): Lungs and respiratory system','https://kidshealth.org/en/parents/respiratory-system.html'],['American Lung Association: How lungs work','https://www.lung.org/lung-health-diseases/how-lungs-work'],['Britannica: Ibn al-Nafis','https://www.britannica.com/biography/Ibn-al-Nafis']]},
+voice:{name:'Your voice',fx:'hum',found:'1854: a singer sees his own vocal folds',
+ text:{le:['Your voice comes from your voice box, in your throat. Its grown-up name is the larynx (say it: LAIR-inks).','Inside are two small folds called vocal cords. When air from your lungs rushes past, they wiggle very fast and make a sound.','Your tongue, lips and teeth shape that sound into words.'],
+  tb:['The vocal cords, also called vocal folds, are two bands of muscle and stretchy tissue. When you breathe, they open. When you talk, they close and vibrate (say it: VY-brate).','Tight, thin folds make high sounds. Looser folds make lower sounds. That is how you can sing up and down a scale.','At puberty, the larynx grows and the vocal cords get longer and thicker, so voices get deeper, especially in boys.','In 1854, a singing teacher named Manuel García used two small mirrors and sunlight to see his own vocal folds moving. His tool was called a laryngoscope (say it: luh-RING-guh-scope).']},
+ wow:'Put your fingers gently on your throat and hum. Feel the buzz? That is your vocal cords vibrating hundreds of times a second!',
+ how:['How fast?','When a kid talks, the vocal cords open and close about 200 to 300 times every second!'],
+ try:'Hum a low note, then a high note, with your fingers on your throat. Does the buzz feel different? Now try whispering. Can you feel any buzz at all?',
+ src:[['National Institute on Deafness and Other Communication Disorders (NIDCD): Taking care of your voice','https://www.nidcd.nih.gov/health/taking-care-your-voice'],['Britannica: Manuel García','https://www.britannica.com/biography/Manuel-Patricio-Rodriguez-Garcia']],
+ xw:[['Pitch, high and low, in Music and Art',MUSIC+'#pitch'],['How sound works, in Physical Science',PHYS+'#sound']]},
+
+/* Food's journey */
+teeth:{name:'Teeth',fx:'crunch',found:'1498: a bristle toothbrush in China',
+ text:{le:['Digestion starts in your mouth. Your teeth bite and chew food into little pieces.','Your mouth makes spit, called saliva (say it: suh-LY-vuh), which makes food soft and starts breaking it down.','Kids have 20 baby teeth. They fall out one by one and grown-up teeth grow in.'],
+  tb:['Your front teeth, the incisors (say it: in-SY-zers), cut. Pointy canines tear. Wide, bumpy molars in the back grind.','The outside of each tooth is covered in enamel (say it: ih-NAM-ul), the hardest material in your body. Under it is a living center with nerves and blood vessels.','Germs in your mouth eat sugar and make acid that can make holes, called cavities. Brushing twice a day with fluoride (say it: FLOOR-ide) toothpaste helps protect your teeth.','Grown-ups have 32 permanent teeth, including four wisdom teeth that may come in when they are young adults.']},
+ wow:'Toothbrushes with bristles were invented in China in 1498. The bristles came from the stiff hairs on a pig’s neck!',
+ how:['How many?','Kids have 20 baby teeth. Grown-ups have up to 32 teeth.'],
+ try:'Run your tongue over your teeth. Can you feel the flat front teeth, the pointy ones and the bumpy ones in the back? Count how many of each you have.',
+ src:[['KidsHealth (Nemours): Mouth and teeth','https://kidshealth.org/en/parents/mouth-teeth.html'],['Library of Congress: Who invented the toothbrush?','https://www.loc.gov/everyday-mysteries/technology/item/who-invented-the-toothbrush-and-when-was-it-invented/']]},
+stomach:{name:'Stomach',fx:'gurgle',found:'Every day',
+ text:{le:['When you swallow, food slides down a tube to your stomach (say it: STUM-uk).','Your stomach is a stretchy bag made of muscle. It squeezes and churns food, like a washing machine.','It mixes food with strong juices until it becomes a thick soup.'],
+  tb:['Swallowed food travels down the esophagus (say it: ih-SOF-uh-gus). Muscles squeeze it along, so you could even swallow upside down.','Your stomach makes strong acid and chemicals called enzymes (say it: EN-zimes) that break food apart and kill many germs.','A layer of slimy mucus (say it: MYOO-kus) protects the stomach from its own acid.','After a few hours, the stomach lets the food soup out, a little at a time, into the small intestine.']},
+ wow:'A stomach growl can happen when your stomach is empty. It is the sound of muscles squeezing air and liquid around!',
+ how:['How big?','An empty grown-up stomach is about the size of a fist, but it can stretch to hold about 1 liter (4 cups) of food or more.'],
+ try:'Next time you swallow a drink, put your fingers gently on your throat. Can you feel your swallowing muscles move?',
+ src:[['KidsHealth (Nemours): Digestive system','https://kidshealth.org/en/parents/digestive-system.html'],['National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK): Your digestive system and how it works','https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works']]},
+intestines:{name:'Intestines',fx:'gurgle',found:'Today: the helpful germs in your gut',
+ text:{le:['From your stomach, food goes into a long, twisty tube called the small intestine (say it: in-TES-tin).','There, the food is broken down so small that it can pass into your blood.','Leftovers go into the large intestine, and then leave your body when you go to the bathroom.'],
+  tb:['The small intestine is lined with millions of tiny finger-like bumps called villi (say it: VIL-eye). They give it a huge surface for soaking up nutrients.','Your liver and pancreas (say it: PAN-kree-us) send juices into the small intestine to help break down fats, proteins and sugars.','The large intestine soaks up water from leftovers. The rest becomes poop.','Trillions of helpful bacteria live in your large intestine. They help digest food, make some vitamins and keep harmful germs away. Scientists are still learning how much they help.']},
+ wow:'Your small intestine is called “small” because it is narrow, but it is the longest part of your digestive system!',
+ how:['How long?','A grown-up’s small intestine is about 6 meters (20 feet) long. That is about as long as a giraffe is tall, plus some!'],
+ try:'Take a piece of string about 6 meters (20 feet) long, about the length of a grown-up’s small intestine. Can you scrunch it up to fit in a space the size of your tummy?',
+ src:[['KidsHealth (Nemours): Digestive system','https://kidshealth.org/en/parents/digestive-system.html'],['National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK): Your digestive system and how it works','https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works']],
+ xw:[['How tall is a giraffe? Land Animals',LAND+'#giraffe']]},
+liver:{name:'Liver',fx:'blip',found:'1967: the first successful liver transplant',
+ text:{le:['Your liver is a big, dark red organ on the right side of your tummy, under your ribs.','It is like a factory and a cleaning crew in one. It cleans your blood and stores energy for later.','It also makes a green juice called bile, which helps break down fatty food.'],
+  tb:['The liver is the biggest organ inside your body. It has hundreds of jobs.','It filters blood coming from the intestines, removes harmful substances and turns nutrients into things your body can use or store.','It makes bile (say it: BYLE), which is stored in a little sac called the gallbladder and squirted into the small intestine to help digest fat.','In 1967, Doctor Thomas Starzl did the first successful liver transplant, giving a sick child a new liver from a donor.']},
+ wow:'The liver can grow back! If part of it is removed, the rest can grow back to almost its full size.',
+ how:['How heavy?','A grown-up’s liver weighs about 1.5 kilograms (3 pounds), about as much as a big bag of flour.'],
+ try:'Put your hand on the right side of your tummy, just under your ribs. Your liver is right there, busy cleaning your blood!',
+ src:[['KidsHealth (Nemours): Digestive system','https://kidshealth.org/en/parents/digestive-system.html'],['Britannica: Liver','https://www.britannica.com/science/liver'],['University of Pittsburgh: Thomas E. Starzl','https://www.starzl.pitt.edu/']]},
+kidneys:{name:'Kidneys',fx:'drip',found:'1954: the first successful kidney transplant',
+ text:{le:['You have two kidneys, shaped like beans. They sit near your back, one on each side, just under your ribs.','Your kidneys clean your blood. They take out waste and extra water.','That waste and water becomes pee, called urine (say it: YUR-in).'],
+  tb:['Each kidney has about a million tiny filters called nephrons (say it: NEF-rons).','Your kidneys clean all the blood in your body many times a day. They keep just the right amounts of water and salt in your body.','Urine flows down two tubes into your bladder, a stretchy bag that holds it until you go to the bathroom.','You can live a healthy life with one kidney. In 1954, doctors in Boston did the first successful kidney transplant, between identical twin brothers.']},
+ wow:'Drinking water helps your kidneys do their job. When pee is pale yellow, that usually means you are drinking enough!',
+ how:['How big?','Each kidney is about the size of a grown-up’s fist, around 10 to 12 centimeters (4 to 5 inches) long.'],
+ try:'Put your hands on your hips, then slide them up and around to your back, just below your ribs. Your kidneys are tucked inside, right about there.',
+ src:[['KidsHealth (Nemours): Urinary system and kidneys','https://kidshealth.org/en/parents/urinary-system.html'],['National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK): Your kidneys and how they work','https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work'],['Britannica: Joseph E. Murray','https://www.britannica.com/biography/Joseph-E-Murray']]},
+
+/* Brain and nerves */
+brain:{name:'Brain',fx:'sparkle',found:'About 1600 BCE: the brain is written about',
+ text:{le:['Your brain is inside your skull. It is soft and wrinkly, and it is the boss of your whole body.','It lets you think, learn, remember, feel and dream.','It also runs things you don’t think about, like breathing and your heartbeat.'],
+  tb:['The biggest part of the brain, the cerebrum (say it: suh-REE-brum), handles thinking, memory, speech and moving on purpose. Its left side controls the right side of your body, and its right side controls the left.','The cerebellum (say it: sair-uh-BELL-um), at the back, helps with balance and smooth movements.','The brain stem connects the brain to the spinal cord and controls breathing, heartbeat and sleep.','About 3,600 years ago, an Egyptian doctor wrote the Edwin Smith Papyrus. It is the oldest known writing that describes the brain.']},
+ wow:'Your brain uses about a fifth of all the energy your body makes, even though it is only about 2 percent of your weight!',
+ how:['How heavy?','A grown-up’s brain weighs about 1.4 kilograms (3 pounds), about as much as a small pineapple.'],
+ try:'Try writing your name with the hand you don’t usually use. It feels hard because your brain hasn’t practiced it yet. Practice a little every day and see if it gets easier!',
+ src:[['KidsHealth (Nemours): All about the brain and nervous system','https://kidshealth.org/en/parents/nervous-system.html'],['National Institute of Neurological Disorders and Stroke (NINDS): Brain basics, know your brain','https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain'],['Britannica: Edwin Smith papyrus','https://www.britannica.com/topic/Edwin-Smith-papyrus']]},
+nerves:{name:'Nerves',fx:'zap',found:'1880s: nerve cells are seen one by one',
+ text:{le:['Nerves are like wires that run all through your body.','They carry messages from your body to your brain, like “this is hot!” or “that tickles!”','They also carry messages from your brain to your muscles, like “wave your hand!”'],
+  tb:['Your spinal cord is a thick bundle of nerves running down your back, protected by the bones of your spine. It connects your brain to the rest of your body.','Nerves are made of nerve cells called neurons. Each neuron has long branches that pass signals to the next one.','Neurons send tiny electrical signals. At the gap between two neurons, chemicals carry the message across.','In the 1880s and 1890s, Santiago Ramón y Cajal (say it: ka-HALL), a Spanish scientist, used a special stain to see single neurons. He drew them so well that his drawings are still in books today.']},
+ wow:'The fastest nerve signals zoom at about 120 meters a second. That is faster than a race car!',
+ how:['How fast?','The fastest nerve signals travel about 120 meters (400 feet) every second, more than 400 kilometers (250 miles) an hour.'],
+ try:'Ask a friend to hold a ruler just above your open hand, then drop it without warning. Catch it as fast as you can. The number where you caught it shows how fast your nerves and muscles reacted!',
+ src:[['KidsHealth (Nemours): All about the brain and nervous system','https://kidshealth.org/en/parents/nervous-system.html'],['National Institute of Neurological Disorders and Stroke (NINDS): Brain basics, the life and death of a neuron','https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron'],['The Nobel Prize: Santiago Ramón y Cajal, biographical','https://www.nobelprize.org/prizes/medicine/1906/cajal/biographical/']]},
+sleep:{name:'Sleep',fx:'lullaby',found:'1953: dream sleep is discovered',
+ text:{le:['Every living animal needs rest, and people need sleep.','While you sleep, your body grows and fixes itself, and your brain sorts out what you learned.','Most dreams happen in a kind of sleep where your eyes move back and forth under your eyelids.'],
+  tb:['Sleep comes in cycles of about 90 minutes. You go from light sleep to deep sleep, then into dream sleep, many times a night.','Dream sleep is called REM sleep, short for rapid eye movement. In 1953, scientists Eugene Aserinsky and Nathaniel Kleitman discovered it while watching sleepers’ eyes.','In deep sleep, the body releases growth hormone (say it: HOR-mone), which helps kids grow. The brain also stores new memories.','Kids 6 to 12 years old need about 9 to 12 hours of sleep every night.']},
+ wow:'You spend about a third of your life asleep!',
+ how:['How long?','Kids ages 6 to 12 need about 9 to 12 hours of sleep every night.'],
+ try:'Tonight, notice when you go to bed and when you wake up. How many hours did you sleep? How did you feel in the morning?',
+ src:[['CDC: About sleep','https://www.cdc.gov/sleep/about/index.html'],['National Institute of Neurological Disorders and Stroke (NINDS): Brain basics, understanding sleep','https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep']]},
+
+/* Senses */
+eyes:{name:'Eyes',fx:'sparkle',found:'About 1021: how eyes see light',
+ text:{le:['Your eyes let you see. Light comes into your eye through the black dot in the middle, called the pupil.','At the back of your eye, special cells catch the light and send a message to your brain.','Your brain turns the message into the picture you see.'],
+  tb:['The colored ring around the pupil is the iris. It makes the pupil bigger in the dark to let in more light, and smaller in bright light.','Behind the pupil, the lens bends light to make a sharp picture on the retina (say it: RET-in-uh), at the back of the eye.','The retina has rod cells that see in dim light and cone cells that see color. The picture on the retina is upside down, and your brain flips it.','About 1,000 years ago, Ibn al-Haytham, a scientist in Cairo, showed that we see because light bounces off things and into our eyes.']},
+ wow:'Your eyes blink about 15 to 20 times a minute, to keep them wet and clean.',
+ how:['How many colors?','People can tell apart about a million different colors, using just three kinds of color-seeing cone cells.'],
+ try:'Look in a mirror in a dim room, then turn on a bright light. Watch your pupils shrink! Then close your eyes for a few seconds and open them again.',
+ src:[['KidsHealth (Nemours): Eyes','https://kidshealth.org/en/parents/eyes.html'],['National Eye Institute: How the eyes work','https://www.nei.nih.gov/learn-about-eye-health/healthy-vision/how-eyes-work'],['Britannica: Ibn al-Haytham','https://www.britannica.com/biography/Ibn-al-Haytham']],
+ xw:[['Light and rainbows, in Physical Science',PHYS+'#light'],['Ibn al-Haytham, in Physical Science',PHYS+'#ibn-al-haytham']]},
+ears:{name:'Ears',fx:'ring',found:'1970s: implants that help people hear',
+ text:{le:['Your ears catch sounds. Sounds are wiggles in the air, called vibrations.','The sound goes into your ear and makes your eardrum shake, like a little drum.','Deep inside, tiny hairs turn the shaking into messages for your brain.'],
+  tb:['The outer ear funnels sound into the ear canal. The eardrum vibrates and passes the vibrations to three tiny bones: the hammer, the anvil and the stirrup.','Those bones pass the vibrations to the cochlea (say it: KOKE-lee-uh), a snail-shaped tube full of liquid. Tiny hair cells inside turn them into nerve signals.','Your inner ear also has loops of liquid that help you keep your balance.','Loud noises can hurt the hair cells for good, so it is smart to protect your ears. A cochlear implant can help some people who cannot hear to sense sound.']},
+ wow:'Feeling dizzy after spinning? That is the liquid in your inner ear still sloshing around after you stop!',
+ how:['How small?','The stirrup bone in your ear is the smallest bone in your body, about 3 millimeters long, about the size of a grain of rice.'],
+ try:'Cup your hands behind your ears and listen. Do sounds seem louder? You just made bigger outer ears, like a fox or a rabbit!',
+ src:[['KidsHealth (Nemours): Ears','https://kidshealth.org/en/parents/ears.html'],['National Institute on Deafness and Other Communication Disorders (NIDCD): How do we hear?','https://www.nidcd.nih.gov/health/how-do-we-hear'],['NIDCD: Cochlear implants','https://www.nidcd.nih.gov/health/cochlear-implants']],
+ xw:[['How sound works, in Physical Science',PHYS+'#sound']]},
+nose:{name:'Nose and smell',fx:'sniff',found:'2004: a Nobel Prize for smell',
+ text:{le:['Your nose lets you smell, and it warms and cleans the air you breathe.','Smells are tiny bits floating in the air. When you sniff, they float up into your nose.','Special cells at the top of your nose catch them and tell your brain what you are smelling.'],
+  tb:['High up inside your nose is a small patch of smell cells. Each one has receptors that catch certain smell chemicals.','Your nose has about 400 kinds of smell receptors. Mixed together, their signals let you tell apart a huge number of smells.','Sticky mucus and tiny hairs in your nose trap dust and germs before they reach your lungs.','In 2004, Richard Axel and Linda Buck won the Nobel Prize for discovering how smell receptors work.']},
+ wow:'Most of what we call taste is really smell. Hold your nose and eat a bite of apple. Can you still tell what it is?',
+ how:['How many kinds?','Your nose has about 400 kinds of smell catchers, called receptors.'],
+ try:'With a grown-up, put a few things with strong smells in cups, like an orange peel, cinnamon and soap. Close your eyes and sniff. Can you name each one?',
+ src:[['KidsHealth (Nemours): Nose','https://kidshealth.org/en/parents/nose.html'],['The Nobel Prize: The Nobel Prize in Physiology or Medicine 2004, press release','https://www.nobelprize.org/prizes/medicine/2004/press-release/'],['NIH MedlinePlus: Taste and smell disorders','https://medlineplus.gov/tasteandsmelldisorders.html']]},
+tongue:{name:'Tongue and taste',fx:'pop',found:'1908: umami, the fifth taste',
+ text:{le:['Your tongue is a strong muscle. It helps you talk, chew and swallow.','It is covered with thousands of tiny taste buds.','Taste buds can tell sweet, salty, sour, bitter and a savory taste called umami (say it: oo-MAH-mee).'],
+  tb:['The little bumps on your tongue are called papillae (say it: puh-PIL-ee). Most of them hold taste buds.','You have about 10,000 taste buds. Each one lasts only a week or two before it is replaced.','Every part of your tongue can taste all five tastes. The old “tongue map” that put sweet on the tip and bitter at the back is a myth.','In 1908, a Japanese chemist named Kikunae Ikeda (say it: kee-koo-NYE ee-KEH-dah) discovered umami, the savory taste in foods like soup broth, tomatoes and cheese.']},
+ wow:'Kids are often extra sensitive to bitter tastes. That might be one reason some vegetables taste extra strong to kids, and taste milder as they grow up!',
+ how:['How many?','You have about 10,000 taste buds, and they are replaced every week or two.'],
+ try:'Put a tiny bit of salt, sugar and lemon juice on different parts of your tongue. Can every part taste all three? Remember: no tasting anything without a grown-up’s okay!',
+ src:[['KidsHealth (Nemours): Tongue','https://kidshealth.org/en/parents/tongue.html'],['NIH MedlinePlus: Taste and smell disorders','https://medlineplus.gov/tasteandsmelldisorders.html'],['Britannica: Umami','https://www.britannica.com/topic/umami']]},
+skin:{name:'Skin and touch',fx:'tick',found:'Every day',
+ text:{le:['Your skin covers your whole body. It keeps germs out and water in.','It lets you feel things: soft and rough, hot and cold, a tickle or an itch.','It also helps you stay cool. When you get hot, you sweat, and the sweat dries and cools you down.'],
+  tb:['Skin has three main layers. The outer epidermis (say it: ep-ih-DUR-mis) is always making new cells and shedding old ones. The dermis below holds nerves, blood vessels, hair roots and sweat glands. The bottom layer is fat that keeps you warm.','Your skin has different touch receptors for light touch, pressure, vibration, heat, cold and pain. Your fingertips and lips have the most.','Skin makes melanin (say it: MEL-uh-nin), the color that helps protect it from the Sun. Different amounts of melanin give people their different skin colors.','Your skin is your body’s largest organ.']},
+ wow:'Your fingerprints are yours alone. Even identical twins have different fingerprints!',
+ how:['How big?','A grown-up’s skin would cover about 2 square meters (20 square feet), about the size of a single bed sheet.'],
+ try:'Close your eyes and have a friend touch your arm with one or two pencil tips close together. Can you tell whether it is one or two? Now try on a fingertip!',
+ src:[['KidsHealth (Nemours): Skin','https://kidshealth.org/en/parents/skin.html'],['Britannica: Human skin','https://www.britannica.com/science/human-skin']]},
+
+/* Growing and staying well */
+germs:{name:'Germs',fx:'fizz',found:'1860s: germs cause sickness',
+ text:{le:['Germs are tiny living things, much too small to see. Bacteria (say it: bak-TEER-ee-uh) and viruses are two kinds.','Most bacteria are harmless, and many are helpers. Trillions live in your tummy and help you digest food!','A few kinds of germs can make you sick, like with a cold or the flu.'],
+  tb:['Bacteria are single living cells. Viruses are even smaller. They are not cells at all, and they can only make copies of themselves inside a living cell.','In the 1860s and 1870s, Louis Pasteur in France and Robert Koch in Germany showed that some germs cause disease. This idea is called germ theory.','Helpful bacteria are used to make yogurt and cheese, and the ones in your gut help keep harmful germs away.','Germs spread by coughs and sneezes, dirty hands and sometimes food or water. That is why washing hands and covering sneezes help so much.']},
+ wow:'The picture shows E. coli (say it: EE KOH-lie) bacteria, magnified thousands of times. Most kinds of E. coli live peacefully in your gut and are harmless!',
+ how:['How small?','A typical bacterium is about 1 to 2 micrometers long. About 500 of them lined up would fit across the head of a pin.'],
+ try:'Put a little glitter on your hands (pretend germs!), then shake hands with a friend. Where did the glitter go? Then try washing it off with just water, and then with soap.',
+ src:[['KidsHealth (Nemours): Immune system','https://kidshealth.org/en/parents/immune-system.html'],['Britannica: Germ theory','https://www.britannica.com/science/germ-theory'],['Britannica: Louis Pasteur','https://www.britannica.com/biography/Louis-Pasteur']],
+ xw:[['See the Physical Science world',PHYS]]},
+immune:{name:'Body defenders',fx:'shield',found:'1880s: white blood cells that eat germs',
+ text:{le:['Your body has its own team of defenders. It is called the immune system (say it: ih-MYOON).','Your skin and the sticky mucus in your nose are the first walls that keep germs out.','If germs get in, white blood cells chase them down and gobble them up!'],
+  tb:['Some white blood cells, like the one in the picture, swallow germs whole. In the 1880s, Élie Metchnikoff (say it: AY-lee METCH-nih-koff) discovered these germ eaters.','Other white blood cells make antibodies (say it: AN-tih-bod-eez), proteins that stick to one kind of germ and mark it for destruction.','Your immune system remembers germs it has fought before, so it can fight them faster next time. That is called immunity.','Vaccines safely teach your immune system to recognize a germ, so it is ready before the real germ ever shows up.']},
+ wow:'A fever is one of your body’s ways of fighting germs. Many germs don’t like the extra heat!',
+ how:['How many?','A drop of blood the size of a pinhead holds about 5,000 to 10,000 white blood cells.'],
+ try:'Next time you sneeze or cough, do it into your elbow. You are helping everyone else’s defenders too!',
+ src:[['KidsHealth (Nemours): Immune system','https://kidshealth.org/en/parents/immune-system.html'],['National Institute of Allergy and Infectious Diseases (NIAID): Overview of the immune system','https://www.niaid.nih.gov/research/immune-system-overview'],['The Nobel Prize: Ilya Mechnikov, biographical','https://www.nobelprize.org/prizes/medicine/1908/mechnikov/biographical/']]},
+handwashing:{name:'Clean hands',fx:'splash',found:'1847: doctors start washing their hands',
+ text:{le:['Washing your hands with soap and water is one of the best ways to stop germs.','Germs hide on your hands after you play, cough, sneeze or use the bathroom.','Scrub for as long as it takes to hum “Happy Birthday” twice, then rinse and dry.'],
+  tb:['Soap is a germ breaker. One end of a soap molecule grabs water, and the other end grabs oils and dirt. Scrubbing pulls germs off your skin so water can rinse them away, and soap can break some germs apart.','Wash before eating and after using the bathroom, blowing your nose, coughing or sneezing, and touching animals.','In 1847, a doctor in Vienna named Ignaz Semmelweis (say it: IG-nahts ZEM-ul-vise) noticed that far fewer mothers got sick when doctors washed their hands. Many doctors at the time did not believe him.','Years later, germ theory showed that he was right.']},
+ wow:'Washing hands with soap can stop about a third of tummy bugs, and about one in five colds and other breathing sicknesses!',
+ how:['How long?','Scrub for at least 20 seconds, about as long as humming “Happy Birthday” two times.'],
+ try:'Rub a little cooking oil and cinnamon on your hands (pretend germs!). Rinse with plain water. Now wash again with soap. Which one got them clean?',
+ src:[['CDC: Clean hands','https://www.cdc.gov/clean-hands/about/index.html'],['CDC: About handwashing','https://www.cdc.gov/clean-hands/data-research/facts-stats/index.html'],['Britannica: Ignaz Semmelweis','https://www.britannica.com/biography/Ignaz-Philipp-Semmelweis']]},
+healthy:{name:'Food, play and rest',fx:'chime',found:'Every day',
+ text:{le:['Your body needs good fuel, which is food and water, to grow and play.','Fruits and vegetables, grains, beans, fish, meat, eggs and milk all help in different ways.','Running, jumping and playing make your heart and muscles strong, and sleep lets your body rest and grow.'],
+  tb:['Food gives you energy and nutrients. Proteins build muscles. Carbohydrates (say it: kar-boh-HY-drates) give quick energy. Healthy fats, vitamins and minerals keep everything working.','A good plan is to fill half your plate with fruits and vegetables, and the other half with grains and protein foods.','Experts say kids should be active for at least 60 minutes every day.','No food is “good” or “bad” all by itself. Eating a mix of foods, drinking water and getting enough sleep helps your body do its best.']},
+ wow:'Your body is about 60 percent water, so drinking water helps every part of you work!',
+ how:['How long?','Kids should be active for at least 60 minutes every day. Playing tag, riding a bike and dancing all count!'],
+ try:'Look at your next meal. How many different colors of food can you count on your plate?',
+ src:[['USDA MyPlate: Kids','https://www.myplate.gov/life-stages/kids'],['CDC: Physical activity for children','https://www.cdc.gov/physical-activity-basics/guidelines/children.html'],['U.S. Geological Survey: The water in you','https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body']]},
+growth:{name:'Growing up',fx:'chime',found:'Every day',
+ text:{le:['You are growing all the time, even while you sleep!','Your bones get longer, your muscles get stronger, and your brain learns new things every day.','Everybody grows at their own speed. Some kids grow fast, and some grow later.'],
+  tb:['Kids grow taller because the ends of their long bones have growth plates, made of cartilage. New bone forms there until the end of the teen years.','Growth is guided by hormones, chemical messages from glands in your body. Growth hormone is made by a small gland under your brain.','Between about 8 and 14 years old, kids start puberty (say it: PYOO-ber-tee), when the body begins to change into a grown-up body. Kids grow faster, voices change and new hair grows.','Puberty starts at different times for different people, and that is normal. A parent, doctor or school nurse is a great person to ask questions.']},
+ wow:'Babies grow so fast that most are about twice as heavy as at birth by the time they are 5 or 6 months old!',
+ how:['How tall?','Most kids grow about 5 to 6 centimeters (2 to 2.5 inches) taller every year, until a big growth spurt in puberty.'],
+ try:'With a grown-up, mark your height on a piece of paper taped to a wall. Measure again in six months. How much did you grow?',
+ src:[['KidsHealth (Nemours): Endocrine system','https://kidshealth.org/en/parents/endocrine-system.html'],['KidsHealth (Nemours): Bones, muscles and joints','https://kidshealth.org/en/parents/bones-muscles-joints.html'],['CDC: Growth charts','https://www.cdc.gov/growthcharts/']]},
+babies:{name:'Where babies come from',fx:'lullaby',found:'Every day',
+ text:{le:['Every person starts out as one tiny cell, smaller than the dot on this “i.”','That cell is made when an egg cell from a woman’s body and a sperm cell from a man’s body join together.','The baby grows inside the mother’s body, in a special place called the uterus (say it: YOO-ter-us), for about nine months, until it is ready to be born.'],
+  tb:['A baby starts when a sperm cell joins with an egg cell. This is called fertilization (say it: fur-tuh-luh-ZAY-shun). The new cell has DNA from both birth parents.','That one cell divides again and again. It settles in the uterus, also called the womb, where it grows into an embryo and then a fetus (say it: FEE-tus).','The growing baby gets food and oxygen from the mother’s blood through the placenta (say it: pluh-SEN-tuh) and the umbilical cord (say it: um-BIL-ih-kul). After birth the cord is cut. It doesn’t hurt, and what is left becomes your belly button!','Families come together in many ways, including adoption and foster care. Questions about this are great ones to ask a parent or another trusted grown-up.']},
+ wow:'Your belly button is where your umbilical cord was. It is the spot where you got all your food before you were born!',
+ how:['How long?','A baby grows inside the mother for about 40 weeks, a little more than nine months.'],
+ try:'Ask a grown-up in your family what you were like as a baby. How much did you weigh? How long were you?',
+ src:[['KidsHealth (Nemours): Female reproductive system','https://kidshealth.org/en/parents/female-reproductive-system.html'],['MedlinePlus: Fetal development','https://medlineplus.gov/ency/article/002398.htm']]},
+
+/* Body detectives */
+hippocrates:{name:'Hippocrates',who:1,fx:'chime',found:'About 460 to 370 BCE',
+ life:'About 460 to 370 BCE, on the Greek island of Kos',
+ text:{le:['Hippocrates (say it: hih-POCK-ruh-teez) was a doctor who lived about 2,400 years ago, on an island in Greece.','Back then, many people thought sickness came from angry gods. Hippocrates taught that sickness has natural causes.','He told doctors to watch their patients carefully and write down what they saw.'],
+  tb:['Hippocrates is often called the father of Western medicine. He taught on the Greek island of Kos.','He and his students wrote many books, now called the Hippocratic writings. They describe illnesses and how they change over time.','They also stressed good food, rest, fresh air and exercise. Some of their ideas, like the four “humors” in the body, turned out to be wrong.','Today, many new doctors make a promise based on the Hippocratic Oath, to help patients and do no harm.']},
+ wow:'Nobody knows exactly what Hippocrates looked like. Pictures and statues of him were made long after he lived!',
+ how:['How long ago?','About 2,400 years ago. He was born around 460 BCE.'],
+ src:[['Britannica: Hippocrates','https://www.britannica.com/biography/Hippocrates'],['National Library of Medicine: Ancient Greek medicine','https://www.nlm.nih.gov/hmd/greek/index.html']],
+ xw:[['Visit the History world',HIST]]},
+sushruta:{name:'Sushruta',who:1,fx:'chime',found:'More than 2,000 years ago',
+ life:'More than 2,000 years ago, in ancient India, near the city now called Varanasi',
+ text:{le:['Sushruta (say it: soo-SHROO-tuh) was a doctor in ancient India, more than 2,000 years ago.','He is remembered as one of the first great surgeons. Surgeons are doctors who fix the body using careful tools.','A book of his teachings, the Sushruta Samhita (say it: SUM-hih-tuh), describes more than 100 surgical tools.'],
+  tb:['Sushruta taught in or near Varanasi (say it: vuh-RAH-nuh-see), on the Ganges River. Historians are not sure exactly when he lived, but the book of his teachings was written down and added to over many centuries.','The Sushruta Samhita describes hundreds of illnesses, hundreds of medicines made from plants and minerals, and many operations.','It describes rebuilding a damaged nose using skin from the cheek. Surgeons today still do a version of this, so Sushruta is sometimes called the father of plastic surgery.','He also taught his students to practice their skills on fruits and vegetables before working on people.']},
+ wow:'Sushruta’s students practiced cutting and stitching on melons, gourds and cucumbers!',
+ how:['How long ago?','More than 2,000 years ago, though historians are not sure of the exact time.'],
+ src:[['Britannica: Sushruta','https://www.britannica.com/biography/Sushruta']],
+ xw:[['Cities with drains, in History',HIST+'#indus-cities']]},
+'ibn-sina':{name:'Ibn Sina',who:1,fx:'chime',found:'980 to 1037',
+ life:'980 to 1037, in Persia (today’s Uzbekistan and Iran)',
+ text:{le:['Ibn Sina (say it: IB-un SEE-nuh) was a doctor and thinker who lived about 1,000 years ago in Persia.','He started studying medicine as a teenager, and was treating patients by the time he was 18.','He wrote a giant book about medicine that doctors used for hundreds of years.'],
+  tb:['Ibn Sina was born near Bukhara (say it: boo-KAR-uh), in what is now Uzbekistan. In Europe he became known as Avicenna (say it: av-ih-SEN-uh).','His book The Canon of Medicine gathered what doctors from Greece, Persia, India and the Arab world knew, and added his own observations.','He wrote that some diseases spread from person to person, and that new medicines should be tested carefully before being trusted.','The Canon was translated into Latin and used to teach doctors in Europe until the 1600s. He also wrote about math, music, stars and philosophy.']},
+ wow:'Ibn Sina wrote more than 200 books, on medicine and on almost every other subject!',
+ how:['How long ago?','About 1,000 years ago. He was born in the year 980.'],
+ src:[['Britannica: Avicenna','https://www.britannica.com/biography/Avicenna'],['National Library of Medicine: Islamic culture and the medical arts','https://www.nlm.nih.gov/exhibition/islamic_medical/islamic_00.html']],
+ xw:[['Visit the History world',HIST]]},
+vesalius:{name:'Andreas Vesalius',who:1,fx:'clack',found:'1514 to 1564',
+ life:'1514 to 1564, in Brussels (in today’s Belgium) and Padua, Italy',
+ text:{le:['Andreas Vesalius (say it: vuh-SAY-lee-us) was a doctor who studied how the body is built.','He looked very carefully at real human bodies, instead of just trusting old books.','He made a huge book full of amazing drawings of bones and muscles.'],
+  tb:['For more than 1,000 years, doctors in Europe learned anatomy (say it: uh-NAT-uh-mee) from the books of Galen, a Greek doctor in ancient Rome. But Galen had mostly studied animals, like monkeys and pigs.','Vesalius taught at the University of Padua and studied human bodies himself. He found more than 200 mistakes in Galen’s books.','In 1543, when he was only 28, he published On the Fabric of the Human Body, with beautiful, detailed woodcut pictures.','His book showed that doctors should trust careful looking more than old ideas.']},
+ wow:'The drawings in Vesalius’s book are so detailed that some doctors still admire them today, almost 500 years later!',
+ how:['How long ago?','About 480 years ago. His famous book came out in 1543.'],
+ src:[['National Library of Medicine: Historical anatomies on the web, Andreas Vesalius','https://www.nlm.nih.gov/exhibition/historicalanatomies/vesalius_home.html'],['Britannica: Andreas Vesalius','https://www.britannica.com/biography/Andreas-Vesalius']],
+ xw:[['Visit the History world',HIST]]},
+harvey:{name:'William Harvey',who:1,fx:'heartbeat',found:'1578 to 1657',
+ life:'1578 to 1657, in England',
+ text:{le:['William Harvey was a doctor in England about 400 years ago.','People used to think blood was made in the liver and used up, like fuel.','Harvey showed that the heart pumps the same blood around and around the body, in a big loop.'],
+  tb:['Harvey studied medicine in Padua, Italy, where Vesalius had taught, then became a doctor in London. He was a doctor to King James I and King Charles I.','He measured how much blood the heart pushes out with each beat. Multiplied by all the beats in an hour, it was far more blood than a body could possibly make. So the blood must go round and round.','He also showed that the little flaps in veins only let blood flow toward the heart.','He published his discovery in 1628. He could not see the tiny capillaries that connect arteries to veins. Marcello Malpighi found them with a microscope in 1661.']},
+ wow:'Harvey showed how veins work with a simple test. Press on a vein in your arm, and blood only flows one way: back toward the heart!',
+ how:['How long ago?','About 400 years ago. His famous book about blood came out in 1628.'],
+ src:[['Britannica: William Harvey','https://www.britannica.com/biography/William-Harvey'],['Royal College of Physicians: William Harvey','https://history.rcp.ac.uk/inspiring-physicians/william-harvey']],
+ xw:[['Visit the History world',HIST]]},
+leeuwenhoek:{name:'Antonie van Leeuwenhoek',who:1,fx:'sparkle',found:'1632 to 1723',
+ life:'1632 to 1723, in Delft, the Netherlands',
+ text:{le:['Antonie van Leeuwenhoek (say it: LAY-ven-hook) sold cloth in the Netherlands. He made tiny microscopes as a hobby.','His microscopes were better than anyone else’s, and he looked at everything: pond water, blood, even the gunk on his teeth!','He was the first person to see tiny living things like bacteria. He called them “little animals.”'],
+  tb:['Leeuwenhoek’s microscopes had just one tiny, very curved lens. He made hundreds of them himself and could magnify things more than 200 times.','He was one of the first people to describe red blood cells, and to see blood moving through the tiniest blood vessels.','In 1683, he described bacteria from the plaque on teeth. He sent hundreds of letters about his discoveries to the Royal Society in London.','He had no university training, yet he is called the father of microbiology (say it: my-kro-by-OL-uh-jee), the study of tiny living things.']},
+ wow:'Leeuwenhoek found more tiny living things in the gunk from one person’s teeth than there were people in all of the Netherlands!',
+ how:['How long ago?','About 350 years ago. He saw bacteria in the 1670s and 1680s.'],
+ src:[['Britannica: Antonie van Leeuwenhoek','https://www.britannica.com/biography/Antonie-van-Leeuwenhoek'],['University of California Museum of Paleontology: Antony van Leeuwenhoek','https://ucmp.berkeley.edu/history/leeuwenhoek.html']],
+ xw:[['Visit the History world',HIST]]},
+jenner:{name:'Edward Jenner',who:1,fx:'shield',found:'1749 to 1823',
+ life:'1749 to 1823, in the English countryside',
+ text:{le:['Edward Jenner was a country doctor in England.','Back then, a terrible sickness called smallpox made many people very sick.','Jenner noticed that milkmaids who caught a mild sickness from cows, called cowpox, did not get smallpox. That idea led to the very first vaccine.'],
+  tb:['In 1796, Jenner took material from a cowpox sore on a milkmaid’s hand and put it into a small scratch on a boy named James Phipps. Later, he showed the boy did not catch smallpox.','Jenner called his method vaccination, from vacca, the Latin word for cow.','Testing an idea on a child this way would not be allowed today. Modern vaccines go through many careful safety tests.','Vaccination spread around the world. In 1980, the World Health Organization announced that smallpox had been wiped out everywhere.']},
+ wow:'The word “vaccine” comes from vacca, the Latin word for cow!',
+ how:['How long ago?','About 230 years ago. He tested the first vaccine in 1796.'],
+ src:[['CDC: History of smallpox','https://www.cdc.gov/smallpox/about/history.html'],['Britannica: Edward Jenner','https://www.britannica.com/biography/Edward-Jenner']],
+ xw:[['Visit the History world',HIST]]},
+nightingale:{name:'Florence Nightingale',who:1,fx:'chime',found:'1820 to 1910',
+ life:'1820 to 1910, in England and Turkey',
+ text:{le:['Florence Nightingale was a nurse from England. She is known as the founder of modern nursing.','In a war hospital, she saw that many soldiers got sicker because the hospital was dirty and crowded.','She cleaned it up, and fewer soldiers died. People called her “the Lady with the Lamp,” because she checked on patients at night.'],
+  tb:['In the 1850s, during the Crimean War, Nightingale led a team of nurses at a British army hospital in Scutari (say it: SKOO-tuh-ree), near Istanbul in today’s Turkey.','She and others improved cleaning, fresh air, food and clean water. Far fewer soldiers died afterward.','She was also very good at math. She drew colorful charts to show that more soldiers died from disease than from battle, and used them to convince leaders to change army hospitals.','In 1860 she started a school to train nurses in London. Nurses still celebrate International Nurses Day on her birthday, May 12.']},
+ wow:'Florence Nightingale was the first woman to become a member of the Royal Statistical Society, a group of math and data experts!',
+ how:['How long ago?','About 170 years ago. She led nurses in the Crimean War in the 1850s.'],
+ src:[['Britannica: Florence Nightingale','https://www.britannica.com/biography/Florence-Nightingale'],['Science Museum Group: Florence Nightingale, the pioneer statistician','https://www.sciencemuseum.org.uk/objects-and-stories/florence-nightingale-pioneer-statistician']],
+ xw:[['Visit the History world',HIST]]},
+drew:{name:'Charles Drew',who:1,fx:'drip',found:'1904 to 1950',
+ life:'1904 to 1950, in the United States',
+ text:{le:['Charles Drew was a Black American doctor and scientist from Washington, D.C.','He found better ways to store blood, so it could be saved and given to people who needed it.','His work helped start big blood banks that still save lives today.'],
+  tb:['Drew studied how to keep blood fresh. He showed that plasma, the liquid part of blood, could be stored much longer than whole blood.','In 1940, during World War II, he led the “Blood for Britain” project, sending plasma to help wounded people in Britain. Then he helped start the American Red Cross blood bank.','At the time, the U.S. military kept blood from Black donors separate from blood from white donors. Drew spoke out against this, because blood is the same no matter a person’s skin color.','He became a leading surgeon and teacher at Howard University, and trained many Black surgeons.']},
+ wow:'Drew was also a star athlete. In college he was a top football player and track runner!',
+ how:['How long ago?','About 85 years ago. He set up the blood plasma project in 1940.'],
+ src:[['National Library of Medicine, Profiles in Science: The Charles R. Drew papers','https://profiles.nlm.nih.gov/spotlight/bg'],['Britannica: Charles Richard Drew','https://www.britannica.com/biography/Charles-Richard-Drew']],
+ xw:[['Visit the History world',HIST]]},
+franklin:{name:'Rosalind Franklin',who:1,fx:'sparkle',found:'1920 to 1958',
+ life:'1920 to 1958, in England and France',
+ text:{le:['Rosalind Franklin was a scientist from England. She used X-rays to take pictures of things too small to see.','One of her pictures, called Photo 51, showed that DNA is shaped like a twisty ladder.','Her work helped other scientists figure out how DNA is built.'],
+  tb:['Franklin was an expert in X-ray crystallography (say it: kris-tuh-LOG-ruh-fee), shining X-rays through a substance and studying the patterns they make.','In 1952, she and her student Raymond Gosling made Photo 51, a very clear X-ray picture of DNA. It showed an X shape that pointed to a helix.','Without her permission, the picture and her data were shown to James Watson and Francis Crick, who used them to build their famous DNA model in 1953.','Franklin later studied viruses. She died of cancer in 1958, at only 37. Watson, Crick and Maurice Wilkins won the Nobel Prize in 1962, and today she is honored as a key part of the discovery.']},
+ wow:'A Mars rover is named after Rosalind Franklin!',
+ how:['How long ago?','About 70 years ago. Photo 51 was taken in 1952.'],
+ src:[['Britannica: Rosalind Franklin','https://www.britannica.com/biography/Rosalind-Franklin'],['National Library of Medicine, Profiles in Science: The Rosalind Franklin papers','https://profiles.nlm.nih.gov/spotlight/kr'],['European Space Agency: Rosalind Franklin rover','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Exploration/ExoMars/ExoMars_rover']],
+ xw:[['Visit the History world',HIST]]}
+};
+
+
+/* ---------- Pictures: [alt text, credit, [license, license link], Wikimedia Commons file]. PK says what kind of picture each one is. ---------- */
+const CM='https://commons.wikimedia.org/wiki/File:';
+const PD='Public domain';
+const BYSA4=['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],BYSA3=['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],BY4=['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],BY3=['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'],BY25=['CC BY 2.5','https://creativecommons.org/licenses/by/2.5/'],PDL=[PD,''];
+const PH={
+cells:['A labeled drawing of an animal cell, cut open to show the nucleus, mitochondria and other parts inside','Mariana Ruiz Villarreal (LadyofHats)',PDL,'Animal cell structure en.svg'],
+dna:['A labeled drawing of DNA as a twisting ladder, with the four letters A, T, C and G as the rungs','Zephyris',BYSA3,'DNA Structure+Key+Labelled.pn NoBB.png'],
+organs:['A drawing of a person’s body outline showing the main organs inside: brain, lungs, heart, liver, stomach, intestines and more','Mikael Häggström',PDL,'Internal organs.png'],
+skeleton:['A labeled drawing of the whole human skeleton, seen from the front','Mariana Ruiz Villarreal (LadyofHats)',PDL,'Human skeleton front en.svg'],
+joints:['A labeled drawing of the inside of a knee joint, showing the bones, cartilage and ligaments','Mysid',PDL,'Knee diagram.svg'],
+muscles:['A labeled drawing of the muscles of the human body, seen from the front','Mikael Häggström',PDL,'Muscles anterior labeled.png'],
+heart:['A labeled drawing of the inside of the heart, with arrows showing which way the blood flows through its four chambers','Wapcaplet',BYSA3,'Diagram of the human heart (cropped).svg'],
+blood:['A microscope picture of a red blood cell shaped like a dimpled disk, a fuzzy white blood cell and a tiny platelet, colored red, blue and yellow','Electron Microscopy Facility, National Cancer Institute',PDL,'Red White Blood cells.jpg'],
+vessels:['A drawing of the body with red arteries and blue veins branching out from the heart to every part','Mariana Ruiz Villarreal (LadyofHats)',PDL,'Circulatory System en.svg'],
+lungs:['A labeled drawing of the breathing system: the nose, mouth, windpipe, the two lungs and the diaphragm muscle under them','Mariana Ruiz Villarreal (LadyofHats) and Jmarchn',PDL,'Respiratory system complete en.svg'],
+teeth:['A labeled drawing of a tooth cut in half, showing the hard enamel outside and the soft living center inside','BruceBlaus (Blausen Medical)',BY3,'Blausen 0863 ToothAnatomy 02.png'],
+stomach:['A labeled drawing of the digestive system, from the mouth down through the esophagus, stomach and intestines','Mariana Ruiz Villarreal (LadyofHats) and Jmarchn',PDL,'Digestive system diagram en.svg'],
+intestines:['A drawing of the small intestine coiled up in the belly, with a close-up of its tiny finger-like villi','BruceBlaus (Blausen Medical)',BY3,'Blausen 0817 SmallIntestine Anatomy.png'],
+liver:['A drawing of a body showing where the liver sits, on the right side under the ribs','BruceBlaus (Blausen Medical)',BY3,'Blausen 0616 Liver Location.png'],
+kidneys:['A drawing of a kidney, bean-shaped, cut open to show its parts, with the tube that carries urine away','BruceBlaus (Blausen Medical)',BY3,'Blausen 0592 KidneyAnatomy 01.png'],
+brain:['A drawing of the brain from the side, with colored areas for moving, feeling, seeing, hearing and more','BruceBlaus (Blausen Medical)',BY3,'Blausen 0102 Brain Motor&Sensory.png'],
+nerves:['A drawing of a person with the brain, spinal cord and nerves branching out to every part of the body','Medium69 and Jmarchn',BYSA4,'Nervous system diagram-en.svg'],
+nose:['A drawing of the inside of the nose, with the smell nerves at the top that send messages to the brain','Andrewmeyerson',BYSA3,'Olfactory System Large Unlabeled.jpg'],
+tongue:['A labeled drawing of the tongue and its bumps, called papillae, with taste buds tucked inside','OpenStax',BY4,'1402 The Tongue.jpg'],
+sleep:['A young child fast asleep on a pillow','Alessandro Zangrilli',PDL,'A child sleeping.jpg'],
+eyes:['A labeled drawing of the inside of an eye: the pupil, iris, lens and retina','Rhcastilhos and Jmarchn',BYSA3,'Schematic diagram of the human eye en.svg'],
+ears:['A labeled drawing of the ear: the outer ear, the eardrum, three tiny bones and the snail-shaped cochlea','Lars Chittka and Axel Brockmann',BY25,'Anatomy of the Human Ear en.svg'],
+germs:['A microscope picture of E. coli bacteria, shaped like tiny pink rods, magnified thousands of times','National Institute of Allergy and Infectious Diseases (NIAID)',PDL,'E. coli Bacteria (7316101966).jpg'],
+immune:['A microscope picture of a white blood cell, colored yellow, catching orange rod-shaped bacteria','Volker Brinkmann',BY25,'Neutrophil with anthrax copy.jpg'],
+healthy:['The MyPlate picture: a plate split into fruits, vegetables, grains and protein, with a cup of dairy beside it','U.S. Department of Agriculture',PDL,'Myplate blue.jpg'],
+babies:['A newborn baby yawning','Martin Falbisoner',BYSA4,'Yawning Infant, August 2018.jpg'],
+hippocrates:['An old engraving of Hippocrates, an old man with a beard, based on an ancient statue','Paulus Pontius, after Peter Paul Rubens',PDL,'Hippocrates rubens.jpg'],
+sushruta:['A statue of Sushruta holding a scroll, at the Royal Australasian College of Surgeons in Melbourne','Heroesdontexist',BYSA4,'A statue of Sushruta at RACS, Melbourne.jpg'],
+'ibn-sina':['An old painted portrait of Ibn Sina wearing a turban','Wellcome Collection',BY4,'Portrait of Avicenna Wellcome M0000768.jpg'],
+vesalius:['A woodcut of Andreas Vesalius with a beard, from his famous book','Attributed to Jan van Calcar',PDL,'Vesalius Fabrica portrait.jpg'],
+harvey:['A painted portrait of William Harvey with a pointed beard and white collar','After Daniël Mijtens',PDL,'William Harvey 2.jpg'],
+leeuwenhoek:['A painted portrait of Antonie van Leeuwenhoek in a long curly wig','Jan Verkolje',PDL,'Jan Verkolje - Antonie van Leeuwenhoek.jpg'],
+jenner:['A painted portrait of Edward Jenner in a dark coat','James Northcote',PDL,'Edward Jenner by James Northcote.jpg'],
+nightingale:['An old photograph of Florence Nightingale, sitting, with her hair parted in the middle','Henry Hering',PDL,'Florence Nightingale (H Hering NPG x82368).jpg'],
+drew:['A black and white photograph of Charles Drew in a suit and tie','Associated Photographic Services',PDL,'Portrait of Charles Drew.jpg'],
+franklin:['A black and white photograph of Rosalind Franklin, smiling','MRC Laboratory of Molecular Biology',BYSA4,'Rosalind Franklin.jpg']
+};
+const PK={cells:'Diagram',dna:'Diagram',organs:'Diagram',skeleton:'Diagram',joints:'Diagram',muscles:'Diagram',heart:'Diagram',blood:'Microscope picture',vessels:'Diagram',lungs:'Diagram',teeth:'Diagram',stomach:'Diagram',intestines:'Diagram',liver:'Diagram',kidneys:'Diagram',brain:'Diagram',nerves:'Diagram',eyes:'Diagram',ears:'Diagram',skin:'Diagram',germs:'Microscope picture',immune:'Microscope picture',healthy:'Diagram',babies:'Photo',hippocrates:'Print',sushruta:'Photo',"ibn-sina":'Painting',vesalius:'Print',harvey:'Painting',leeuwenhoek:'Painting',jenner:'Painting',nightingale:'Photo',drew:'Photo',franklin:'Photo',nose:'Diagram',tongue:'Diagram',sleep:'Photo'};
+const cmLink=f=>CM+encodeURIComponent(f.replace(/ /g,'_'));
+const fitOf=k=>PK[k]==='Diagram'?'fit':(A[k]&&A[k].who?'ptop':'');
+const pic=(k,alt)=>PH[k]?`<img src="photos/${k}.jpg" alt="${alt}" class="${fitOf(k)}" loading="lazy" decoding="async" width="300" height="300">`:`<svg viewBox="0 0 120 90" aria-hidden="true" style="width:100%;height:auto;aspect-ratio:1;border-radius:16px;display:block">${SC[topOf[k].id]}</svg>`;
+
+/* ---------- Reading level: shared with the other Wowee worlds, stored only on this device ---------- */
+let level=null;try{level=localStorage.getItem('wowee-level')}catch(e){}
+if(level!=='le'&&level!=='tb')level=null;
+const lv=()=>level||'le';
+const pickL=x=>x&&typeof x==='object'&&!Array.isArray(x)?(x[lv()]||x.le||x.tb):x;
+
+/* ---------- Lookups ---------- */
+const ALLG=[...TOP,...ERA];
+const topOf={},eraOf={};TOP.forEach(g=>g.kids.forEach(k=>topOf[k]=g));ERA.forEach(g=>g.kids.forEach(k=>eraOf[k]=g));
+const ALL=[...TOP.map(g=>g.id),...ERA.map(g=>g.id),...Object.keys(A)];
+const grp=id=>ALLG.find(g=>g.id===id);
+function nextFor(id){const t=topOf[id],e=eraOf[id];const sib=t.kids.filter(k=>k!==id);const i=t.kids.indexOf(id);
+ const a=sib[i%sib.length],b=sib[(i+1)%sib.length];const other=e.kids.filter(k=>k!==id&&topOf[k]!==t);const c=other[(i*3)%other.length]||e.id;
+ return [...new Set([a,b,c])]}
+const get=id=>{const g=grp(id);if(g)return{g,isGroup:1,name:g.name,text:g.text[lv()],wow:pickL(g.wow),src:g.src,xw:g.xw||[]};
+ const a=Object.hasOwn(A,id)?A[id]:null;return a?{...a,text:a.text[lv()],wow:pickL(a.wow),t:topOf[id],e:eraOf[id],next:nextFor(id),xw:a.xw||[]}:null};
+
+/* ---------- Scenes: small drawings for each topic and era ---------- */
+/* ---------- Scenes: small drawings for each body system and time ---------- */
+const HEART='<path d="M60 74S28 56 28 36a14 14 0 0 1 32-8 14 14 0 0 1 32 8c0 20-32 38-32 38z"';
+const SC={
+building:`<rect width="120" height="90" fill="#ffe7df"/><ellipse cx="60" cy="45" rx="44" ry="32" fill="#ffd0c2" stroke="#3a0d14" stroke-width="2.5"/><circle cx="60" cy="45" r="13" fill="#b35a8a"/><circle cx="56" cy="42" r="4" fill="#5b1d44"/><ellipse cx="32" cy="38" rx="8" ry="4" fill="#ff8a5c" transform="rotate(-20 32 38)"/><ellipse cx="86" cy="56" rx="8" ry="4" fill="#ff8a5c" transform="rotate(25 86 56)"/><g fill="#3a0d14"><circle cx="38" cy="60" r="2"/><circle cx="84" cy="30" r="2"/><circle cx="78" cy="66" r="1.6"/></g>`,
+move:`<rect width="120" height="90" fill="#f7eed6"/><g fill="#fffaf0" stroke="#2e2200" stroke-width="2.5"><path d="M30 20a7 7 0 1 1 10 6l40 38a7 7 0 1 1-6 10 7 7 0 1 1-10-6L24 30a7 7 0 1 1 6-10z"/></g><path d="M86 14q14 10 6 26" stroke="#d9542b" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+pump:`<rect width="120" height="90" fill="#a3222e"/>${HEART} fill="#ff6b6b" stroke="#fff2f2" stroke-width="3"/><path d="M10 50h22l6-12 8 24 6-12h56" stroke="#fff2f2" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
+food:`<rect width="120" height="90" fill="#ffd796"/><circle cx="60" cy="48" r="32" fill="#fff" stroke="#3a2200" stroke-width="2.5"/><circle cx="60" cy="48" r="24" fill="#fff6e6"/><circle cx="50" cy="44" r="8" fill="#e53935"/><path d="M58 52q8-14 16 0z" fill="#43a047"/><rect x="48" y="54" width="14" height="8" rx="3" fill="#c9844a"/><path d="M14 20v50M20 20v14a6 6 0 0 1-12 0V20M106 20c-6 8-6 20 0 22v28" stroke="#3a2200" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+brain:`<rect width="120" height="90" fill="#4a3b9e"/><path d="M34 52c-10-2-12-16-2-20 0-12 14-16 20-10 6-8 22-6 24 4 12-2 18 10 12 18 6 8-2 18-12 16-4 8-18 8-22 2-8 4-18 0-20-10z" fill="#ffb3c7" stroke="#2a1f66" stroke-width="2.5"/><path d="M50 30c4 6 0 12 6 16M70 28c-4 8 4 12 0 20M44 46c6 0 8 6 14 4" stroke="#c86a8c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M66 66v14" stroke="#ffb3c7" stroke-width="6" stroke-linecap="round"/><g fill="#ffe27a"><circle cx="18" cy="18" r="2"/><circle cx="104" cy="22" r="2"/></g>`,
+senses:`<rect width="120" height="90" fill="#bdeee2"/><path d="M14 30q16-16 32 0-16 16-32 0z" fill="#fff" stroke="#06302a" stroke-width="2.5"/><circle cx="30" cy="30" r="6" fill="#2f7d6d"/><circle cx="30" cy="30" r="2.6" fill="#06302a"/><path d="M84 18c10 0 14 10 10 18-3 6-8 6-8 12s-6 8-10 4" fill="none" stroke="#06302a" stroke-width="3" stroke-linecap="round"/><path d="M26 66q4-10 8 0" stroke="#06302a" stroke-width="3" fill="none"/><path d="M20 70h20" stroke="#06302a" stroke-width="3" stroke-linecap="round"/><path d="M70 64q10 14 22 0" fill="#ff8aa0" stroke="#06302a" stroke-width="2.5"/>`,
+well:`<rect width="120" height="90" fill="#cdeca5"/><path d="M40 30h40l-6 46H46z" fill="#fff" stroke="#173000" stroke-width="2.5"/><path d="M46 46q14 6 28 0" stroke="#7fc3e8" stroke-width="10"/><g fill="#fff" stroke="#173000" stroke-width="1.5"><circle cx="30" cy="22" r="6"/><circle cx="90" cy="20" r="8"/><circle cx="96" cy="40" r="4"/><circle cx="22" cy="44" r="4"/></g><path d="M58 20l4-8 4 8" stroke="#173000" stroke-width="2.5" fill="none"/>`,
+detectives:`<rect width="120" height="90" fill="#243e58"/><circle cx="52" cy="40" r="22" fill="#cfe8ff" stroke="#eef6ff" stroke-width="6"/><path d="M68 56 92 80" stroke="#eef6ff" stroke-width="9" stroke-linecap="round"/><path d="M44 32a10 10 0 0 1 14-2" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#ff6b6b">${HEART.replace('M60 74S28 56 28 36a14 14 0 0 1 32-8 14 14 0 0 1 32 8c0 20-32 38-32 38z','M52 50S42 44 42 37a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 7-10 13-10 13z')}/></g>`,
+ancient:`<rect width="120" height="90" fill="#f6dfae"/><rect y="74" width="120" height="16" fill="#c9a364"/><rect x="30" y="16" width="60" height="50" rx="4" fill="#f1d8a0" stroke="#3a2400" stroke-width="2"/><path d="M28 16h4v50h-4zM88 16h4v50h-4z" fill="#c9a364"/><g stroke="#3a2400" stroke-width="2" fill="none"><circle cx="44" cy="30" r="5"/><path d="M54 26h24M54 34h18M40 46h38M40 54h30"/></g>`,
+golden:`<rect width="120" height="90" fill="#24488a"/><circle cx="92" cy="22" r="10" fill="#ffe7a0"/><circle cx="96" cy="19" r="9" fill="#24488a"/><path d="M24 80V46a18 18 0 0 1 36 0v34z" fill="#f2d48a"/><path d="M42 20v8" stroke="#f2d48a" stroke-width="3"/><circle cx="42" cy="18" r="3" fill="#f2d48a"/><rect x="66" y="50" width="34" height="30" fill="#e6c06a"/><path d="M76 58h14M83 51v14" stroke="#c8333f" stroke-width="5"/><g fill="#fff"><circle cx="18" cy="16" r="1.6"/><circle cx="66" cy="12" r="1.4"/></g>`,
+looking:`<rect width="120" height="90" fill="#cdbcf0"/><path d="M40 78h40M60 78V62" stroke="#1d0f3a" stroke-width="5" stroke-linecap="round"/><path d="M48 62h24l-6-12H54z" fill="#4a3a1a"/><path d="M56 50 68 20" stroke="#4a3a1a" stroke-width="9" stroke-linecap="round"/><circle cx="68" cy="18" r="5" fill="#9fd3ff" stroke="#1d0f3a" stroke-width="2"/><g fill="none" stroke="#1d0f3a" stroke-width="2"><circle cx="94" cy="30" r="12" fill="#fff"/></g><g fill="#c8333f"><circle cx="90" cy="27" r="3"/><circle cx="98" cy="32" r="3"/><circle cx="92" cy="35" r="2.4"/></g>`,
+'germs-era':`<rect width="120" height="90" fill="#2a3a2a"/><path d="M22 70V40h20v30M18 40h28" stroke="#cfe8cf" stroke-width="3" fill="none"/><path d="M26 56h12" stroke="#7fc3e8" stroke-width="8"/><path d="M62 74l8-40h22l8 40z" fill="#eaffea"/><path d="M70 52h22M81 42v20" stroke="#c8333f" stroke-width="5"/><g fill="#a9d86e"><ellipse cx="96" cy="16" rx="8" ry="4"/><ellipse cx="58" cy="18" rx="6" ry="3" transform="rotate(30 58 18)"/></g>`,
+modern:`<rect width="120" height="90" fill="#a6efd8"/><g stroke-width="3" fill="none"><path d="M44 8c32 12-32 26 0 38s-32 26 0 38" stroke="#04261c"/><path d="M76 8c-32 12 32 26 0 38s32 26 0 38" stroke="#1e88e5"/></g><g stroke="#ff6b4a" stroke-width="3"><path d="M50 16h20M50 38h20M50 60h20M50 80h20"/></g>`,
+everyday:`<rect width="120" height="90" fill="#ffeec4"/><circle cx="88" cy="24" r="12" fill="#ffc94a"/><circle cx="46" cy="30" r="12" fill="#ffd0b8" stroke="#3a2600" stroke-width="2.5"/><path d="M46 42v22M46 50l-14 8M46 50l14-10M46 64l-10 16M46 64l10 16" stroke="#3a2600" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M41 32q5 4 10 0" stroke="#3a2600" stroke-width="2" fill="none"/>`
+};
+
+const scene=id=>`<svg viewBox="0 0 120 90" aria-hidden="true">${SC[id]}</svg>`;
+const ICON={
+le:`<circle cx="42" cy="42" r="26" fill="#bfe9ff" stroke="#0b1f3a" stroke-width="7"/><path d="M34 30a14 14 0 0 1 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 62 86 86" stroke="#ff6b4a" stroke-width="12" stroke-linecap="round"/>`,
+tb:`<circle cx="50" cy="50" r="40" fill="#ffd479" stroke="#0b1f3a" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="#f2f8ff"/><path d="M50 22 60 50 50 78 40 50z" fill="#ff6b4a"/><path d="M50 50 60 50 50 78 40 50z" fill="#0b1f3a"/><circle cx="50" cy="50" r="4" fill="#ffd479"/><g fill="#0b1f3a"><circle cx="50" cy="14" r="3"/><circle cx="86" cy="50" r="3"/><circle cx="50" cy="86" r="3"/><circle cx="14" cy="50" r="3"/></g>`};
+document.getElementById('ic-le').innerHTML=ICON.le;document.getElementById('ic-tb').innerHTML=ICON.tb;
+
+/* ---------- Explorer's log ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('body-seen')||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('body-seen',JSON.stringify([...seen]))}catch(e){}};
+const drawLog=()=>{document.getElementById('logtxt').textContent=`Explorer's log: ${[...seen].filter(x=>ALL.includes(x)).length} of ${ALL.length} discovered`;document.getElementById('dots').innerHTML=ALL.map(i=>`<i class="${seen.has(i)?'y':''}" title="${get(i).name}"></i>`).join('');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('seen',seen.has(c.dataset.id)))};
+
+/* ---------- Draw the bands ---------- */
+let mode='topic';try{if(localStorage.getItem('body-mode')==='time')mode='time'}catch(e){}
+const lab=document.getElementById('lab');
+function drawBands(){const list=mode==='time'?ERA:TOP;
+ lab.setAttribute('aria-label',mode==='time'?'The human body through time':'The human body by body system');
+ lab.innerHTML=list.map(g=>`<section class="band ${g.dark?'dark':''}" style="background:${g.c[0]};color:${g.c[1]}" aria-labelledby="h-${g.id}">
+<div class="scene">${scene(g.id)}${mode==='time'?`<b>${g.place}</b>`:`<small>${g.place}</small>`}</div>
+<div><button class="bhead" data-id="${g.id}" type="button"><h2 id="h-${g.id}">${g.name}</h2><span>${g.hook} <u>Read about it</u></span></button>
+<div class="grid">${g.kids.map(k=>`<button class="card" type="button" data-id="${k}">${A[k].who?'<span class="who">Body detective</span>':''}${pic(k,'')}${A[k].name}${mode==='time'&&A[k].found?`<small>${A[k].found}</small>`:''}</button>`).join('')}</div></div></section>`).join('');
+ document.getElementById('wavepath').setAttribute('fill',list[0].c[0]);
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ drawLog()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;try{localStorage.setItem('body-mode',mode)}catch(e){}sfx('chime');drawBands()});
+
+/* ---------- Sound effects: made in the browser with Web Audio. None of them are real recordings. ---------- */
+let AC=null,master=null,soundOn=true;
+try{soundOn=localStorage.getItem('body-sound')!=='off'}catch(e){}
+const ac=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+const env=(g,s,v,at,d)=>{g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+at);g.gain.exponentialRampToValueAtTime(.0001,s+d)};
+function tone({f=440,f2=0,type='sine',t=0,d=.3,v=.2,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);o.connect(g).connect(master);o.start(s);o.stop(s+d+.05)}
+let NB=null;const nbuf=a=>{if(!NB){NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return NB};
+function noise({t=0,d=.3,v=.2,f=1000,f2=0,q=1,at=.01}){const a=ac();if(!a)return;const s=a.currentTime+t,n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf(a);b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,s);if(f2)b.frequency.exponentialRampToValueAtTime(f2,s+d);env(g,s,v,at,d);n.connect(b).connect(g).connect(master);n.start(s);n.stop(s+d+.05)}
+const R=(a,b)=>a+Math.random()*(b-a);
+const FX={
+ boing:()=>{tone({f:620,f2:160,type:'triangle',d:.45,v:.18});tone({f:180,f2:620,type:'triangle',d:.25,v:.14,t:.5})},
+ whoosh:()=>noise({f:300,f2:2400,q:.7,d:.9,v:.4,at:.25}),
+ clunk:()=>{noise({f:180,q:1.2,d:.15,v:.8,at:.004});tone({f:140,f2:90,type:'square',d:.18,v:.06});noise({f:260,q:1.2,d:.15,v:.6,t:.35,at:.004})},
+ splash:()=>{noise({f:600,f2:2500,q:.7,d:.5,v:.25,at:.02});for(let i=0;i<4;i++)tone({f:R(200,340),f2:R(700,1100),d:.11,v:.18,t:.1+i*R(.07,.12)})},
+ hum:()=>{tone({f:110,type:'sawtooth',d:1.2,v:.04,at:.2});tone({f:220,f2:330,d:1.2,v:.08,at:.3})},
+ sizzle:()=>noise({f:6000,q:.8,d:1.1,v:.3,at:.05}),
+ thunder:()=>{tone({f:300,f2:1600,type:'triangle',d:.1,v:.12});noise({f:160,f2:60,q:.7,d:1.8,v:.9,at:.08,t:.15})},
+ snap:()=>{tone({f:500,f2:1200,type:'triangle',d:.12,v:.14});noise({f:3200,q:3,d:.04,v:.7,t:.12,at:.002})},
+ sparkle:()=>{for(let i=0;i<6;i++)tone({f:R(1600,2800),d:.18,v:.06,t:i*R(.06,.11)})},
+ chime:()=>[880,1175,1397,1760].forEach((f,i)=>tone({f,type:'triangle',d:.9,v:.09,t:i*.13})),
+ boom:()=>{noise({f:90,f2:40,q:.6,d:1.2,v:1,at:.005});tone({f:70,f2:35,d:.9,v:.3})},
+ blip:()=>[660,990,1320].forEach((f,i)=>tone({f,type:'square',d:.08,v:.05,t:i*.1})),
+ drip:()=>{for(let i=0;i<3;i++)tone({f:R(900,1300),f2:R(1800,2400),d:.09,v:.18,t:i*.35})},
+ fizz:()=>{for(let i=0;i<30;i++)noise({f:R(3000,7000),q:4,d:.03,v:.35,t:R(0,1.2),at:.003})},
+ crackle:()=>{noise({f:500,q:.6,d:1.4,v:.12,at:.2});for(let i=0;i<14;i++)noise({f:R(1500,4000),q:2,d:.03,v:.6,t:R(0,1.3),at:.002})},
+ zap:()=>{tone({f:300,f2:1600,type:'triangle',d:.12,v:.15});tone({f:1600,f2:300,type:'triangle',d:.14,v:.12,t:.16})},
+ heartbeat:()=>{[0,.18,.9,1.08].forEach((t,i)=>tone({f:i%2?55:65,f2:40,d:.16,v:.5,t}))},
+ thump:()=>{tone({f:70,f2:40,d:.2,v:.5});tone({f:60,f2:38,d:.2,v:.4,t:.2})},
+ clack:()=>{noise({f:2200,q:6,d:.05,v:.6,at:.002});noise({f:1800,q:6,d:.05,v:.5,t:.16,at:.002})},
+ creak:()=>tone({f:180,f2:320,type:'sawtooth',d:.6,v:.04,at:.1}),
+ breath:()=>{noise({f:900,q:.6,d:1.1,v:.18,at:.5});noise({f:600,q:.6,d:1.2,v:.14,at:.3,t:1.3})},
+ crunch:()=>{for(let i=0;i<10;i++)noise({f:R(1200,3200),q:1.5,d:.05,v:.5,t:i*R(.05,.09),at:.002})},
+ gurgle:()=>{for(let i=0;i<6;i++)tone({f:R(120,220),f2:R(260,420),type:'sine',d:.12,v:.16,t:i*R(.1,.16)})},
+ lullaby:()=>[659,587,523,587,659,659,659].forEach((f,i)=>tone({f,type:'triangle',d:.5,v:.08,t:i*.32})),
+ ring:()=>{tone({f:1046,d:1.2,v:.08,at:.01});tone({f:1568,d:1,v:.04,at:.01})},
+ sniff:()=>{noise({f:2500,q:1,d:.18,v:.25,at:.05});noise({f:2500,q:1,d:.18,v:.25,at:.05,t:.25})},
+ pop:()=>tone({f:300,f2:900,type:'triangle',d:.12,v:.18}),
+ tick:()=>{for(let i=0;i<5;i++)noise({f:5000,q:4,d:.02,v:.4,t:i*.12,at:.002})},
+ shield:()=>[392,523,659,784].forEach((f,i)=>tone({f,type:'square',d:.18,v:.04,t:i*.08})),
+ right:()=>[523,659,784,1047].forEach((f,i)=>tone({f,type:'triangle',d:.4,v:.14,t:i*.09})),
+ wrong:()=>[392,311].forEach((f,i)=>tone({f,d:.32,v:.14,t:i*.2}))
+};
+const GFX={building:'blip',move:'clack',pump:'heartbeat',food:'gurgle',brain:'sparkle',senses:'sniff',well:'splash',detectives:'chime',ancient:'chime',golden:'sparkle',looking:'sparkle','germs-era':'shield',modern:'blip',everyday:'chime'};
+function sfx(k){if(!soundOn)return;try{const n=FX[k]?k:(A[k]?A[k].fx:GFX[k]);n&&FX[n]()}catch(e){}}
+const sb=document.getElementById('sndbtn');
+const drawTog=()=>{sb.textContent=soundOn?'Sounds on':'Sounds off';sb.setAttribute('aria-pressed',soundOn)};
+sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('body-sound',soundOn?'on':'off')}catch(e){}if(soundOn)FX.chime();drawTog()};
+drawTog();
+
+/* ---------- Read aloud: picks the most natural voice on the device, reads one sentence at a time and highlights it ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const canSpeak='speechSynthesis' in window;let lastFocus=null;
+let readRun=0,readTimer=0;
+const clearHi=()=>sheet.querySelectorAll('.s.on').forEach(e=>e.classList.remove('on'));
+const stopSpeak=()=>{readRun++;clearTimeout(readTimer);try{canSpeak&&speechSynthesis.cancel()}catch(e){}clearHi();const b=document.getElementById('say');if(b)b.textContent='Read it to me'};
+const splitS=t=>t.split(/(?<=[.!?])\s+(?=["'“A-Z0-9])/);
+const SPEEDS=[['Slow',.72],['Just right',.85]];
+let rate=.85,voicePick='';
+try{rate=+(localStorage.getItem('body-rate')||localStorage.getItem('physci-rate')||localStorage.getItem('animals-rate')||localStorage.getItem('ocean-rate'))||.85;voicePick=localStorage.getItem('body-voice')||localStorage.getItem('physci-voice')||localStorage.getItem('animals-voice')||localStorage.getItem('ocean-voice')||''}catch(e){}
+if(!SPEEDS.some(s=>s[1]===rate))rate=.85;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|espeak/i;
+function voiceScore(v){const n=v.name;let s=0;
+ if(!/^en/i.test(v.lang))return -1;if(NOVELTY.test(n))return -1;
+ if(/natural|neural/i.test(n))s+=60;if(/online/i.test(n))s+=20;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;
+ if(/^google/i.test(n))s+=30;
+ if(/aria|jenny|ava|allison|samantha|susan|serena|emma|libby|sonia|natasha|clara|joanna|zoe|karen|moira|tessa|michelle|ana\b/i.test(n))s+=15;
+ if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=4;
+ if(v.default)s+=2;return s}
+const goodVoices=()=>{try{return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}catch(e){return[]}};
+const pickVoice=()=>{const vs=goodVoices();return vs.find(v=>v.name===voicePick)||vs[0]||null};
+function fillVoices(){const sel=document.getElementById('vsel');if(!sel)return;const vs=goodVoices().slice(0,8),cur=pickVoice();
+ sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${cur&&v.name===cur.name?' selected':''}>${v.name.replace(/^(Microsoft|Google|Apple)\s+/,'').replace(/\s*\(.*$/,'').replace(/\s+Online$/,'').replace(/</g,'&lt;')}</option>`).join(''):'<option>Default voice</option>';
+ sel.parentElement.hidden=!vs.length}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+function readAloud(btn){const run=++readRun;const parts=[...sheet.querySelectorAll('.s')];if(!parts.length)return;
+ const v=pickVoice();btn.textContent='Stop reading';let i=0;
+ const next=()=>{if(run!==readRun)return;clearHi();
+  if(i>=parts.length){btn.textContent='Read it to me';return}
+  const el=parts[i];i++;
+  el.classList.add('on');try{el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
+  const u=new SpeechSynthesisUtterance(el.textContent);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=rate;u.pitch=1.05;u.volume=1;
+  const done=()=>{if(run!==readRun)return;clearTimeout(readTimer);readTimer=setTimeout(next,(i<parts.length&&parts[i].parentElement!==el.parentElement)?650:280)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)};
+ next()}
+
+/* ---------- Article sheet ---------- */
+const credit=k=>{const p=PH[k];return `${PK[k]||'Picture'}: <a href="${cmLink(p[3])}" target="_blank" rel="noopener">${p[1]}</a> · ${p[2][1]?`<a href="${p[2][1]}" target="_blank" rel="noopener">${p[2][0]}</a>`:p[2][0]}`};
+const EXT=/^https?:/.test(HIST)?' target="_blank" rel="noopener"':''; // inside the app, History opens in place
+function open(id,push=true){const a=get(id);if(!a)return;stopSpeak();
+ let top;
+ if(a.isGroup){const ks=a.g.kids.filter(k=>PH[k]).slice(0,3);
+  top=`<div class="art">${ks.length?`<div class="collage">${ks.map(k=>`<img src="photos/${k}.jpg" alt="${PH[k][0]}" class="${fitOf(k)}" width="300" height="300" decoding="async">`).join('')}</div>`:`<svg viewBox="0 0 120 90" role="img" aria-label="${a.name}" style="display:block;width:100%;height:auto">${SC[id]}</svg>`}<button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  ${ks.length?`<p class="pcap">${ks.map(k=>`${A[k].name}: ${credit(k).replace(/^[^:]+: /,'')}`).join('; ')}</p>`:''}`}
+ else if(PH[id]){const p=PH[id];top=`<div class="art"><img src="photos/${id}.jpg" alt="${p[0]}" class="${fitOf(id)}" width="800" height="533" decoding="async"><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">${credit(id)}</p>`}
+ else top=`<div class="art"><svg viewBox="0 0 120 90" role="img" aria-label="A drawing for ${a.name}" style="display:block;width:100%;height:auto">${SC[a.t.id]}</svg><button class="close" id="x" type="button" aria-label="Close">×</button></div><p class="pcap">Drawing made for this page.</p>`;
+ let si=0;const S=t=>splitS(t).map(x=>`<span class="s" data-s="${si++}">${x}</span>`).join(' ');
+ const tags=a.isGroup?`<span class="where">${TOP.includes(a.g)?'A body system':'A time in history: '+a.g.place}</span>`:
+  `<button class="where" type="button" data-id="${a.t.id}">Topic: ${a.t.name}</button><button class="where" type="button" data-id="${a.e.id}">When: ${a.e.name}</button>${a.who?'<span class="where">Body detective</span>':''}`;
+ const how=a.isGroup?'':`<div class="size"><b>${a.how[0]}</b><span>${S(a.how[1])}</span></div>`;
+ const tryit=a.isGroup||!a.try?'':`<div class="try"><b><span class="s">Try it!</span></b>${S(a.try)}</div>`;
+ const life=a.who?`<p style="font-size:17px;margin:-4px 0 14px"><b style="font-family:Fredoka,sans-serif">When and where:</b> ${a.life}</p>`:'';
+ const hist=a.isGroup&&(a.g.hist||a.g.soon)?`<div class="hist"><b>In Wowee History</b><div>${(a.g.hist||[]).map(([n,h])=>`<a class="btn alt" href="${HIST}#${h}"${EXT}>${n}</a>`).join('')}${a.g.soon?`<span>History of this time, “${a.g.soon},” is coming soon to <a href="${HIST}"${EXT} style="color:inherit">Wowee History</a>.</span>`:''}</div></div>`:'';
+ const nexts=a.isGroup?a.g.kids:a.next;
+ sheet.innerHTML=`${top}
+ <div class="body"><h2 id="atitle">${S(a.name)}</h2><div class="tags">${tags}</div>
+ ${life}
+ ${a.text.map(p=>`<p>${S(p)}</p>`).join('')}
+ <div class="wow"><b><span class="s">Wow!</span></b>${S(a.wow)}</div>
+ ${tryit}
+ ${how}
+ ${hist}
+ <div class="sacts">${canSpeak?'<button class="btn" id="say" type="button">Read it to me</button>':''}<button class="btn alt" id="play" type="button">Play sound effect</button><button class="btn alt" id="w2" type="button">Wander</button></div>
+ <p class="fxnote">The sound effect is made by this page. It is not a real recording.</p>
+ ${canSpeak?`<div class="vbox"><label>Voice <select id="vsel" aria-label="Reading voice"></select></label><span class="spd" role="group" aria-label="Reading speed">${SPEEDS.map(([n,r])=>`<button type="button" data-r="${r}" aria-pressed="${r===rate}">${n}</button>`).join('')}</span></div>`:''}
+ <div class="next"><h3>${a.isGroup?'Explore this '+(TOP.includes(a.g)?'body system':'time'):'Explore next'}</h3><div>${nexts.map(n=>`<button class="btn alt" type="button" data-id="${n}">${get(n).name}</button>`).join('')}</div></div>
+ ${a.xw.length?`<div class="next"><h3>In other Wowee worlds</h3><div>${a.xw.map(([t,u])=>`<a class="btn alt" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>`:''}
+ <div class="src"><h3>Where these facts come from</h3><ul>${a.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>`;
+ document.getElementById('play').onclick=()=>sfx(id);
+ if(!sheet.classList.contains('open'))lastFocus=document.activeElement;
+ sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('open');scrim.classList.add('open')});sheet.scrollTop=0;
+ document.getElementById('x').focus();
+ seen.add(id);saveSeen();drawLog();sfx(id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const say=document.getElementById('say');
+ if(say){say.onclick=()=>{try{if(say.textContent==='Stop reading'){stopSpeak();return}stopSpeak();readAloud(say)}catch(e){}};
+  fillVoices();const sel=document.getElementById('vsel');
+  if(sel)sel.onchange=()=>{voicePick=sel.value;try{localStorage.setItem('body-voice',voicePick)}catch(e){}if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}};
+  sheet.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;try{localStorage.setItem('body-rate',rate)}catch(e){}sheet.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(say.textContent==='Stop reading'){stopSpeak();readAloud(say)}});}
+}
+
+function close(){stopSpeak();sheet.classList.remove('open');scrim.classList.remove('open');setTimeout(()=>{if(!sheet.classList.contains('open'))sheet.hidden=true},300);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+const wander=()=>{const cur=location.hash.slice(1);const pool=ALL.filter(i=>i!==cur&&!seen.has(i));const p=pool.length?pool:ALL.filter(i=>i!==cur);open(p[Math.floor(Math.random()*p.length)])};
+
+/* ---------- Reading level picker ---------- */
+const pick=document.getElementById('pick'),lb=document.getElementById('lvlbtn');
+const drawLevel=()=>{document.body.classList.toggle('le',lv()==='le');lb.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[lv()]}</svg>${lv()==='le'?'Little Explorer':'Trailblazer'} <small style="font-weight:500;opacity:.75">change</small>`;pick.querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===level))};
+let pickFocus=null;
+const openPick=()=>{pickFocus=document.activeElement;pick.hidden=false;pick.querySelector(`.pc[data-lv="${lv()}"]`).focus()};
+const closePick=()=>{pick.hidden=true;if(pickFocus&&pickFocus.focus)pickFocus.focus()};
+pick.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('wowee-level',level)}catch(e){}drawLevel();sfx('chime');closePick();
+ if(sheet.classList.contains('open')){const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)}});
+lb.onclick=openPick;
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
+ if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pick.hidden&&level)closePick();else if(sheet.classList.contains('open'))close()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)});
+
+/* ---------- Quiz ---------- */
+/* ---------- Quiz ---------- */
+const QS=[
+['What are the tiny living building blocks that make up your body?',['Atoms','Cells','Bricks'],1,'cells'],
+['About how big is your heart?',['As big as a pea','As big as your fist','As big as a basketball'],1,'heart'],
+['Which kind of blood vessel carries blood away from your heart?',['Arteries','Veins','Nerves'],0,'vessels'],
+['Muscles move your bones by…',['Pushing them','Pulling them','Melting them'],1,'muscles'],
+['How many bones does a grown-up have?',['26','206','2,006'],1,'skeleton'],
+['Where does most of your food get soaked up into your blood?',['The small intestine','The stomach','The kidneys'],0,'intestines'],
+['Which organ cleans your blood and makes urine (pee)?',['The lungs','The heart','The kidneys'],2,'kidneys'],
+['Which part of your body is the boss that helps you think, feel and move?',['Your stomach','Your brain','Your knee'],1,'brain'],
+['What helps you taste food more than you might think?',['Your nose','Your elbow','Your hair'],0,'nose'],
+['How long should you scrub your hands with soap?',['About 2 seconds','About 20 seconds','About 2 hours'],1,'handwashing'],
+['Who showed that the heart pumps the same blood around and around?',['William Harvey','Edward Jenner','Florence Nightingale'],0,'harvey'],
+['Whose X-ray picture, Photo 51, showed that DNA is a twisty ladder?',['Marie Curie','Rosalind Franklin','Ibn Sina'],1,'franklin']
+];
+
+let qi=0,score=0,answered=false;const qb=document.getElementById('quiz');
+function drawQ(){if(qi>=QS.length){qb.innerHTML=`<p class="q">You got ${score} out of ${QS.length}!</p><p class="fb">${score===QS.length?'A perfect score. You are a true body detective!':'Great exploring! Read a few more pages and try again.'}</p><div class="qnav"><button class="btn" id="qr" type="button">Play again</button></div>`;document.getElementById('qr').onclick=()=>{qi=0;score=0;drawQ()};return}
+ const [q,o]=QS[qi];answered=false;
+ qb.innerHTML=`<p class="qnum">Question ${qi+1} of ${QS.length}</p><p class="q">${q}</p><div class="opts">${o.map((t,i)=>`<button class="opt" type="button" data-o="${i}">${t}</button>`).join('')}</div><p class="fb" id="fb"></p><div class="qnav" id="qn"></div>`;
+ qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickA(+b.dataset.o))}
+function pickA(i){if(answered)return;answered=true;const [,o,r,link]=QS[qi];const bs=qb.querySelectorAll('.opt');
+ bs[r].classList.add('right');sfx(i===r?'right':'wrong');if(i===r){score++;document.getElementById('fb').textContent='Yes! That’s right.'}else{bs[i].classList.add('wrong');document.getElementById('fb').textContent='Not quite. The answer is: '+o[r]+'.'}
+ document.getElementById('qn').innerHTML=`<button class="btn" id="qnx" type="button">${qi<QS.length-1?'Next question':'See my score'}</button><button class="btn alt" type="button" data-id="${link}">Read about it</button>`;
+ document.getElementById('qnx').onclick=()=>{qi++;drawQ()};
+ qb.querySelector('[data-id]').onclick=()=>open(link)}
+
+document.getElementById('credits').innerHTML='Articles are written for young readers by Claude. Facts were checked against trusted sources like the National Institutes of Health (NIDDK, NINDS, NIDCD, NIAID, the National Eye Institute and the National Library of Medicine), the CDC, the National Human Genome Research Institute, Nemours KidsHealth, the American Heart Association, the American Lung Association, the Nobel Prize organization and Encyclopaedia Britannica, and each article lists its sources at the bottom. All sounds are sound effects made by the page itself, not real recordings. Diagrams, microscope pictures and portraits come from Wikimedia Commons: many are public domain (old paintings and prints, and pictures by U.S. government agencies like the National Cancer Institute, NIAID and the USDA), and the rest were shared by their makers under Creative Commons licenses, including medical drawings by BruceBlaus (Blausen Medical) and Mariana Ruiz (LadyofHats). Each picture shows its credit and license.';
+
+drawLevel();drawBands();drawQ();
+if(!level)openPick();
+{const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)}
+}
+</script>
+</body>
+</html>
