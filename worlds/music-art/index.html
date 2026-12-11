@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wowee: Music and Art</title>
+<meta name="claude:search" content="A kids' interactive music and art encyclopedia, part of Wowee, a modern Encarta for ages 6 and up. Learn the basics of music (the staff, clefs, note lengths, rests, beat, pitch, loud and soft) with little players you tap to hear, meet the instrument families of the orchestra, and listen to real public-domain recordings of composers from Bach to Scott Joplin. Then learn the elements of art (color with a color mixer, line, shape, texture, space), kinds of art from cave paintings to abstract art, and famous artists from Leonardo da Vinci to Henry Ossawa Tanner, each with a real public-domain painting. Browse by topic or through time, with links to Wowee History. Two reading levels, read-aloud with highlighting, sources for every fact, and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, curious, a friendly guide for a 6-year-old; short sentences, big type. Trailblazer adds a paragraph for 9 to 12.
+   IDEA: a concert hall and a museum under one roof. Every basic is something to tap and hear or try, and every famous person has a real recording or painting.
+   PICTURE: a band per topic, like rooms in a museum; small hand-drawn players for the basics; real public-domain paintings and recordings.
+   COLOUR and TYPE: plum stage-curtain header with gold, coral accent shared with the other worlds; Fredoka titles, Atkinson Hyperlegible text.
+   LAYOUT: header with level, browse switch and log, full-width bands, reader sheet slides over, quiz, grown-ups note and credits at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fdf6ff,#15101a);--ink:light-dark(#241430,#f7eefc);--sheet:light-dark(#ffffff,#1e1724);--soft:light-dark(#f3eaf7,#2d2335);--coral:#e0533a;--gold:#ffd36b;--line:light-dark(#e6d8ee,#3b3044)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif}
+.btn{font-size:17px;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;background:var(--coral);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:linear-gradient(#4a1d5e,#6b2a6f);color:#fff7e6;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative}
+.brand{font:600 15px Fredoka,sans-serif;margin:0 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.brand b{font-size:28px;font-weight:700;color:var(--gold)}.brand span{opacity:.85}
+.top h1{font-size:clamp(40px,7vw,64px);line-height:1.02;margin:0}
+.lede{max-width:36em;margin:10px 0 18px;font-size:19px}
+.worlds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;background:#ffffff26;color:#fff7e6;display:inline-block;text-decoration:none}
+a.chip:hover{background:#ffffff40}
+.chip.on{background:var(--gold);color:#2b1236}
+.chip small{font-weight:500;opacity:.75}
+.top .btn.alt{background:#ffffff26;color:#fff7e6}
+.tog[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:18px}
+.lvl{display:inline-flex;align-items:center;gap:8px}.lvl svg{width:28px;height:28px}
+.log{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px;max-width:420px}.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff40}.dots i.y{background:var(--gold)}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:24px}
+.browse b{font:600 18px Fredoka,sans-serif}
+.seg{display:inline-flex;background:#ffffff1f;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;border-radius:999px;min-height:46px;padding:8px 18px;font:600 17px Fredoka,sans-serif;background:transparent;color:#fff7e6;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button svg{width:26px;height:26px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2b1236}
+.curtain{display:block;width:calc(100% + 2*max(5vw,16px));margin:0 calc(-1*max(5vw,16px)) -1px;height:26px}
+
+.band{position:relative;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+.band .scene{display:flex;flex-direction:column;gap:6px}
+.band .scene svg{width:130px;height:auto;border-radius:22px;box-shadow:0 0 0 3px #ffffff59}
+.band .scene small{font:500 15px "Atkinson Hyperlegible",sans-serif;opacity:.92;max-width:150px}
+.band h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.bhead{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font:inherit}
+.bhead span{display:block;font-size:17px;max-width:36em;margin-top:6px;opacity:.95}
+.bhead u{font-family:Fredoka,sans-serif;font-weight:600;text-decoration-thickness:2px;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
+.card{border:0;border-radius:22px;padding:8px 8px 12px;cursor:pointer;color:inherit;background:#ffffff59;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 Fredoka,sans-serif;text-align:center;transition:transform .2s;position:relative}
+.card:hover{transform:translateY(-4px)}
+.card img,.card .ic{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#0002}
+.card .ic{background:#fffdf7}
+.card small{font:500 14px "Atkinson Hyperlegible",sans-serif;opacity:.85}
+.card.seen::after{content:"Discovered";position:absolute;top:14px;left:14px;font:600 12px Fredoka,sans-serif;background:#241430d9;color:#fff;border-radius:999px;padding:2px 8px}
+.dark .card{background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff26}
+@media(max-width:600px){.band{grid-template-columns:1fr;gap:10px}.band .scene{flex-direction:row;align-items:center;gap:12px}.band .scene svg{width:84px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.floor{background:#2b1236;color:#f7eefc;padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.quiz{max-width:720px;margin:0 auto;background:#3d1c4b;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:inset 0 0 0 1px #5c3470}
+.quiz h2{margin:0 0 4px;font-size:clamp(30px,4vw,40px)}
+.qnum{font-size:15px;opacity:.8;margin:0 0 16px}
+.q{font:600 24px/1.25 Fredoka,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 19px Fredoka,sans-serif;text-align:left;padding:14px 18px;border-radius:18px;border:2px solid #5c3470;background:#4a2459;color:#f7eefc;cursor:pointer;min-height:54px}
+.opt.right{border-color:#5fd39a;background:#1c4a3a}.opt.wrong{border-color:#ff8a70;background:#4a2420}
+.fb{min-height:1.6em;margin:14px 0 0;font-size:18px}
+.qnav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.floor .btn.alt{background:#4a2459;color:#f7eefc}
+.grown{max-width:720px;margin:28px auto 0;background:#3d1c4b;border-radius:24px;padding:20px 24px}
+.grown h2{margin:0 0 8px;font-size:26px}.grown ul{margin:0;padding-left:20px}.grown li{margin:6px 0}
+.credits{max-width:720px;margin:28px auto 0;font-size:16px;opacity:.9}
+.credits a,.grown a{color:var(--gold)}
+
+.scrim{position:fixed;inset:0;background:#14061c99;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(540px,100%);background:var(--sheet);color:var(--ink);z-index:11;transform:translateX(100%);transition:transform .3s;overflow-y:auto;box-shadow:-10px 0 40px #0004}
+.sheet.open{transform:none}
+.art{position:relative;padding:18px 18px 10px;display:grid;place-items:center;min-height:120px}
+.art.ph{padding:0;min-height:0;display:block;background:#1b0f22}
+.art.ph img{display:block;width:100%;height:auto;max-height:380px;object-fit:contain;background:#1b0f22}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.collage img,.collage .ic{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fffdf7}
+.pcap{margin:0;padding:7px 24px 0;font-size:14px;line-height:1.4;opacity:.8}
+.pcap a{color:inherit;text-underline-offset:2px}
+.s{border-radius:6px;transition:background-color .2s,box-shadow .2s}
+.s.on{background:#ffe27a;color:#2b1d00;box-shadow:0 0 0 3px #ffe27a}
+.vbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 16px Fredoka,sans-serif;margin:-6px 0 14px}
+.vbox select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 8px;max-width:100%}
+.spd{display:inline-flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+.spd button{border:0;border-radius:999px;min-height:44px;padding:4px 14px;font:600 16px Fredoka,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.spd button[aria-pressed=true]{background:var(--coral);color:#fff}
+.close{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;box-shadow:0 0 0 2px #d9c9e3;background:#ffffffe0;color:#241430;font:700 22px Fredoka,sans-serif;cursor:pointer;z-index:2}
+.body{padding:6px 24px 32px}
+.body h2{font-size:clamp(32px,5vw,42px);line-height:1.05;margin:8px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.where{display:inline-block;font:600 16px Fredoka,sans-serif;padding:8px 14px;min-height:40px;border-radius:999px;background:var(--soft);border:0;color:inherit;cursor:pointer;text-decoration:none}
+span.where{cursor:default}
+.body p{font-size:20px;line-height:1.6;margin:0 0 14px}
+body.le .tbonly{display:none!important}
+.tb-tag{display:inline-block;font:600 13px Fredoka,sans-serif;background:var(--soft);border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:2px}
+.wow{background:#fff1c9;color:#3d2a00;border-radius:20px;padding:14px 18px;margin:16px 0}
+.wow b{font-family:Fredoka,sans-serif;display:block;font-size:18px}
+.think{background:light-dark(#e9f6ff,#16283a);color:inherit;border-radius:20px;padding:14px 18px;margin:16px 0;border-left:6px solid #3d8bd6}
+.think b{font-family:Fredoka,sans-serif;display:block;font-size:18px}
+.size{display:flex;gap:10px;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;margin-top:6px;flex-wrap:wrap}
+.size b{font-family:Fredoka,sans-serif;white-space:nowrap;flex:none}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.rec{background:var(--soft);border-radius:20px;padding:14px 16px;margin:16px 0}
+.rec b{font-family:Fredoka,sans-serif;font-size:18px;display:block;margin-bottom:6px}
+.rec audio{width:100%;min-height:44px;margin:4px 0 6px}
+.rec small{display:block;font-size:14px;opacity:.85;line-height:1.4}
+.rec small a{color:inherit}
+.next h3{font-size:20px;margin:18px 0 8px}
+.next div{display:flex;flex-wrap:wrap;gap:8px}
+.src{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:16px}
+.src h3{font-size:18px;margin:0 0 6px}
+.src ul{margin:0;padding-left:20px}.src li{margin:4px 0}
+.src a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.hist{margin:16px 0;padding:14px 16px;border-radius:20px;border:2px dashed var(--line)}
+.hist b{font-family:Fredoka,sans-serif;font-size:18px;display:block;margin-bottom:8px}
+.hist div{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Little players */
+.play{width:100%;background:#fffdf7;color:#241430;border-radius:20px;padding:12px;margin:46px 0 4px}
+.play svg{display:block;width:100%;height:auto}
+.play .pnote{font:500 15px "Atkinson Hyperlegible",sans-serif;margin:8px 4px 0;opacity:.85}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.pbtn{border:2px solid #d9c9e3;border-radius:16px;background:#fff;color:#241430;min-height:48px;min-width:48px;padding:6px 14px;font:600 16px Fredoka,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pbtn[aria-pressed=true],.pbtn.lit{background:#ffe27a;border-color:#e0a800}
+.pbtn svg{width:30px;height:30px}
+.hit{cursor:pointer}
+.hit:hover .hl,.hit:focus .hl,.hit.lit .hl{fill:#ffe27a;opacity:1}
+.hl{fill:transparent}
+.hit:focus{outline:none}.hit:focus-visible .hl{stroke:#e0a800;stroke-width:3}
+.keys{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
+.key{flex:1;max-width:58px;min-height:120px;border:2px solid #241430;border-radius:0 0 10px 10px;background:#fff;color:#241430;font:600 15px Fredoka,sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px}
+.key small{font:500 12px "Atkinson Hyperlegible",sans-serif}
+.key.lit{background:#ffe27a}
+.mixout{display:flex;align-items:center;justify-content:center;gap:12px;font:600 22px Fredoka,sans-serif;margin-top:10px;flex-wrap:wrap}
+.blob{width:64px;height:64px;border-radius:50%;border:3px solid #241430;display:inline-block}
+.slider{width:100%;min-height:44px;accent-color:#e0533a}
+.say-what{font:600 17px Fredoka,sans-serif;text-align:center;margin:8px 0 0;min-height:1.4em}
+
+.pick{position:fixed;inset:0;z-index:20;background:#14061cd9;display:grid;place-items:center;padding:16px}
+.pick[hidden]{display:none}
+.pbox{background:var(--sheet);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,32px);max-width:560px;width:100%}
+.pbox h2{margin:0 0 6px;font-size:30px}
+.pchoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.pc{border:3px solid var(--line);border-radius:24px;background:var(--soft);color:var(--ink);padding:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:inherit}
+.pc[aria-pressed=true]{border-color:var(--coral)}
+.pc svg{width:88px;height:88px}.pc b{font:700 22px Fredoka,sans-serif}.pc span{font-size:15px}
+.pnote2{font-size:15px;opacity:.85;margin:14px 0 0}
+@media(max-width:480px){.pchoices{grid-template-columns:1fr}.pc{flex-direction:row;text-align:left}.pc svg{width:56px;height:56px;flex:none}}
+</style>
+</head>
+<body class="le">
+<header class="top">
+  <p class="brand"><b>Wowee</b> <span>The Explorer's Encyclopedia</span></p>
+  <h1>Music and Art</h1>
+  <p class="lede">Read music, meet the orchestra and listen to famous composers. Then mix colors, play with lines and shapes, and meet famous artists. Tap anything to explore it.</p>
+  <ul class="worlds" aria-label="Worlds">
+    <li><a class="chip" href="https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny" target="_blank" rel="noopener">The Ocean</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT" target="_blank" rel="noopener">Land Animals</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6" target="_blank" rel="noopener">Long Ago</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8" target="_blank" rel="noopener">Space</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y" target="_blank" rel="noopener">History</a></li>
+    <li><a class="chip" href="https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf" target="_blank" rel="noopener">Physical Science</a></li>
+    <li class="chip on">Music and Art</li>
+  </ul>
+  <div class="acts">
+    <button class="btn alt lvl" id="lvlbtn" type="button"></button>
+    <button class="btn" id="wander" type="button">Wander somewhere new</button>
+    <a class="btn alt" href="#quiz-time">Take the quiz</a>
+    <button class="btn alt tog" id="sndbtn" type="button" aria-pressed="true">Sounds on</button>
+    <div class="log"><span id="logtxt">Explorer's log</span><span class="dots" id="dots"></span></div>
+  </div>
+  <div class="browse" role="group" aria-label="Explore by">
+    <b>Explore by:</b>
+    <div class="seg">
+      <button type="button" data-mode="topic" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g></svg>Topic</button>
+      <button type="button" data-mode="time" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 7v5l3.5 2.5" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Through time</button>
+    </div>
+  </div>
+  <svg class="curtain" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path id="curtainpath" d="M0 0H1200V10Q1170 26 1140 10T1080 10T1020 10T960 10T900 10T840 10T780 10T720 10T660 10T600 10T540 10T480 10T420 10T360 10T300 10T240 10T180 10T120 10T60 10T0 10Z" fill="#6b2a6f"/></svg>
+</header>
+
+<main id="hall" aria-label="Music and art"></main>
+
+<section class="floor" id="quiz-time" aria-labelledby="quiz-h">
+  <div class="quiz" aria-live="polite">
+    <h2 id="quiz-h">Music and art quiz</h2>
+    <div id="quiz"></div>
+  </div>
+  <div class="grown" id="grown-ups">
+    <h2>A note for grown-ups</h2>
+    <ul>
+      <li><b>Listen and look together.</b> Play a recording and ask what it makes your child picture or feel. There are no wrong answers. Or pick a painting and take turns finding a line, a shape and a color.</li>
+      <li><b>Make it real.</b> Clap the rhythms, hum the scales, mix real paints or crayons, and try the "Think about it" questions out loud.</li>
+      <li><b>You pick the reading level.</b> Little Explorer (about 6 to 8) is short and gentle. Trailblazer (about 9 to 12) adds a paragraph with more detail. The choice is shared with Wowee History and saved only on this device.</li>
+      <li><b>A few pages touch hard things, told honestly and gently:</b> Joseph Bologne's mother was enslaved and he faced racism; Beethoven lost his hearing; Van Gogh was in a hospital for an illness that affected his mind; Henry Ossawa Tanner painted against unkind stereotypes.</li>
+      <li><b>Nothing plays by itself.</b> Every sound and recording starts only when your child taps it, and Wowee collects nothing.</li>
+    </ul>
+  </div>
+  <p class="credits" id="credits"></p>
+</section>
+
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-h" hidden>
+  <div class="pbox">
+    <h2 id="pick-h">Who's exploring today?</h2>
+    <p>A grown-up can pick the reading level. You can change it any time.</p>
+    <div class="pchoices">
+      <button class="pc" type="button" data-lv="le"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-le"></svg><div><b>Little Explorer</b><br><span>About ages 6 to 8. Short and gentle.</span></div></button>
+      <button class="pc" type="button" data-lv="tb"><svg viewBox="0 0 100 100" aria-hidden="true" id="ic-tb"></svg><div><b>Trailblazer</b><br><span>About ages 9 to 12. More detail.</span></div></button>
+    </div>
+    <p class="pnote2">Wowee doesn't ask for a name or age. This choice stays on this device.</p>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="atitle" hidden></aside>
+<script>
+{
+/* ---------- Topics (the "By topic" view) ---------- */
+const TOPICS=[
+{id:'basics',name:'Music basics',c:['#ffd9a8','#3a1d00'],place:'How to read and hear music',
+ hook:'The staff, notes, rests, beats and more. Tap, listen and try it.',
+ text:['Music is made of sounds and silences, put together in patterns.','People write music down with special signs, so anyone who can read them can play the same song, even hundreds of years later.','Each page here has a little player. Tap it to hear what the page is about.'],
+ more:['Written music is called notation (say it: no-TAY-shun). The kind most musicians use today grew in Europe over about a thousand years.'],
+ wow:'Music notation works a lot like reading words. Just as letters make words, notes make tunes, and a musician in Japan can read music written by a musician in Brazil.',
+ think:'If you could invent a sign that means “play quietly,” what would it look like?',
+ src:[['Britannica: Musical notation','https://www.britannica.com/art/musical-notation']],
+ kids:['staff','clefs','notes','rests','beat','pitch','dynamics']},
+{id:'instruments',name:'Instrument families',c:['#c7e3c0','#12300c'],place:'Strings, winds, brass, drums and keys',
+ hook:'Every instrument belongs to a family, based on how it makes its sound.',
+ text:['Every sound is made by something vibrating (say it: VY-bray-ting), which means wiggling back and forth very fast.','Instruments are sorted into families by what vibrates: a string, a column of air, the player’s buzzing lips, or something that gets hit.','An orchestra brings the families together.'],
+ more:['Scientists who study instruments sort them by what vibrates: strings, air, a stretched skin, or the whole instrument itself, like a bell or cymbal.'],
+ wow:'Put your fingers gently on your throat and hum. Feel the buzz? Your voice is an instrument too. Two little folds in your throat vibrate to make sound.',
+ think:'Look around the room. What could you tap, pluck or blow to make a sound?',
+ src:[['Kennedy Center: Guide to the orchestra','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/media-and-interactives/media/music/guide-to-the-orchestra/'],['Britannica: Musical instrument','https://www.britannica.com/art/musical-instrument']],
+ kids:['orchestra','strings','woodwinds','brass','percussion','keyboards']},
+{id:'composers',name:'Composers',c:['#2f3e73','#f2f4ff'],dark:1,place:'People who write music',
+ hook:'Meet some of the people who wrote famous music, and listen to it.',
+ text:['A composer (say it: kum-POH-zer) is a person who makes up music and writes it down.','The composers here lived long ago, so their music is free for everyone to play and share.','Every composer page has a real recording you can play.'],
+ more:['People often call this music “classical music.” Musicians use that name for many styles from many centuries, not only the Classical era of Mozart.'],
+ wow:'Many of these composers started very young. Mozart wrote little pieces when he was about 5 years old!',
+ think:'If you wrote a song, what would it be about?',
+ src:[['Britannica: 10 classical music composers to know','https://www.britannica.com/list/10-classical-music-composers-to-know']],
+ kids:['bach','vivaldi','bologne','mozart','beethoven','clara-schumann','chopin','tchaikovsky','joplin','debussy']},
+{id:'art-basics',name:'Art basics',c:['#ffe27a','#3a2a00'],place:'Color, line, shape, texture and space',
+ hook:'The building blocks every artist uses. Mix colors and play with lines.',
+ text:['Artists use a few building blocks over and over: color, line, shape, texture and space.','Art teachers call them the elements of art.','Once you know them, you can spot them in every picture you see.'],
+ more:['Artists arrange these elements on purpose, to lead your eye around a picture and to give it a feeling, like calm, exciting or spooky.'],
+ wow:'Every painting in the world, from cave art to cartoons, is made from these same few building blocks.',
+ think:'Look at a picture near you. Can you find a line, a shape and a color in it?',
+ src:[['J. Paul Getty Museum: Understanding formal analysis','https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html'],['National Gallery of Art: The elements of art','https://nga.gov/education/teachers/lessons-activities/elements-of-art.html']],
+ kids:['color','line','shape','texture','space']},
+{id:'art-kinds',name:'Kinds of art',c:['#f4b8b8','#3a0a0a'],place:'From caves to museums',
+ hook:'Cave paintings, statues, portraits, landscapes and more.',
+ text:['People have made art for tens of thousands of years, all over the world.','Some art is flat, like paintings and drawings. Some art you can walk around, like statues.','Art can show people, places, things, or just colors and shapes.'],
+ more:['Art historians group art by what it shows (like a portrait or a landscape), by what it is made of (like paint or stone), and by when and where it was made.'],
+ wow:'The oldest known paintings are more than 50,000 years old. Art is older than farms, cities and writing!',
+ think:'What kind of art do you like to make most: drawing, painting, building or something else?',
+ src:[['Smithsonian Magazine: World’s oldest known cave painting','https://www.smithsonianmag.com/smart-news/indonesian-cave-painting-is-oldest-known-visual-storytelling-180984660/']],
+ kids:['cave-paintings','sculpture','portraits','landscapes','still-life','abstract']},
+{id:'artists',name:'Artists',c:['#7b3f6b','#fff0fa'],dark:1,place:'People who made famous art',
+ hook:'Meet famous painters and see a real picture by each one.',
+ text:['These artists lived in different times and places, from Italy to Japan to the United States.','Each one found a new way of seeing, and changed how other artists worked.','Their paintings are so old that the pictures are free for everyone to share.'],
+ more:['Many of these works hang in museums you can visit. Lots of museums also put their pictures online, so you can zoom in close.'],
+ wow:'Some of these paintings are hundreds of years old, and people still line up every day to see them.',
+ think:'If you could ask one of these artists a question, what would you ask?',
+ src:[['Art Institute of Chicago: Mary Cassatt','https://www.artic.edu/artists/33890/mary-cassatt'],['Museum of Modern Art: Vincent van Gogh','https://www.moma.org/collection/artists/2206']],
+ kids:['leonardo','michelangelo','rembrandt','vermeer','hokusai','monet','cassatt','van-gogh','tanner','kandinsky']}
+];
+
+/* ---------- Eras (the "Through time" view). hist: History world articles to visit. ---------- */
+const HIST='https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y';
+const ERAS=[
+{id:'long-ago',name:'Long, long ago',when:'More than 50,000 years ago to about 2,000 years ago',c:['#d8b48a','#2e1700'],
+ hook:'Paintings on cave walls, and statues carved from stone.',
+ text:['The first art we know of was painted on cave walls, long before anyone could write.','Later, people in places like Egypt, Greece and China made huge statues, painted walls and beautiful pots.','People surely made music back then too: bone flutes more than 35,000 years old have been found in caves in Germany.'],
+ more:['Music is harder to find from long ago than art, because sound disappears. But instruments survive, like bone flutes, harps from Mesopotamia and trumpets from Egypt.'],
+ wow:'A flute carved from a vulture’s wing bone, found in Hohle Fels cave in Germany, is more than 35,000 years old. It has five finger holes!',
+ think:'Why do you think people painted animals on cave walls?',
+ src:[['National Geographic: 35,000-year-old German flutes','https://www.nationalgeographic.com/science/article/35000-year-old-german-flutes-display-excellent-kraftwerk'],['NPR: A little flute music to warm the cave','https://www.npr.org/2009/06/24/105823127/a-little-flute-music-to-warm-the-cave']],
+ hist:[['First people','first-people'],['Cave art','cave-art']],
+ kids:['cave-paintings','sculpture']},
+{id:'renaissance',name:'The Renaissance',when:'About 1400 to 1600',c:['#c9a24a','#2b1c00'],
+ hook:'A time of new ideas in Italy and across Europe.',
+ text:['Renaissance (say it: REN-uh-sahns) means “rebirth.” People in Italy became excited about old Greek and Roman ideas, and about science and art.','Painters learned to make pictures look deep and real, with near things big and far things small.','This is when Leonardo da Vinci and Michelangelo lived.'],
+ more:['Rich families, like the Medici (say it: MED-ih-chee) family of Florence, paid artists to make paintings, statues and buildings. The printing press, invented around 1450, spread new ideas fast.'],
+ wow:'Leonardo da Vinci and Michelangelo lived in Florence, Italy, at the same time, and were rivals!',
+ think:'What new idea from today do you think people will remember in 500 years?',
+ src:[['Britannica: Renaissance','https://www.britannica.com/event/Renaissance']],
+ soon:'The Renaissance',
+ kids:['leonardo','michelangelo']},
+{id:'baroque',name:'The Baroque era',when:'About 1600 to 1750',c:['#7a2e2e','#fff1e8'],dark:1,
+ hook:'Big, fancy, dramatic music and art, full of light and shadow.',
+ text:['Baroque (say it: buh-ROKE) music is busy and full of movement, often with many tunes woven together.','Painters used strong light and deep shadows to make their pictures dramatic.','Bach, Vivaldi, Rembrandt and Vermeer lived in this time.'],
+ more:['In the Baroque era, the violin family became the heart of the orchestra, and composers wrote the first operas, which are plays where the actors sing.'],
+ wow:'The harpsichord (say it: HARP-sih-kord), a keyboard that plucks its strings, was the star keyboard of the Baroque. The piano was only just being invented.',
+ think:'Which do you like better: busy music with lots of parts, or a simple tune?',
+ src:[['Britannica: Baroque music','https://www.britannica.com/art/Baroque-music'],['Britannica: Baroque art and architecture','https://www.britannica.com/art/Baroque-art-and-architecture']],
+ soon:'Explorers and the Age of Sail',
+ kids:['bach','vivaldi','rembrandt','vermeer']},
+{id:'classical',name:'The Classical era',when:'About 1750 to 1820',c:['#a7c7e7','#0d2740'],
+ hook:'Clear, balanced music, and big new orchestras and concert halls.',
+ text:['Classical-era music has clear tunes that are easy to sing, with neat, balanced parts, like a question and an answer.','The orchestra grew, and the piano became popular.','Mozart, Joseph Bologne and Beethoven wrote music in this time.'],
+ more:['Public concerts, where anyone could buy a ticket, became common. Before that, most music was played in churches or in the palaces of kings and nobles.'],
+ wow:'The symphony, a big piece for a whole orchestra, became super popular in this era. Joseph Haydn (say it: HY-dn) wrote 104 of them!',
+ think:'Clap a short rhythm, then clap an “answer.” That is what Classical tunes do!',
+ src:[['Britannica: Symphony, the mature Classical period','https://www.britannica.com/art/symphony-music/The-mature-Classical-period'],['Britannica: Joseph Haydn','https://www.britannica.com/biography/Joseph-Haydn']],
+ soon:'Inventions that changed everything',
+ kids:['mozart','bologne','beethoven','portraits']},
+{id:'romantic',name:'The 1800s',when:'About 1820 to 1900',c:['#3d5a4a','#eefaf2'],dark:1,
+ hook:'Music full of big feelings, and painters who went outside to paint light.',
+ text:['Composers in the 1800s wanted music to tell stories and show big feelings. People call this the Romantic era.','Painters went outdoors to paint nature, and in France the Impressionists (say it: im-PRESH-uh-nists) tried to catch sunlight with quick dabs of paint.','In Japan, artists made colorful woodblock prints that people all over the world later loved.'],
+ more:['New inventions, like paint in squeezable tubes and the railroad, made it easier for painters to travel and paint outside.'],
+ wow:'Paint in tubes was invented in 1841. Before that, painters had to grind and mix their own paint, and it was hard to carry outdoors!',
+ think:'If you painted outside today, what would you paint?',
+ src:[['Britannica: Romanticism','https://www.britannica.com/art/Romanticism'],['Smithsonian Magazine: Never underestimate the power of a paint tube','https://www.smithsonianmag.com/arts-culture/never-underestimate-the-power-of-a-paint-tube-36637764/']],
+ soon:'Inventions that changed everything',
+ kids:['chopin','clara-schumann','tchaikovsky','hokusai','landscapes','monet','cassatt','tanner','van-gogh','still-life']},
+{id:'modern',name:'The 1900s',when:'About 1900 to 2000',c:['#ff7a59','#2b0a00'],
+ hook:'New sounds like ragtime and jazz, and art made of pure color and shape.',
+ text:['Around 1900, composers and artists began breaking old rules.','In the United States, ragtime and then jazz brought new rhythms. In France, Debussy wrote dreamy music.','Some painters stopped painting things at all, and painted only colors, lines and shapes.'],
+ more:['Recording was invented, so for the first time people could hear music without a musician in the room. Radio soon brought music into homes everywhere.'],
+ wow:'Scott Joplin recorded some of his music on piano rolls, paper rolls with holes punched in them. A special player piano reads the holes and plays the music by itself, and you can still hear him play today!',
+ think:'What new kind of music or art do you think kids will invent next?',
+ src:[['Library of Congress: Scott Joplin and the magical “Maple Leaf Rag”','https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/'],['Library of Congress: Ragtime compositions on piano rolls, Scott Joplin','https://www.loc.gov/static/programs/national-recording-preservation-board/documents/RagtimeScottJoplin.pdf']],
+ soon:'Flight and space',
+ kids:['debussy','joplin','kandinsky','abstract']},
+{id:'anytime',name:'Basics and instruments',when:'For any time',c:['#e9e2f7','#22173a'],
+ hook:'The building blocks of music and art, and the instruments of the orchestra.',
+ text:['These pages are not about one time. They are about the tools every musician and artist uses.'],
+ wow:'The five-line staff is about 1,000 years old, and people still use it every day.',
+ think:'Which basic do you want to try first?',
+ src:[['Britannica: Musical notation','https://www.britannica.com/art/musical-notation']],
+ kids:['staff','clefs','notes','rests','beat','pitch','dynamics','orchestra','strings','woodwinds','brass','percussion','keyboards','color','line','shape','texture','space']}
+];
+
+/* ---------- Articles. try: which little player to show. ph: photo key. rec: real recording key. ---------- */
+const A={
+/* Music basics */
+staff:{name:'The Staff',try:'staff',
+ text:['Music is written on five lines called a staff. Count them: 1, 2, 3, 4, 5!','Notes sit on the lines or in the spaces between them. The higher a note sits on the staff, the higher it sounds.','Some people remember the lines of the treble staff, from the bottom up, with a saying: Every Good Boy Does Fine. That is E, G, B, D, F. The spaces spell a word: F, A, C, E. Face!'],
+ more:['Music uses only seven letter names: A, B, C, D, E, F and G. After G, the names start again at A, but higher. When a tune goes too high or too low for the staff, little extra lines called ledger lines are added.'],
+ wow:'About 1,000 years ago, an Italian monk and teacher named Guido of Arezzo (say it: GWEE-doh of uh-RET-so) helped invent the lines of the staff, so his singers could learn new songs much faster.',
+ think:'Tap the bottom line, then the top line. Which one sounds higher? Can you guess before you tap?',
+ src:[['Britannica: Staff','https://www.britannica.com/art/staff'],['Britannica: Guido d’Arezzo','https://www.britannica.com/biography/Guido-dArezzo-Italian-musician']]},
+clefs:{name:'Clefs',try:'clefs',
+ text:['A clef (say it: KLEF) is a sign at the start of the staff. It tells you which notes go with which lines.','The treble clef is for high sounds, like a flute or a singer’s high voice. Its curl wraps around the line for the note G.','The bass clef (say it: BASE clef) is for low sounds, like a tuba or a cello. Its two dots sit around the line for the note F.'],
+ more:['Piano music uses two staffs at once: treble clef on top for the right hand, and bass clef below for the left hand. Together they are called the grand staff.'],
+ wow:'The treble clef started out as a fancy letter G, and the bass clef started as a fancy letter F. Over hundreds of years, people kept writing them with more swirls!',
+ think:'Play the same spot on both staffs. Which clef makes the note sound lower?',
+ src:[['Britannica Kids: Clef','https://kids.britannica.com/students/article/clef/319470'],['Britannica: Bass clef','https://www.britannica.com/art/bass-clef']]},
+notes:{name:'Note lengths',try:'notes',
+ text:['A note tells a musician which sound to play, and also how long to hold it.','A whole note lasts 4 beats. A half note lasts 2 beats. A quarter note lasts 1 beat. An eighth note lasts half a beat, so two of them fit in one beat.','It is like sharing a pizza: one whole pizza is the same as 2 halves, or 4 quarters, or 8 eighths.'],
+ more:['Filled-in notes are shorter than hollow ones. Flags on a stem make notes shorter still, and eighth notes next to each other are often joined with a beam instead of flags.'],
+ wow:'A little dot after a note makes it half as long again. So a dotted half note lasts 2 beats plus 1 more: 3 beats!',
+ think:'Play the whole note and the quarter note. How many quarter notes fit inside one whole note?',
+ src:[['Britannica: List of musical symbols','https://www.britannica.com/art/List-of-Musical-Symbols']]},
+rests:{name:'Rests',try:'rests',
+ text:['A rest is a sign that means “be quiet” for a little while.','Every note has a matching rest. A whole rest hangs down from a line like a hole. A half rest sits on top of a line like a hat. A quarter rest looks like a squiggle.','Silence is part of music too. Rests give the music room to breathe, like pauses when you talk.'],
+ more:['Even when a musician is resting, they keep counting the beats in their head, so they come back in at exactly the right time.'],
+ wow:'In 1952, a composer named John Cage wrote a piece called 4′33″. The musician sits at the piano for 4 minutes and 33 seconds and plays no notes at all. The music is all the little sounds around you!',
+ think:'Play the tune with the rests. What would it sound like with no rests at all?',
+ src:[['Britannica: How do rests represent different lengths of silence?','https://www.britannica.com/art/How-do-rests-represent-different-lengths-of-silence'],['Britannica: John Cage','https://www.britannica.com/biography/John-Cage']]},
+beat:{name:'Beat and rhythm',try:'beat',
+ text:['The beat is the steady pulse of music, like a heartbeat or a clock ticking. When you tap your foot to a song, you are tapping the beat.','Rhythm (say it: RITH-um) is the pattern of long and short sounds on top of the beat.','Music is split into small boxes called measures. Two numbers at the start, called the time signature, tell you how many beats are in each box.'],
+ more:['In 4/4 time there are four beats in each measure, and the first beat is the strongest: ONE, two, three, four. In 3/4 time there are three: ONE, two, three. That is the swaying beat of a waltz.'],
+ wow:'Your heart has a beat too! A grown-up’s resting heart beats about 60 to 100 times a minute, about as fast as a lot of music.',
+ think:'Listen to 4 beats, then 3 beats. Which one makes you want to march, and which one makes you want to sway?',
+ src:[['Britannica: Essential elements of music','https://www.britannica.com/art/Essential-elements-of-music'],['American Heart Association: Target heart rates','https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates']]},
+pitch:{name:'High and low: pitch',try:'keys',
+ text:['Pitch means how high or low a sound is. A bird’s tweet has a high pitch. A big drum has a low pitch.','Small, fast-wiggling things make high sounds. Big, slow-wiggling things make low sounds.','A scale is a ladder of notes going up or down. You may know one: do, re, mi, fa, so, la, ti, do!'],
+ more:['From one do to the next do is eight notes, called an octave (say it: OCK-tiv), from the Latin word for eight. The top do vibrates exactly twice as fast as the bottom one.'],
+ wow:'When an orchestra tunes up, the oboe plays the note A. That A vibrates 440 times every second!',
+ think:'Play the keys from left to right. Does the sound go up the ladder or down?',
+ src:[['Britannica: Tuning and temperament','https://www.britannica.com/art/tuning-and-temperament'],['Britannica: Solmization (do, re, mi)','https://www.britannica.com/art/solmization']]},
+dynamics:{name:'Loud and soft, fast and slow',try:'dynamics',
+ text:['Music can be loud or soft. Musicians call this dynamics (say it: dy-NAM-iks).','Composers write little Italian words in the music. Piano, written p, means soft. Forte (say it: FOR-tay), written f, means loud.','Music can also be fast or slow. That is called tempo. Allegro (say it: uh-LEG-roh) means quick and cheerful. Largo means very slow.'],
+ more:['A crescendo (say it: kruh-SHEN-doh) means get louder little by little. A decrescendo means get softer. They are often drawn as long, skinny wedges under the notes.'],
+ wow:'The piano got its name from these words! Its first full name was pianoforte, “soft-loud,” because it could play both soft and loud, which the harpsichord could not.',
+ think:'Play soft, then loud. When might a composer want soft music: for a lullaby or a parade?',
+ src:[['Britannica: Musical expression','https://www.britannica.com/art/musical-expression'],['Britannica Dictionary: Crescendo','https://www.britannica.com/dictionary/crescendo']]},
+
+/* Instruments */
+orchestra:{name:'The Orchestra',ph:'orchestra',rec:'beethoven',
+ text:['An orchestra (say it: OR-kes-truh) is a big group of musicians who play together. A big one can have about 100 players!','It has four instrument families: strings, woodwinds, brass and percussion.','The conductor stands in front and waves a stick called a baton. The conductor keeps everyone together and shows how loud, soft, fast or slow to play.'],
+ more:['The players sit in a half circle. The strings sit up front, the woodwinds in the middle, and the loud brass and percussion at the back, so they don’t cover up the quieter instruments.'],
+ wow:'Before a concert, the oboe plays one note, an A, and every other player tunes to it. That is why an orchestra sounds like a big humming swirl before it starts.',
+ think:'Why do you think the loud drums and trumpets sit at the back?',
+ src:[['Kennedy Center: Guide to the orchestra','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/media-and-interactives/media/music/guide-to-the-orchestra/'],['Britannica: Orchestra','https://www.britannica.com/art/orchestra']]},
+strings:{name:'Strings',ph:'violin',rec:'vivaldi',
+ text:['String instruments make sound when their strings vibrate. Players rub the strings with a bow or pluck them with their fingers.','The string family has four main members: violin, viola (say it: vee-OH-luh), cello (say it: CHEL-oh) and double bass. The smaller the instrument, the higher it sounds.','The harp is a string instrument too. Its player plucks the strings.'],
+ more:['A bow is a stick with lots of horsehair stretched along it. Players rub a sticky stuff called rosin on the hair, so it grips the strings and makes them sing. Plucking instead of bowing is called pizzicato (say it: pit-sih-KAH-toh).'],
+ wow:'The strings are the biggest family in the orchestra. More than half of all the players are string players!',
+ think:'A double bass is much bigger than a violin. Do you think it sounds higher or lower?',
+ src:[['Kennedy Center: String instruments and pitch','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/lessons-and-activities/lessons/3-5/string-instruments-and-pitch/']]},
+woodwinds:{name:'Woodwinds',ph:'flute',rec:'flute',
+ text:['Woodwind players make sound by blowing air into or across their instrument.','The flute player blows across a hole, like blowing across the top of a bottle. The clarinet uses one thin piece of cane, called a reed, that buzzes. The oboe and bassoon use two reeds that buzz together.','Players press keys and cover holes to make the tube shorter or longer. A shorter tube makes a higher note.'],
+ more:['The bassoon has a tube so long that it is folded in half. Stretched out, it would be about 2.5 meters (8 feet) long, taller than a grown-up!'],
+ wow:'Most flutes today are made of metal, not wood, but they are still woodwinds. What matters is how they make their sound, not what they are made of.',
+ think:'Blow across the top of an empty bottle. Then add a little water and try again. Does it sound higher or lower?',
+ src:[['Kennedy Center: Woodwind instruments and pitch','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/lessons-and-activities/lessons/3-5/woodwind-instruments-and-pitch/']]},
+brass:{name:'Brass',ph:'brass',rec:'brass',
+ text:['Brass players buzz their lips into a small cup called a mouthpiece. The buzz makes the air inside the long metal tube vibrate.','The brass family includes the trumpet, French horn, trombone and tuba. They are the loudest instruments in the orchestra.','Trumpets, horns and tubas press valves to change notes. The trombone moves a long slide in and out instead.'],
+ more:['All that tubing is curled up so you can hold it. The tuba, the biggest and lowest brass instrument, has about 5.5 meters (18 feet) of tubing inside!'],
+ wow:'Try it: press your lips together and blow so they buzz, like a raspberry. That buzz is exactly how a trumpet player starts every note!',
+ think:'Why might a tuba sound so much lower than a trumpet?',
+ src:[['Kennedy Center: Brass instruments and pitch','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/lessons-and-activities/lessons/3-5/brass-instruments-and-pitch/']]},
+percussion:{name:'Percussion',ph:'timpani',rec:'timpani',
+ text:['Percussion (say it: per-KUSH-un) instruments make sound when you hit, shake or scrape them.','Some play no exact notes, like the snare drum, cymbals and triangle. Others play real tunes, like the xylophone (say it: ZY-luh-fone) and the timpani.','Timpani (say it: TIM-puh-nee) are big kettle-shaped drums. A pedal at the bottom tightens or loosens the drum skin to change the note.'],
+ more:['Percussionists often play many instruments in one piece, running from drums to bells to cymbals. Percussion is probably the oldest instrument family of all: people have been hitting and shaking things to make rhythms for a very long time.'],
+ wow:'Your own body is a percussion instrument! Clapping, snapping and stomping are all percussion.',
+ think:'Tap a table with a pencil, then with your hand. Why do they sound different?',
+ src:[['Kennedy Center: Percussion instruments and pitch','https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/lessons-and-activities/lessons/3-5/percussion-instruments-and-pitch/']]},
+keyboards:{name:'Keyboards',ph:'piano',rec:'joplin',
+ text:['Keyboard instruments have rows of black and white keys. Each key plays a different note.','When you press a piano key, a little felt hammer inside hits a string. So a piano is a string instrument and a percussion instrument at the same time!','Other keyboards include the harpsichord, which plucks its strings, and the organ, which blows air through pipes.'],
+ more:['The piano was invented around the year 1700 by Bartolomeo Cristofori (say it: kris-TOH-for-ee) in Florence, Italy. Unlike the harpsichord, it could play soft or loud depending on how hard you pressed the keys.'],
+ wow:'A modern piano has 88 keys and more than 200 strings inside. Some keys have three strings each, to make them louder!',
+ think:'Count the black keys in a group. Do you see groups of two and groups of three?',
+ src:[['The Metropolitan Museum of Art: The pianofortes of Bartolomeo Cristofori','https://www.metmuseum.org/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731'],['Britannica: Piano','https://www.britannica.com/art/piano']]},
+
+/* Composers */
+bach:{name:'Johann Sebastian Bach',ph:'bach',rec:'bach',when:'1685 to 1750',from:'Germany',era:'baroque',
+ text:['Johann Sebastian Bach (say it: YO-hahn seh-BAS-tee-un BAHK) was born in Germany into a big family of musicians.','He was a wonderful organ player. For many years he wrote new music for church every single week, in the city of Leipzig (say it: LIPE-sig).','Bach loved weaving several tunes together at the same time, so they fit like pieces of a puzzle.'],
+ more:['Bach wrote more than 1,000 pieces, for organ, harpsichord, orchestras, choirs and solo instruments. He had 20 children, and several of them became famous composers too. After he died, his music was nearly forgotten, until the composer Felix Mendelssohn helped bring it back in 1829.'],
+ wow:'When he was 20, Bach walked about 400 kilometers (250 miles), from Arnstadt to the city of Lübeck, just to hear a famous organ player named Buxtehude (say it: BOOKS-teh-hoo-deh)!',
+ think:'In the recording, can you hear more than one tune at the same time?',
+ src:[['Britannica: Johann Sebastian Bach','https://www.britannica.com/biography/Johann-Sebastian-Bach']]},
+vivaldi:{name:'Antonio Vivaldi',ph:'vivaldi',rec:'vivaldi',when:'1678 to 1741',from:'Italy',era:'baroque',
+ text:['Antonio Vivaldi (say it: vih-VAHL-dee) lived in Venice, Italy, a city of canals. He was a priest and an amazing violin player.','People called him “the Red Priest” because of his red hair.','He taught music at a home for girls who had no parents, called the Pietà (say it: pee-ay-TAH). The girls’ orchestra became famous, and people came from far away to hear them.'],
+ more:['Vivaldi wrote about 500 concertos. A concerto (say it: kun-CHAIR-toh) is a piece where one player, the soloist, shows off in front of the orchestra. His most famous set is The Four Seasons: four violin concertos, one for each season of the year.'],
+ wow:'The Four Seasons paints pictures with sound. In Spring, the violins chirp like birds, and in one part the violas play “woof, woof” for a sleeping shepherd’s barking dog!',
+ think:'Listen to Spring. Can you hear the birds? What else sounds like springtime to you?',
+ src:[['Britannica: Antonio Vivaldi','https://www.britannica.com/biography/Antonio-Vivaldi'],['Britannica: Vivaldi’s instrumental music','https://www.britannica.com/biography/Antonio-Vivaldi/Instrumental-music']]},
+bologne:{name:'Joseph Bologne',ph:'bologne',when:'1745 to 1799',from:'Guadeloupe and France',era:'classical',
+ text:['Joseph Bologne (say it: boh-LOHN) was born on the Caribbean island of Guadeloupe (say it: gwah-duh-LOOP). His father was a rich Frenchman, and his mother, Nanon, was an African woman who was enslaved.','He moved to France as a boy. He became one of the best violin players and composers in Paris.','He was also given a fancy title, so people called him the Chevalier de Saint-Georges (say it: shuh-VAL-yay duh san-ZHORZH).'],
+ more:['Bologne led one of the best orchestras in Europe. His orchestra asked the famous composer Joseph Haydn to write six new symphonies for it. Even so, because of his skin color, some people stopped him from getting jobs he deserved. During the French Revolution, he led a group of soldiers of color.'],
+ wow:'Bologne was also one of the best sword fighters in Europe! He won fencing matches in Paris and London.',
+ think:'Bologne was great at music and at fencing. What two very different things are you good at?',
+ src:[['Britannica: Joseph Bologne','https://www.britannica.com/biography/Joseph-Bologne'],['Smithsonian Magazine: Why has history forgotten Joseph Bologne?','https://www.smithsonianmag.com/smart-news/a-new-biopic-recognizes-black-composer-and-polymath-joseph-bologne-180982031/']]},
+mozart:{name:'Wolfgang Amadeus Mozart',ph:'mozart',rec:'mozart',when:'1756 to 1791',from:'Austria',era:'classical',
+ text:['Wolfgang Amadeus Mozart (say it: MOHT-sart) was born in Salzburg, in what is now Austria.','He was a music superstar as a little kid. He was writing little pieces by about age 5, and he and his big sister, Nannerl, played for kings and queens all over Europe.','He wrote happy, sparkly music, and also sad, deep music. He wrote operas, symphonies, piano music and much more.'],
+ more:['In his short life of 35 years, Mozart wrote more than 600 works, including 41 symphonies and operas like The Magic Flute. The piece in the recording, Eine kleine Nachtmusik (say it: EYE-nuh KLY-nuh NAHKT-moo-zeek), means “a little night music.”'],
+ wow:'Mozart didn’t write the tune of “Twinkle, Twinkle, Little Star.” It was an old French song. But he wrote 12 fancy variations on it for piano, and they are still played today.',
+ think:'The recording starts with a strong, bold tune. Does it feel like a question, an answer, or a shout?',
+ src:[['Britannica: Wolfgang Amadeus Mozart','https://www.britannica.com/biography/Wolfgang-Amadeus-Mozart'],['Britannica: Did Mozart write “Twinkle, Twinkle, Little Star”?','https://www.britannica.com/story/did-mozart-write-twinkle-twinkle-little-star']]},
+beethoven:{name:'Ludwig van Beethoven',ph:'beethoven',rec:'beethoven',when:'1770 to 1827',from:'Germany',era:'classical',
+ text:['Ludwig van Beethoven (say it: LOOD-vig van BAY-toh-ven) was born in Bonn, Germany, and lived most of his life in Vienna, Austria.','He was a famous piano player and composer. His music can be stormy and powerful, or gentle and sweet.','When he was still young, Beethoven began to lose his hearing. Over time he became almost completely deaf, but he kept writing music.'],
+ more:['Beethoven heard the music in his head as he wrote it. Some of his greatest works, like his Ninth Symphony with its “Ode to Joy,” were written when he could hardly hear at all. His music helped lead the way from the Classical era to the Romantic era.'],
+ wow:'At the first concert of his Ninth Symphony, Beethoven could not hear the cheering crowd behind him. A singer gently turned him around so he could see everyone clapping!',
+ think:'The recording starts “da-da-da-DUM.” How does it make you feel?',
+ src:[['Britannica: Ludwig van Beethoven','https://www.britannica.com/biography/Ludwig-van-Beethoven']]},
+'clara-schumann':{name:'Clara Schumann',ph:'clara',rec:'clara',when:'1819 to 1896',from:'Germany',era:'romantic',
+ text:['Clara Schumann (say it: SHOO-mahn) was born in Leipzig, Germany. Her father was a piano teacher, and she started playing when she was very young.','She gave concerts as a girl and grew up to be one of the most famous piano players in Europe. She played concerts for more than 60 years!','She also wrote her own music, including a piano concerto she started when she was only 13.'],
+ more:['Clara married the composer Robert Schumann, and they had eight children. She kept touring and teaching while raising her family, and she helped make her friend Johannes Brahms’s music famous. In her time, many people did not think women should be composers, but she composed anyway.'],
+ wow:'Clara Schumann was one of the first pianists to play whole concerts from memory, without looking at the music. Today almost every concert pianist does that!',
+ think:'Clara practiced for hours every day. What would you practice for hours if you could?',
+ src:[['Britannica: Clara Schumann','https://www.britannica.com/biography/Clara-Schumann'],['Library of Congress: 200 years of Clara Schumann','https://blogs.loc.gov/music/2019/09/200-years-of-clara-schumann/']]},
+chopin:{name:'Frédéric Chopin',ph:'chopin',rec:'chopin',when:'1810 to 1849',from:'Poland and France',era:'romantic',
+ text:['Frédéric Chopin (say it: SHOW-pan) was born in Poland. He played his first public concert when he was only 7 years old.','Almost all of his music is for the piano. People call him “the poet of the piano,” because his music sounds like singing.','When he was 20, he moved to Paris, France. He never forgot his home, and wrote many Polish dances called mazurkas (say it: muh-ZUR-kuhs) and polonaises (say it: pol-uh-NEZ-iz).'],
+ more:['Chopin was often sick, and he preferred playing in small rooms for friends rather than in big concert halls. He invented new ways of playing the piano, and pianists still learn his short pieces, called études, which means “studies.”'],
+ wow:'His famous “Minute Waltz” does not last one minute! “Minute” here means small (say it: my-NOOT). Most pianists play it in about two minutes.',
+ think:'Chopin’s music is called singing. Can you hum along with the tune in the recording?',
+ src:[['Britannica: Frédéric Chopin','https://www.britannica.com/biography/Frederic-Chopin']]},
+tchaikovsky:{name:'Pyotr Ilyich Tchaikovsky',ph:'tchaikovsky',rec:'tchaikovsky',when:'1840 to 1893',from:'Russia',era:'romantic',
+ text:['Pyotr Ilyich Tchaikovsky (say it: PYO-ter IL-yitch chy-KOFF-skee) was born in Russia.','He wrote music for three of the most famous ballets in the world: Swan Lake, The Sleeping Beauty and The Nutcracker. A ballet tells a story with dancing and music, but no words.','His music has big tunes that are easy to remember, and lots of feeling.'],
+ more:['Tchaikovsky studied to work for the government before switching to music. He traveled to the United States in 1891 and conducted at the opening concerts of Carnegie Hall in New York City.'],
+ wow:'For the Sugar Plum Fairy’s dance in The Nutcracker, Tchaikovsky used a brand-new instrument called the celesta (say it: suh-LES-tuh). It sounds like tinkling bells. He kept it a secret so no other composer would use it first!',
+ think:'Listen to the Sugar Plum Fairy. What kind of dance do you picture?',
+ src:[['Britannica: Pyotr Ilyich Tchaikovsky','https://www.britannica.com/biography/Pyotr-Ilyich-Tchaikovsky'],['Carnegie Hall: Pyotr Ilyich Tchaikovsky','https://www.carnegiehall.org/About/History/Carnegie-Hall-Icons/Pyotr-Ilyich-Tchaikovsky']]},
+joplin:{name:'Scott Joplin',ph:'joplin',rec:'joplin',when:'about 1868 to 1917',from:'United States',era:'modern',
+ text:['Scott Joplin was a Black American composer and piano player who grew up in Texarkana, on the border of Texas and Arkansas.','He became known as the “King of Ragtime.” Ragtime is bouncy piano music. The left hand keeps a steady oom-pah beat, while the right hand plays a tune that skips around the beat.','His Maple Leaf Rag, from 1899, became a giant hit, and The Entertainer is still one of the most famous piano pieces ever.'],
+ more:['Joplin also wrote an opera called Treemonisha, about a young woman who leads her community through education. It was not fully performed until 1972, long after he died. In 1976 he was given a special Pulitzer Prize, one of the biggest honors in American music.'],
+ wow:'The recording is Scott Joplin himself! He played his music onto a piano roll in 1916, and a player piano plays it back, more than 100 years later.',
+ think:'Ragtime sounds “ragged” because the tune lands between the beats. Can you tap the steady beat while it plays?',
+ src:[['Library of Congress: Scott Joplin and the magical “Maple Leaf Rag”','https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/'],['Britannica: Scott Joplin','https://www.britannica.com/biography/Scott-Joplin']]},
+debussy:{name:'Claude Debussy',ph:'debussy',rec:'debussy',when:'1862 to 1918',from:'France',era:'modern',
+ text:['Claude Debussy (say it: deh-byoo-SEE) was born near Paris, France.','He wanted his music to feel like a painting of light, water or moonlight. Clair de lune (say it: klair duh LOON), his most famous piano piece, means “moonlight.”','People sometimes compare his music to the Impressionist paintings of artists like Claude Monet.'],
+ more:['Debussy broke many old rules of music. He used new kinds of scales and let chords float without needing to “go home.” Many composers after him, and even jazz musicians, learned from his sounds.'],
+ wow:'At the 1889 World’s Fair in Paris, Debussy heard a gamelan (say it: GAM-uh-lan), an orchestra of gongs and metal xylophones from Java, Indonesia. Its shimmering sound inspired his music for the rest of his life.',
+ think:'Close your eyes during Clair de lune. What do you see?',
+ src:[['Britannica: Claude Debussy','https://www.britannica.com/biography/Claude-Debussy'],['Britannica: Gamelan','https://www.britannica.com/art/gamelan']]},
+
+/* Art basics */
+color:{name:'Color',try:'mix',see:'kandinsky',
+ text:['Red, yellow and blue are called the primary colors. With paint, you can’t make them by mixing other colors.','Mix two primary colors and you get a secondary color: red and yellow make orange, yellow and blue make green, and blue and red make purple.','Artists arrange colors in a circle called a color wheel. Reds, oranges and yellows feel warm, like fire. Blues, greens and purples feel cool, like water.'],
+ more:['Colors across from each other on the color wheel, like red and green or blue and orange, are called complementary (say it: kom-pluh-MEN-tuh-ree) colors. Put side by side, they make each other look brighter.'],
+ wow:'Screens work differently from paint! A TV or tablet makes every color you see from just three colors of light: red, green and blue.',
+ think:'Mix two colors in the mixer. Can you guess the answer before you tap?',
+ src:[['Britannica: Color wheel','https://www.britannica.com/science/color-wheel'],['Britannica: Complementary color','https://www.britannica.com/science/complementary-color']]},
+line:{name:'Line',try:'lines',see:'van-gogh',
+ text:['A line is a mark that moves from one point to another, like a path your pencil takes.','Lines can be straight, curvy, zigzag, wavy, thick or thin.','Lines can show feelings. Flat lines feel calm and sleepy. Zigzag lines feel exciting or nervous. Swirly lines feel full of movement.'],
+ more:['Artists also use lines you can’t quite see, called implied lines, like the direction a person in a painting is looking. Your eye follows it across the picture.'],
+ wow:'In The Starry Night, Vincent van Gogh used swirly lines to make the whole sky look like it is moving, even though it is just paint standing still!',
+ think:'Tap each kind of line. Which line would you use to draw a storm? Which would you use for a sleepy lake?',
+ src:[['J. Paul Getty Museum: Understanding formal analysis','https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html'],['National Gallery of Art: The elements of art','https://nga.gov/education/teachers/lessons-activities/elements-of-art.html']]},
+shape:{name:'Shape',try:'shapes',see:'abstract',
+ text:['A shape is made when a line closes up around a space.','Geometric (say it: jee-uh-MET-rik) shapes are neat and even, like circles, squares and triangles.','Organic shapes are free and wobbly, like leaves, clouds and puddles. Most shapes in nature are organic.'],
+ more:['When shapes get depth and look like you could hold them, like a ball or a box, artists call them forms. A circle is a shape. A ball is a form.'],
+ wow:'Some artists made whole paintings out of nothing but simple shapes. Piet Mondrian (say it: PEET MON-dree-ahn) used only rectangles, straight lines and a few colors!',
+ think:'Look around you. Can you find three geometric shapes and three organic shapes?',
+ src:[['J. Paul Getty Museum: Understanding formal analysis','https://www.getty.edu/education/teachers/building_lessons/formal_analysis.html'],['National Gallery of Art: The elements of art','https://nga.gov/education/teachers/lessons-activities/elements-of-art.html']]},
+texture:{name:'Texture',try:'textures',see:'rembrandt',
+ text:['Texture is how something feels when you touch it: rough, smooth, bumpy, fuzzy or soft.','In a painting, you can’t touch the fur or the silk, but artists make it look so real that your eyes can almost feel it.','Some painters put paint on so thick that the painting really is bumpy!'],
+ more:['Thick, lumpy paint is called impasto (say it: im-PAS-toh). Rembrandt and Van Gogh both used it, so their paintings catch the light in little ridges.'],
+ wow:'A sculptor can make hard stone look soft. Ancient Greek sculptors carved marble so it looks like thin cloth draped over a body.',
+ think:'Touch three things near you. Use one word to describe how each feels.',
+ src:[['Britannica: Painting, elements of design','https://www.britannica.com/art/painting/Elements-of-design']]},
+space:{name:'Space: near and far',try:'space',see:'landscapes',
+ text:['A painting is flat, but artists have tricks to make it look deep, like you could walk into it.','Things that are far away are drawn smaller and higher up on the page. Close things are bigger and lower.','Close things can overlap, or cover up, the things behind them. Far-away things look paler and bluer, like mountains on a hazy day.'],
+ more:['In the Renaissance, artists in Italy worked out a math trick called linear perspective (say it: per-SPEK-tiv). Lines like roads and railroad tracks get closer and closer until they meet at one point, far away, called the vanishing point.'],
+ wow:'Look down a long, straight road. The sides seem to come together far away, even though they really stay the same distance apart. Artists copy that trick!',
+ think:'Move the tree with the slider. When the tree is small and high up, does it look near or far?',
+ src:[['Britannica: Perspective (art)','https://www.britannica.com/art/perspective-art']]},
+
+/* Kinds of art */
+'cave-paintings':{name:'Cave paintings',ph:'cave-art',when:'more than 45,000 years ago',era:'long-ago',
+ text:['The oldest paintings we know of are on the walls of caves.','Early people painted animals like horses, bison, deer and pigs. They made paint from colored earth, charcoal and minerals, and painted with their fingers, brushes or by blowing paint through a hollow bone.','The red painting in the photo shows a wild pig. It was painted at least 45,500 years ago in a cave on the island of Sulawesi (say it: soo-luh-WAY-see), in Indonesia.'],
+ more:['In 2024, scientists reported a painting of people and a pig on a cave wall on the island of Sulawesi, Indonesia, that is at least 51,200 years old. It is the oldest known painting that tells a story. The famous cave paintings of Lascaux (say it: las-KOH), in France, are younger, about 17,000 years old.'],
+ wow:'Some cave walls have outlines of human hands. People blew paint around their hand, like a stencil, tens of thousands of years ago. Their handprints are still there!',
+ think:'If you painted a picture to last 50,000 years, what would you paint?',
+ src:[['Smithsonian Magazine: World’s oldest known cave painting','https://www.smithsonianmag.com/smart-news/indonesian-cave-painting-is-oldest-known-visual-storytelling-180984660/'],['Smithsonian Magazine: 45,000-year-old pig painting may be oldest known animal art','https://www.smithsonianmag.com/science-nature/45000-year-old-pig-painting-indonesia-may-be-oldest-known-animal-art-180976748/']]},
+sculpture:{name:'Sculpture',ph:'venus',when:'about 2,100 years ago',era:'long-ago',
+ text:['A sculpture is art you can walk all the way around. It has height, width and depth.','Sculptors carve stone or wood, shape clay with their hands, or pour hot melted metal into a mold.','The statue in the photo is called the Venus de Milo (say it: VEE-nus duh MEE-loh). It was carved from marble in ancient Greece, more than 2,000 years ago.'],
+ more:['The Venus de Milo was found in pieces on the Greek island of Milos in 1820, and now stands in the Louvre (say it: LOOV-ruh) museum in Paris. Many people think she shows Aphrodite (say it: af-roh-DY-tee), the Greek goddess of love.'],
+ wow:'Her arms were already missing when a farmer found her. Nobody knows for sure what her arms were doing!',
+ think:'What do you think the Venus de Milo’s arms were doing? Try striking the pose.',
+ src:[['Britannica: Venus de Milo','https://www.britannica.com/topic/Venus-de-Milo']]},
+portraits:{name:'Portraits',ph:'portrait',when:'1782',era:'classical',
+ text:['A portrait is a picture of a person. It can show just the face, or the whole body.','When artists paint themselves, it is called a self-portrait. They often use a mirror.','The painting in the photo is a self-portrait by Élisabeth Vigée Le Brun (say it: vee-ZHAY luh BRUN), a French artist who lived over 200 years ago.'],
+ more:['Before cameras, a painted portrait was the main way to remember what someone looked like. Vigée Le Brun painted Queen Marie Antoinette of France many times, and became one of the most famous portrait painters in Europe.'],
+ wow:'Vigée Le Brun was mostly self-taught, and she was painting portraits for money when she was a teenager!',
+ think:'Look closely at her face and hands. Does she look happy, busy or bored? What clues tell you?',
+ src:[['The Metropolitan Museum of Art: Élisabeth Louise Vigée Le Brun','https://www.metmuseum.org/essays/elisabeth-louise-vigee-le-brun-1755-1842']]},
+landscapes:{name:'Landscapes',ph:'oxbow',when:'1836',era:'romantic',
+ text:['A landscape is a picture of the outdoors: mountains, rivers, fields, forests or sky.','The painting in the photo is The Oxbow, by Thomas Cole. It shows the Connecticut River in Massachusetts, in the United States.','Look closely: one side shows a wild storm and forest, and the other side shows sunny farms. Cole wanted people to think about how wild nature was changing.'],
+ more:['Thomas Cole started a group of American landscape painters called the Hudson River School, named after the river valley in New York where many of them painted.'],
+ wow:'Cole painted himself into the picture! Look for a tiny painter with an umbrella, near the bottom, looking out at the view.',
+ think:'Which side of The Oxbow would you rather walk into, the stormy side or the sunny side? Why?',
+ src:[['The Metropolitan Museum of Art: The Oxbow, by Thomas Cole','https://www.metmuseum.org/art/collection/search/10497'],['Britannica: Hudson River school','https://www.britannica.com/art/Hudson-River-school']]},
+'still-life':{name:'Still life',ph:'apples',when:'1890s',era:'romantic',
+ text:['A still life is a picture of things that don’t move, like fruit, flowers, cups and bowls.','Artists arrange the objects, then study how the light falls on them.','The painting in the photo is by Paul Cézanne (say it: say-ZAN), a French painter who painted apples again and again.'],
+ more:['Cézanne painted the table and fruit as if he was looking from more than one spot at once. That idea helped lead to new kinds of art in the 1900s, like Cubism (say it: KYOO-biz-um).'],
+ wow:'Cézanne is said to have told a friend, “With an apple I will astonish Paris.” He wanted to show that even a simple apple could be great art.',
+ think:'Set up a still life with three things from your home. How would you arrange them?',
+ src:[['J. Paul Getty Museum: What is a still life?','https://www.getty.edu/news/what-is-a-still-life/'],['Britannica: Paul Cézanne','https://www.britannica.com/biography/Paul-Cezanne']]},
+abstract:{name:'Abstract art',ph:'mondrian',when:'1930',era:'modern',
+ text:['Abstract (say it: AB-strakt) art does not try to show people or things the way they look. It uses colors, lines and shapes all by themselves.','The painting in the photo is by Piet Mondrian, from the Netherlands. He used only straight black lines, white, and the three primary colors: red, yellow and blue.','Abstract art asks you to notice how the colors and shapes make you feel.'],
+ more:['Abstract art began in the early 1900s. Artists like Wassily Kandinsky and Mondrian wanted painting to be like music, which can make you feel something without showing a picture of anything.'],
+ wow:'Mondrian loved jazz and dancing. One of his last paintings, Broadway Boogie Woogie, is full of little colored squares that hop like music.',
+ think:'If this painting made a sound, would it be loud or quiet? Fast or slow?',
+ src:[['Britannica: Piet Mondrian','https://www.britannica.com/biography/Piet-Mondrian'],['Britannica: Abstract art','https://www.britannica.com/art/abstract-art']]},
+
+/* Artists */
+leonardo:{name:'Leonardo da Vinci',ph:'mona-lisa',when:'1452 to 1519',from:'Italy',era:'renaissance',
+ text:['Leonardo da Vinci (say it: lee-oh-NAR-doh duh VIN-chee) was a painter, inventor and scientist in Italy during the Renaissance.','He painted the Mona Lisa, maybe the most famous painting in the world. Millions of people visit it every year at the Louvre museum in Paris.','He filled thousands of notebook pages with drawings of birds, bodies, rivers and machines, like flying machines, long before airplanes.'],
+ more:['Leonardo was curious about everything. He studied how water swirls, how muscles move and how light falls on a face. He used soft, smoky shading, called sfumato (say it: sfoo-MAH-toh), which is why the Mona Lisa’s smile seems to change as you look at it.'],
+ wow:'Leonardo often wrote backward, from right to left, so you need a mirror to read his notes easily! He was left-handed.',
+ think:'Look at the Mona Lisa’s smile. Is she happy? Does it change if you look at her eyes instead of her mouth?',
+ src:[['Britannica: Leonardo da Vinci','https://www.britannica.com/biography/Leonardo-da-Vinci']]},
+michelangelo:{name:'Michelangelo',ph:'adam',when:'1475 to 1564',from:'Italy',era:'renaissance',
+ text:['Michelangelo (say it: my-kel-AN-juh-loh) was a sculptor, painter and builder in Italy during the Renaissance.','He carved the giant marble statue of David, which is more than 5 meters (17 feet) tall, taller than three grown-ups standing on each other’s shoulders.','He also painted the ceiling of the Sistine Chapel (say it: SIS-teen) in Rome. The picture here is part of it: God reaching out to give life to the first man, Adam.'],
+ more:['Michelangelo thought of himself mostly as a sculptor, and at first he did not want to paint the ceiling. It took him about four years, from 1508 to 1512, to cover it with more than 300 figures. Later he also designed the great dome of St. Peter’s Basilica.'],
+ wow:'Many people think Michelangelo lay on his back to paint the ceiling, but he actually stood on a tall platform and leaned his head way back for years. He even wrote a funny poem complaining about his sore neck!',
+ think:'Look at the two hands that almost touch. Why do you think he left a tiny gap?',
+ src:[['Britannica: Michelangelo','https://www.britannica.com/biography/Michelangelo']]},
+rembrandt:{name:'Rembrandt',ph:'rembrandt',when:'1606 to 1669',from:'Netherlands',era:'baroque',
+ text:['Rembrandt van Rijn (say it: REM-brant van RINE) was a painter in Amsterdam, in the Netherlands.','He was a master of light and shadow. In his paintings, faces glow out of the dark, as if lit by a candle.','He painted himself many, many times, from when he was young until he was old. The painting here is one of those self-portraits.'],
+ more:['Rembrandt made about 80 self-portraits in paintings, drawings and prints. His most famous painting, The Night Watch, is almost 4.5 meters (15 feet) wide and shows a group of city guards getting ready to march.'],
+ wow:'Rembrandt’s self-portraits are like a diary in pictures. You can watch his face change over 40 years, from a young man to an old one.',
+ think:'Where is the brightest part of this painting? Why do you think Rembrandt made that part bright?',
+ src:[['Rijksmuseum: Rembrandt van Rijn','https://www.rijksmuseum.nl/en/stories/rembrandt-van-rijn'],['Britannica: Rembrandt','https://www.britannica.com/biography/Rembrandt-van-Rijn']]},
+vermeer:{name:'Johannes Vermeer',ph:'pearl',when:'1632 to 1675',from:'Netherlands',era:'baroque',
+ text:['Johannes Vermeer (say it: yo-HAH-nes ver-MEER) lived in Delft, a small city in the Netherlands.','He painted quiet moments indoors, like someone reading a letter or pouring milk, with soft light coming through a window.','His painting Girl with a Pearl Earring shows a girl turning to look at us, with a big shiny pearl.'],
+ more:['Vermeer worked slowly and carefully. Only about 35 of his paintings are known today. The girl in the painting is not a portrait of a real person we know. Dutch painters called pictures like this a tronie (say it: troh-NEE), a study of a face or a costume.'],
+ wow:'The bright blue in the girl’s turban was made from a crushed stone called lapis lazuli (say it: LAP-is LAZ-yoo-lee), which came from mountains in Afghanistan. It cost more than gold!',
+ think:'Is the girl turning toward us or away from us? What do you think she is about to say?',
+ src:[['Mauritshuis: Girl with a Pearl Earring','https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring'],['Mauritshuis: Out of the blue','https://www.mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/blue-pigment-girl-with-a-pearl-earring-vermeer'],['Britannica: Johannes Vermeer','https://www.britannica.com/biography/Johannes-Vermeer']]},
+hokusai:{name:'Katsushika Hokusai',ph:'wave',when:'1760 to 1849',from:'Japan',era:'romantic',
+ text:['Katsushika Hokusai (say it: kaht-soo-SHEE-kah HOH-koo-sy) was an artist in Japan. He made pictures for almost 70 years!','His most famous picture is The Great Wave off Kanagawa (say it: kah-nah-GAH-wah). A giant wave curls like a claw over three little boats.','It is a woodblock print. Artists carved the picture into blocks of wood, one block for each color, then pressed them onto paper. That way they could print many copies.'],
+ more:['The Great Wave is part of a series called Thirty-six Views of Mount Fuji, made around 1831. Hokusai used a bright new blue called Prussian blue that had just arrived in Japan. His prints later inspired painters in Europe, like Monet and Van Gogh.'],
+ wow:'Look under the wave: the tiny mountain in the middle is Mount Fuji, the tallest mountain in Japan. The wave makes it look small!',
+ think:'Can you find Mount Fuji? Can you count the boats?',
+ src:[['The Metropolitan Museum of Art: Under the Wave off Kanagawa','https://www.metmuseum.org/art/collection/search/45434'],['The Metropolitan Museum of Art: The Great Wave, anatomy of an icon','https://www.metmuseum.org/essays/hokusai-great-wave']]},
+monet:{name:'Claude Monet',ph:'monet',when:'1840 to 1926',from:'France',era:'romantic',
+ text:['Claude Monet (say it: moh-NAY) was a French painter who loved to paint outdoors.','He painted fast, with short dabs of color, to catch how the light looked at that very moment, before the sun moved.','His painting here is called Impression, Sunrise. It shows the sun rising over a harbor, with boats in the morning mist.'],
+ more:['When Monet showed this painting in 1874, a critic made fun of it and called the painters “Impressionists,” as if they only made rough sketches. The painters liked the name and kept it! Later, Monet painted the water lilies in his garden at Giverny (say it: zhee-vair-NEE) about 250 times.'],
+ wow:'A whole kind of art, Impressionism, is named after this one painting!',
+ think:'Step back from the painting, then look very close. Does it look different?',
+ src:[['Britannica: Claude Monet','https://www.britannica.com/biography/Claude-Monet'],['Musée Marmottan Monet: Claude Monet','https://www.marmottan.fr/en/collections/claude-monet/'],['Smithsonian Magazine: The painting that inspired the term “Impressionism”','https://www.smithsonianmag.com/smart-news/the-painting-that-inspired-the-term-impressionism-debuts-in-america-180985041/']]},
+cassatt:{name:'Mary Cassatt',ph:'cassatt',when:'1844 to 1926',from:'United States and France',era:'romantic',
+ text:['Mary Cassatt (say it: kuh-SAT) was an American painter, born in Pennsylvania. She moved to Paris to become an artist.','She was the only American to show her paintings with the Impressionists in Paris.','She loved to paint everyday moments, especially mothers and children. Her painting here, The Child’s Bath, shows a mother washing her little girl’s feet.'],
+ more:['In Cassatt’s time, women were not allowed to study at the top art school in Paris, so she studied by copying paintings in museums. The painter Edgar Degas (say it: deh-GAH) invited her to join the Impressionists. She also helped American collectors buy Impressionist paintings, which is why many are in American museums today.'],
+ wow:'Japanese woodblock prints, like Hokusai’s, inspired Cassatt. Look at the patterns in the rug and the striped dress, and the view from above!',
+ think:'Look at where the mother and child are looking. What do you think they are feeling?',
+ src:[['Art Institute of Chicago: The Child’s Bath, by Mary Cassatt','https://www.artic.edu/artworks/111442/the-child-s-bath'],['Art Institute of Chicago: Mary Cassatt','https://www.artic.edu/artists/33890/mary-cassatt']]},
+'van-gogh':{name:'Vincent van Gogh',ph:'starry',when:'1853 to 1890',from:'Netherlands and France',era:'romantic',
+ text:['Vincent van Gogh (say it: van GOH) was a Dutch painter who painted bright colors and swirling lines.','He was an artist for only about 10 years, but he made more than 800 paintings, like sunflowers, starry skies and his own bedroom.','He painted The Starry Night in 1889, from the view out his window in a hospital in the south of France.'],
+ more:['Van Gogh had an illness that affected his mind, and he went to the hospital to get better. He kept painting there. He wrote hundreds of letters to his brother Theo, who helped him. He sold very few paintings during his life, but today he is one of the most loved artists ever.'],
+ wow:'Van Gogh often squeezed paint on so thick that you can see the ridges of his brushstrokes, like frosting on a cake!',
+ think:'Which part of The Starry Night feels the most alive? Why?',
+ src:[['Museum of Modern Art: The Starry Night','https://www.moma.org/collection/works/79802']]},
+tanner:{name:'Henry Ossawa Tanner',ph:'banjo',when:'1859 to 1937',from:'United States and France',era:'romantic',
+ text:['Henry Ossawa Tanner was a Black American painter who grew up in Philadelphia, Pennsylvania.','He studied art in Philadelphia and then moved to Paris, where his paintings won prizes.','His painting here, The Banjo Lesson, shows a grandfather teaching a boy to play the banjo. It is about love, family and passing music from one person to another.'],
+ more:['In Tanner’s time, many pictures of Black Americans were unkind cartoons. Tanner wanted to paint Black people with dignity and care, as real people with real feelings. He became the first African American painter to be famous around the world.'],
+ wow:'In 1996, Tanner’s painting Sand Dunes at Sunset, Atlantic City became the first artwork by an African American artist to hang in the White House!',
+ think:'This painting is about music too! What would you like to learn from a grandparent or another grown-up?',
+ src:[['White House Historical Association: Diversity in White House art, Henry Ossawa Tanner','https://whitehousehistory.org/diversity-in-white-house-art-henry-ossawa-tanner'],['The White House (archived): Henry Tanner','https://georgewbush-whitehouse.archives.gov/kids/dreamteam/henrytanner.html']]},
+kandinsky:{name:'Wassily Kandinsky',ph:'kandinsky',when:'1866 to 1944',from:'Russia, Germany and France',era:'modern',
+ text:['Wassily Kandinsky (say it: vuh-SEE-lee kan-DIN-skee) was born in Russia. He was one of the first artists to paint abstract pictures, made only of colors and shapes.','He loved music. He said colors made him think of sounds, and sounds made him think of colors.','In this color study, each square has circles inside circles, in different colors. See how each set of colors feels different?'],
+ more:['Kandinsky named many of his paintings like pieces of music, such as Composition and Improvisation. He thought yellow sounded like a trumpet and deep blue sounded like a cello. He taught at a famous art school in Germany called the Bauhaus (say it: BOW-house).'],
+ wow:'Kandinsky gave up being a lawyer and became an artist at age 30, after seeing one of Monet’s haystack paintings and hearing an opera!',
+ think:'Pick one square. If it were a sound, would it be a drum, a flute or a trumpet?',
+ src:[['Britannica: Wassily Kandinsky','https://www.britannica.com/biography/Wassily-Kandinsky']]}
+};
+
+/* ---------- Pictures: [alt text, credit, license, Wikimedia Commons file]. PK says what kind of picture it is. ---------- */
+const CM='https://commons.wikimedia.org/wiki/File:';
+const PD='Public domain';
+const PDL=[PD,''],CC0=['CC0','https://creativecommons.org/publicdomain/zero/1.0/'],BY4=['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],BY3=['CC BY 3.0','https://creativecommons.org/licenses/by/3.0/'],BYSA2=['CC BY-SA 2.0','https://creativecommons.org/licenses/by-sa/2.0/'],BYSA3=['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],BYSA4=['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'];
+const PH={
+bach:["A painted portrait of Johann Sebastian Bach in a white wig, holding a sheet of music","Elias Gottlob Haussmann",PDL,"Johann Sebastian Bach.jpg"],
+vivaldi:["A painted portrait of a man thought to be Antonio Vivaldi, holding a quill pen","Unknown painter",PDL,"Vivaldi.jpg"],
+bologne:["An old print of Joseph Bologne, Chevalier de Saint-Georges, holding a sword","Mather Brown and William Ward",PDL,"Monsieur de Saint-George Ward Brown Angelo Meyer Gallica-color.jpg"],
+mozart:["A painted portrait of Wolfgang Amadeus Mozart as a young man in a red coat","Johann Nepomuk della Croce (probably)",PDL,"Croce-Mozart-Detail.jpg"],
+beethoven:["A painted portrait of Ludwig van Beethoven with wild hair, writing music","Joseph Karl Stieler",PDL,"Beethoven.jpg"],
+clara:["A pastel portrait of Clara Schumann as an older woman","Franz von Lenbach",PDL,"Franz von Lenbach - Clara Schumann (Pastell 1878).jpg"],
+chopin:["An old black and white photograph of Frédéric Chopin","Louis-Auguste Bisson",PDL,"Frederic Chopin photo.jpeg"],
+tchaikovsky:["An old black and white photograph of Pyotr Ilyich Tchaikovsky with a gray beard","Émile Reutlinger",PDL,"Tchaikovsky by Reutlinger (cropped).jpg"],
+joplin:["An old black and white photograph of Scott Joplin in a suit and tie","Unknown photographer",PDL,"Scott Joplin portrait photo highres.jpg"],
+debussy:["An old black and white photograph of Claude Debussy","Nadar",PDL,"Claude Debussy ca 1908, foto av Félix Nadar.jpg"],
+"mona-lisa":["The Mona Lisa: a woman with folded hands and a small smile, with a misty landscape behind her","Leonardo da Vinci",PDL,"Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg"],
+adam:["Part of the Sistine Chapel ceiling: God reaching out a finger toward Adam’s hand","Michelangelo",PDL,"Michelangelo - Creation of Adam (cropped).jpg"],
+rembrandt:["Rembrandt’s self-portrait as an older man in a dark coat and cap, his face lit by soft light","Rembrandt van Rijn",PDL,"Rembrandt van Rijn - Self-Portrait - Google Art Project.jpg"],
+pearl:["Girl with a Pearl Earring: a girl in a blue and yellow turban looking over her shoulder","Johannes Vermeer",PDL,"1665 Girl with a Pearl Earring.jpg"],
+wave:["The Great Wave off Kanagawa: a huge curling blue wave over three boats, with small Mount Fuji behind","Katsushika Hokusai",PDL,"Tsunami by hokusai 19th century.jpg"],
+monet:["Impression, Sunrise: an orange sun rising over a misty blue harbor with small boats","Claude Monet",PDL,"Claude Monet, Impression, soleil levant.jpg"],
+cassatt:["The Child’s Bath: a mother washing her small daughter’s feet in a basin","Mary Cassatt",PDL,"Mary Cassatt - The Child's Bath - Google Art Project.jpg"],
+banjo:["The Banjo Lesson: an older man helping a boy on his lap play a banjo","Henry Ossawa Tanner",PDL,"Henry Ossawa Tanner - The Banjo Lesson.jpg"],
+kandinsky:["Twelve squares, each filled with colorful circles inside circles","Wassily Kandinsky",PDL,"Vassily Kandinsky, 1913 - Color Study, Squares with Concentric Circles.jpg"],
+venus:["The Venus de Milo, a white marble statue of a woman with no arms","Jastrow (photo)",PDL,"Venus de Milo Louvre Ma399 n4.jpg"],
+oxbow:["The Oxbow: a river curving through green farmland, with a stormy forest on one side","Thomas Cole",PDL,"Cole Thomas The Oxbow (The Connecticut River near Northampton 1836).jpg"],
+apples:["A still life painting of red and yellow apples on a table with a white cloth","Paul Cézanne",PDL,"Paul Cézanne - Still Life with Apples - Google Art Project.jpg"],
+mondrian:["A painting of black lines dividing white rectangles, with a big red square and small blue and yellow ones","Piet Mondrian",PDL,"Piet Mondriaan, 1930 - Mondrian Composition II in Red, Blue, and Yellow.jpg"],
+portrait:["Élisabeth Vigée Le Brun in a straw hat with flowers, holding a paint palette","Élisabeth Vigée Le Brun",PDL,"Self-portrait in a Straw Hat by Elisabeth-Louise Vigée-Lebrun.jpg"],
+orchestra:["The Columbus Symphony Orchestra playing on stage in a grand old theater","Cbusram",BY4,"Columbus Symphony Orchestra concert in the Ohio Theater.jpg"],
+violin:["A violin and its bow","Just plain Bill",CC0,"Violin VL100.png"],
+flute:["A silver flute lying on a page of sheet music","Petar Milošević",BYSA4,"Flute with musicial notes.jpg"],
+brass:["Shiny brass instruments on display in a museum, including horns and tubas","Sdkb",BYSA4,"Brass instruments at the Musical Instruments Museum, Brussels.jpg"],
+timpani:["A set of big copper kettle drums called timpani","Jorge Royan",BYSA3,"Munich - A standard set of timpani Percussion - 5647.jpg"],
+piano:["A black concert grand piano with its lid open","Steinway & Sons",BYSA3,"Steinway & Sons concert grand piano, model D-274, manufactured at Steinway's factory in Hamburg, Germany.png"],
+"cave-art":["An ancient red painting of wild pigs on a cave wall in Sulawesi, Indonesia","Basran Burhan",BYSA4,"Leang Tedongnge rock art panel credit Basran Burhan.jpg"]
+};
+const PK={bach:'Painting',vivaldi:'Painting',bologne:'Print',mozart:'Painting',beethoven:'Painting',clara:'Drawing',chopin:'Photo',tchaikovsky:'Photo',joplin:'Photo',debussy:'Photo',"mona-lisa":'Painting',adam:'Painting',rembrandt:'Painting',pearl:'Painting',wave:'Print',monet:'Painting',cassatt:'Painting',banjo:'Painting',kandinsky:'Painting',venus:'Photo',oxbow:'Painting',apples:'Painting',mondrian:'Painting',portrait:'Painting',orchestra:'Photo',violin:'Photo',flute:'Photo',brass:'Photo',timpani:'Photo',piano:'Photo',"cave-art":'Photo'};
+const cmLink=f=>CM+encodeURIComponent(f.replace(/ /g,'_'));
+/* ---------- Real recordings: [file, what it is, performer, license, license link, source page] ---------- */
+const REC={
+
+};
+
+/* ---------- Lookups ---------- */
+const topicOf={},eraOf={};TOPICS.forEach(t=>t.kids.forEach(k=>topicOf[k]=t));ERAS.forEach(e=>e.kids.forEach(k=>{if(e.id!=='anytime'||!eraOf[k])eraOf[k]=e}));
+const GROUPS=[...TOPICS,...ERAS];
+const grp=id=>GROUPS.find(g=>g.id===id);
+const ALL=[...TOPICS.map(t=>t.id),...ERAS.filter(e=>e.id!=='anytime').map(e=>e.id),...Object.keys(A)];
+function nextFor(id){const t=topicOf[id],i=t.kids.indexOf(id),sib=t.kids.filter(k=>k!==id);const out=[sib[i%sib.length],sib[(i+1)%sib.length]];
+ const a=A[id];if(a.see)out.unshift(a.see);const e=eraOf[id];if(e&&e.id!=='anytime'){const o=e.kids.filter(k=>k!==id&&topicOf[k]!==t);if(o.length)out.push(o[i%o.length])}
+ return [...new Set(out)].filter(x=>x&&x!==id).slice(0,4)}
+const get=id=>{const g=grp(id);if(g)return{g,isGroup:1,name:g.name,text:g.text,more:g.more,wow:g.wow,think:g.think,src:g.src};const a=A[id];return a?{...a,t:topicOf[id],e:eraOf[id],next:nextFor(id)}:null};
+
+/* ---------- Drawings for cards with no photo, and for each band ---------- */
+const N=(x,y,fill=1,stem=1,flag=0)=>`<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.6" transform="rotate(-20 ${x} ${y})" fill="${fill?'#241430':'#fff'}" stroke="#241430" stroke-width="2.4"/>${stem?`<path d="M${x+6.6} ${y-1.5}V${y-34}" stroke="#241430" stroke-width="2.4"/>`:''}${flag?`<path d="M${x+6.6} ${y-34}c2 8 12 10 8 22" stroke="#241430" stroke-width="2.6" fill="none"/>`:''}`;
+const STAFF=(y0=30,w=100,g=9)=>[0,1,2,3,4].map(i=>`<path d="M4 ${y0+i*g}H${w-4}" stroke="#241430" stroke-width="1.6"/>`).join('');
+const TREBLE=`<path d="M0 0c-6-6-6-16 2-20s14 6 8 12-16 6-16-6 14-22 14-34-6-10-8-2 4 30 6 46 0 20-8 18-6-8-2-10" fill="none" stroke="#241430" stroke-width="3" stroke-linecap="round"/>`;
+const BASS=`<path d="M-8 -4c0-10 18-12 20 0s-8 22-20 28" fill="none" stroke="#241430" stroke-width="3.4" stroke-linecap="round"/><circle cx="-6" cy="-3" r="3.4" fill="#241430"/><circle cx="20" cy="-8" r="2.4" fill="#241430"/><circle cx="20" cy="2" r="2.4" fill="#241430"/>`;
+const IC={
+staff:`${STAFF(26)}${N(30,62)}${N(52,53)}${N(74,44)}`,
+clefs:`${STAFF(26)}<g transform="translate(30 66) scale(.82)">${TREBLE}</g><g transform="translate(66 42) scale(.8)">${BASS}</g>`,
+notes:`${N(16,70,0,0)}${N(38,70,0)}${N(60,70)}${N(82,70,1,1,1)}`,
+rests:`<rect x="10" y="44" width="20" height="9" fill="#241430"/><path d="M8 44h24" stroke="#241430" stroke-width="2"/><path d="M52 26l10 12-8 10 10 12c-8-4-14 0-10 8-10-6-6-16 2-12l-8-10 8-10z" fill="#241430"/><circle cx="80" cy="46" r="5" fill="#241430"/><path d="M85 46c-2 6-8 8-10 5M84 44l-8 28" stroke="#241430" stroke-width="3" fill="none"/>`,
+beat:`<path d="M34 86h32L56 16H44z" fill="#c9844a" stroke="#241430" stroke-width="3"/><path d="M50 72 64 26" stroke="#241430" stroke-width="3.4"/><rect x="58" y="34" width="12" height="8" rx="2" fill="#e0533a"/><circle cx="50" cy="74" r="4" fill="#241430"/>`,
+pitch:`<g fill="#ffd36b" stroke="#241430" stroke-width="2.4"><rect x="8" y="70" width="20" height="18"/><rect x="28" y="56" width="20" height="32"/><rect x="48" y="42" width="20" height="46"/><rect x="68" y="28" width="20" height="60"/></g>${N(18,62,1,0)}${N(38,48,1,0)}${N(58,34,1,0)}${N(78,20,1,0)}`,
+dynamics:`<text x="12" y="60" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="40" fill="#241430">p</text><text x="66" y="60" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="40" fill="#241430">f</text><path d="M14 80 86 70M14 80 86 90" stroke="#e0533a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+color:[['#e53935',0],['#fb8c00',60],['#fdd835',120],['#43a047',180],['#1e88e5',240],['#8e24aa',300]].map(([c,a])=>`<path d="M50 50L${50+40*Math.cos((a-30)*Math.PI/180)} ${50+40*Math.sin((a-30)*Math.PI/180)}A40 40 0 0 1 ${50+40*Math.cos((a+30)*Math.PI/180)} ${50+40*Math.sin((a+30)*Math.PI/180)}Z" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')+`<circle cx="50" cy="50" r="12" fill="#fff"/>`,
+line:`<path d="M10 22H90" stroke="#1e88e5" stroke-width="5" stroke-linecap="round"/><path d="M10 48q10-14 20 0t20 0 20 0 20 0" stroke="#43a047" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 82l10-12 10 12 10-12 10 12 10-12 10 12 10-12 10 12" stroke="#e53935" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`,
+shape:`<circle cx="28" cy="30" r="17" fill="#e53935"/><rect x="58" y="14" width="32" height="32" fill="#1e88e5"/><path d="M28 56 46 88H10z" fill="#fdd835"/><path d="M62 60c10-10 26-6 28 6s-6 22-18 20-22-16-10-26z" fill="#43a047"/>`,
+texture:`<rect x="6" y="6" width="42" height="42" rx="6" fill="#c9844a"/>${[...Array(16)].map((_,i)=>`<circle cx="${12+(i%4)*10}" cy="${12+Math.floor(i/4)*10}" r="2.6" fill="#7a4a20"/>`).join('')}<rect x="52" y="6" width="42" height="42" rx="6" fill="#bfe3f7"/><rect x="6" y="52" width="42" height="42" rx="6" fill="#f4b8b8"/>${[...Array(12)].map((_,i)=>`<path d="M${10+(i%4)*10} ${58+Math.floor(i/4)*12}l4 8" stroke="#a04060" stroke-width="2"/>`).join('')}<rect x="52" y="52" width="42" height="42" rx="6" fill="#c8e2b4"/>${[...Array(9)].map((_,i)=>`<circle cx="${60+(i%3)*13}" cy="${60+Math.floor(i/3)*13}" r="5" fill="#8fc27a" stroke="#4f7a2c"/>`).join('')}`,
+space:`<rect width="100" height="100" fill="#cfeafa"/><rect y="46" width="100" height="54" fill="#9ccf7a"/><path d="M50 46 20 100H80z" fill="#b9a58a"/><path d="M50 46V100" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><g fill="#2f6b2a"><circle cx="14" cy="62" r="12"/><circle cx="36" cy="48" r="4" opacity=".7"/><circle cx="66" cy="49" r="5" opacity=".8"/><circle cx="88" cy="66" r="12"/></g>`
+};
+for(const k in A)if(A[k].ph&&!PH[A[k].ph])delete A[k].ph; // a picture that is not in yet shows a drawing instead
+const EXT=/^https?:/.test(HIST)?' target="_blank" rel="noopener"':''; // inside the app, History opens in place
+const icon=(id,label)=>`<svg class="ic" viewBox="0 0 100 100" role="img" aria-label="${label||''}"><rect width="100" height="100" fill="#fffdf7"/>${IC[id]||''}</svg>`;
+const SC={
+basics:`<rect width="120" height="90" fill="#fff3df"/><g transform="translate(10 0)">${STAFF(22,100,10)}</g><g transform="translate(26 62) scale(.9)">${TREBLE}</g>${N(58,62)}${N(78,52)}${N(98,42,1,1,1)}`,
+instruments:`<rect width="120" height="90" fill="#eaf6e4"/><g transform="rotate(-30 60 46)"><ellipse cx="60" cy="58" rx="16" ry="20" fill="#b55a22"/><ellipse cx="60" cy="34" rx="12" ry="14" fill="#b55a22"/><rect x="57" y="4" width="6" height="30" fill="#3a1d00"/><path d="M60 14V76" stroke="#ffe" stroke-width="1"/></g><path d="M18 78 104 22" stroke="#6b4423" stroke-width="3"/>`,
+composers:`<rect width="120" height="90" fill="#25305e"/><path d="M14 66h80c8 0 14-8 10-16-6-10-20-4-28-12-6-6-12-18-34-18H14z" fill="#0f1430"/><rect x="14" y="66" width="80" height="6" fill="#fff"/><path d="M22 72v12M86 72v12" stroke="#0f1430" stroke-width="4"/>${'<g fill="#ffd36b">'+N(84,22).replace(/#241430/g,'#ffd36b')+'</g>'}`,
+'art-basics':`<rect width="120" height="90" fill="#fff6c9"/><path d="M60 12c28 0 48 14 48 32 0 12-12 14-20 12s-12 6-8 14-6 12-20 12C34 82 12 66 12 46S32 12 60 12z" fill="#e8c08a" stroke="#7a4a20" stroke-width="2"/><circle cx="34" cy="38" r="7" fill="#e53935"/><circle cx="54" cy="26" r="7" fill="#fdd835"/><circle cx="78" cy="30" r="7" fill="#1e88e5"/><circle cx="34" cy="60" r="7" fill="#43a047"/><ellipse cx="62" cy="64" rx="7" ry="6" fill="#fff6c9"/>`,
+'art-kinds':`<rect width="120" height="90" fill="#fde0e0"/><rect x="18" y="12" width="84" height="62" fill="#c99a2e"/><rect x="26" y="20" width="68" height="46" fill="#bfe3f7"/><path d="M26 66l20-24 14 14 10-10 24 20z" fill="#4f9a3a"/><circle cx="80" cy="32" r="6" fill="#fdd835"/>`,
+artists:`<rect width="120" height="90" fill="#5a2a50"/><path d="M40 84 60 12l20 72M60 12v72" stroke="#c9844a" stroke-width="4" fill="none"/><rect x="34" y="22" width="52" height="40" fill="#fff" stroke="#c9844a" stroke-width="3"/><path d="M40 54c8-14 16-4 22-12s14-6 18 4" stroke="#e0533a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="32" r="5" fill="#fdd835"/>`,
+'long-ago':`<rect width="120" height="90" fill="#c9a07a"/><path d="M0 0h120v30Q90 20 60 30T0 26z" fill="#8a6440"/><path d="M30 60c6-12 22-14 34-8s16 4 20-2c2 8-4 14-12 14-6 10-16 6-20 2-6 4-14 6-22-6z" fill="#7a2e1a"/><path d="M40 66v12M54 68v10M74 66v12" stroke="#7a2e1a" stroke-width="3"/><g fill="#5a2a10" opacity=".7"><path d="M92 40c0-6 4-10 4-14l2 12 2-14 2 14 2-12 1 14c2-2 4 0 2 4l-4 10h-8z"/></g>`,
+renaissance:`<rect width="120" height="90" fill="#f3e3b5"/><path d="M30 70V44a30 30 0 0 1 60 0v26z" fill="#c96a3a"/><rect x="24" y="70" width="72" height="12" fill="#e8d6a8" stroke="#8a6440"/><path d="M60 14V4" stroke="#8a6440" stroke-width="3"/><circle cx="60" cy="16" r="4" fill="#c99a2e"/><path d="M40 70V52M52 70V50M68 70V50M80 70V52" stroke="#f3e3b5" stroke-width="3"/>`,
+baroque:`<rect width="120" height="90" fill="#5a1f1f"/><g stroke="#ffd36b" stroke-width="2" fill="none"><path d="M20 70c10-30 30-40 40-40s30 10 40 40"/><path d="M30 70c8-20 20-28 30-28s22 8 30 28"/></g><rect x="20" y="70" width="80" height="8" fill="#ffd36b"/><circle cx="60" cy="24" r="6" fill="#ffd36b"/>`,
+classical:`<rect width="120" height="90" fill="#d7e8f7"/><path d="M14 30 60 10l46 20z" fill="#fff" stroke="#3d5a80" stroke-width="2"/><g fill="#fff" stroke="#3d5a80" stroke-width="2"><rect x="22" y="32" width="10" height="40"/><rect x="44" y="32" width="10" height="40"/><rect x="66" y="32" width="10" height="40"/><rect x="88" y="32" width="10" height="40"/></g><rect x="14" y="72" width="92" height="8" fill="#fff" stroke="#3d5a80" stroke-width="2"/>`,
+romantic:`<rect width="120" height="90" fill="#2d4a3c"/><circle cx="88" cy="26" r="12" fill="#ffd36b"/><path d="M0 70q30-24 60-6t60-10v36H0z" fill="#6fa86f"/><path d="M0 78q40-14 70 0t50-4v16H0z" fill="#4f8a5f"/><g fill="#ffe7a0" opacity=".8"><circle cx="30" cy="20" r="1.6"/><circle cx="50" cy="12" r="1.4"/><circle cx="18" cy="34" r="1.2"/></g>`,
+modern:`<rect width="120" height="90" fill="#fff"/><g stroke="#111" stroke-width="4"><path d="M40 0v90M40 54h80M84 54v36M0 30h40"/></g><rect x="0" y="0" width="38" height="28" fill="#e53935"/><rect x="86" y="56" width="34" height="34" fill="#1e88e5"/><rect x="0" y="32" width="38" height="58" fill="#fff"/><rect x="42" y="56" width="40" height="34" fill="#fdd835"/>`,
+anytime:`<rect width="120" height="90" fill="#efe7fb"/><g transform="translate(6 4) scale(.5)">${IC.staff}</g><g transform="translate(62 4) scale(.5)">${IC.color.replace(/<circle cx="50" cy="50" r="12" fill="#fff"\/>/,'')}</g><g transform="translate(34 44) scale(.45)">${IC.shape}</g>`
+};
+const scene=id=>`<svg viewBox="0 0 120 90" aria-hidden="true">${SC[id]||''}</svg>`;
+const cardPic=k=>A[k].ph?`<img src="photos/${A[k].ph}.jpg" alt="" loading="lazy" decoding="async" width="300" height="300">`:icon(k,'');
+
+/* ---------- Reading level: a grown-up picks it; shared with Wowee History; stored only on this device ---------- */
+let level=null;try{level=localStorage.getItem('wowee-level')}catch(e){}
+if(level!=='le'&&level!=='tb')level=null;
+const lv=()=>level||'le';
+const LVICON={
+le:`<circle cx="42" cy="42" r="26" fill="#bfe9ff" stroke="#2b1a0b" stroke-width="7"/><path d="M34 30a14 14 0 0 1 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 62 86 86" stroke="#d9542b" stroke-width="12" stroke-linecap="round"/>`,
+tb:`<circle cx="50" cy="50" r="40" fill="#ffd479" stroke="#2b1a0b" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="#fff8ec"/><path d="M50 22 60 50 50 78 40 50z" fill="#d9542b"/><path d="M50 50 60 50 50 78 40 50z" fill="#2b1a0b"/><circle cx="50" cy="50" r="4" fill="#ffd479"/>`};
+document.getElementById('ic-le').innerHTML=LVICON.le;document.getElementById('ic-tb').innerHTML=LVICON.tb;
+
+/* ---------- Explorer's log ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('musicart-seen')||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('musicart-seen',JSON.stringify([...seen]))}catch(e){}};
+const drawLog=()=>{document.getElementById('logtxt').textContent=`Explorer's log: ${[...seen].filter(x=>ALL.includes(x)).length} of ${ALL.length} discovered`;document.getElementById('dots').innerHTML=ALL.map(i=>`<i class="${seen.has(i)?'y':''}" title="${get(i).name}"></i>`).join('');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('seen',seen.has(c.dataset.id)))};
+
+/* ---------- Draw the bands ---------- */
+let mode='topic';try{if(localStorage.getItem('musicart-mode')==='time')mode='time'}catch(e){}
+const hall=document.getElementById('hall');
+function drawBands(){const list=mode==='time'?ERAS:TOPICS;
+ hall.setAttribute('aria-label',mode==='time'?'Music and art through time':'Music and art by topic');
+ hall.innerHTML=list.map(g=>`<section class="band ${g.dark?'dark':''}" style="background:${g.c[0]};color:${g.c[1]}" aria-labelledby="h-${g.id}">
+<div class="scene">${scene(g.id)}<small>${g.when||g.place}</small></div>
+<div><button class="bhead" data-id="${g.id}" type="button"><h2 id="h-${g.id}">${g.name}</h2><span>${g.hook}${g.id==='anytime'?'':' <u>Read about it</u>'}</span></button>
+<div class="grid">${g.kids.map(k=>`<button class="card" type="button" data-id="${k}">${cardPic(k)}${A[k].name}${mode==='time'&&A[k].when?`<small>${A[k].when}</small>`:''}</button>`).join('')}</div></div></section>`).join('');
+ document.getElementById('curtainpath').setAttribute('fill','#6b2a6f');
+ hall.querySelectorAll('.bhead[data-id="anytime"]').forEach(b=>b.removeAttribute('data-id'));
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ drawLog()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;try{localStorage.setItem('musicart-mode',mode)}catch(e){}drawBands()});
+
+/* ---------- Sounds: every note and beat in the little players is made by this page with Web Audio. Real recordings are files, labeled with their credits. ---------- */
+let AC=null,master=null,soundOn=true;
+try{soundOn=localStorage.getItem('musicart-sound')!=='off'}catch(e){}
+const ac=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC};
+const HZ=m=>440*Math.pow(2,(m-69)/12);
+/* A soft, piano-like note: a quick start, then it fades. */
+function note(midi,{t=0,d=.6,v=.22}={}){if(!soundOn)return;const a=ac();if(!a)return;const s=a.currentTime+t;
+ [[1,'triangle',v],[2,'sine',v*.25],[3,'sine',v*.08]].forEach(([h,type,vol])=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=HZ(midi)*h;
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.012);g.gain.exponentialRampToValueAtTime(vol*.45,s+Math.min(.25,d*.5));g.gain.exponentialRampToValueAtTime(.0001,s+d+.25);
+  o.connect(g).connect(master);o.start(s);o.stop(s+d+.3)})}
+function tick(accent,t=0){if(!soundOn)return;const a=ac();if(!a)return;const s=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=accent?1500:1000;
+ g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(accent?.12:.06,s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+.06);o.connect(g).connect(master);o.start(s);o.stop(s+.08)}
+const later=[];const after=(ms,f)=>later.push(setTimeout(f,ms));
+const stopPlayers=()=>{while(later.length)clearTimeout(later.pop());try{if(AC){master.disconnect();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination)}}catch(e){}document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))};
+const flash=(el,ms)=>{if(!el)return;el.classList.add('lit');after(ms,()=>el.classList.remove('lit'))};
+const sb=document.getElementById('sndbtn');
+const drawTog=()=>{sb.textContent=soundOn?'Sounds on':'Sounds off';sb.setAttribute('aria-pressed',soundOn)};
+sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('musicart-sound',soundOn?'on':'off')}catch(e){}if(!soundOn){stopPlayers();stopRec()}else note(72,{d:.3});drawTog()};
+drawTog();
+const soundsOffMsg='Sounds are off. Turn them on at the top of the page to hear this.';
+const say=(t)=>{const el=sheet.querySelector('.say-what');if(el)el.textContent=t};
+
+/* ---------- The little players ---------- */
+/* Treble staff: lines and spaces from E4 (bottom line) to F5 (top line). */
+const TSTEPS=[['E',64,'line 1'],['F',65,'space 1'],['G',67,'line 2'],['A',69,'space 2'],['B',71,'line 3'],['C',72,'space 3'],['D',74,'line 4'],['E',76,'space 4'],['F',77,'line 5']];
+function staffSVG(steps,clef,{w=320,x0=70,sel='st'}={}){const g=12,yb=130;
+ return `<svg viewBox="0 0 ${w} 170" role="group" aria-label="A music staff">${[0,1,2,3,4].map(i=>`<path d="M10 ${yb-i*g*2}H${w-10}" stroke="#241430" stroke-width="2"/>`).join('')}
+ <g transform="translate(36 ${clef==='bass'?yb-6*g:yb-2*g})">${clef==='bass'?BASS:TREBLE}</g>
+ ${steps.map((s,i)=>{const y=yb-i*g,x=x0+i*((w-x0-20)/steps.length);return `<g class="hit ${sel}" tabindex="0" role="button" aria-label="${s[0]}, ${s[2]}" data-i="${i}"><rect class="hl" x="${x-4}" y="${y-g/1.3}" width="${(w-x0-20)/steps.length}" height="${g*1.5}" rx="6"/>${N(x+12,y,1,1)}<text x="${x+12}" y="${yb+30}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#241430">${s[0]}</text></g>`}).join('')}</svg>`}
+const NOTEV=[['Whole note','4 beats',4,`${N(30,30,0,0)}`],['Half note','2 beats',2,`${N(26,40,0)}`],['Quarter note','1 beat',1,`${N(26,40)}`],['Two eighth notes','half a beat each',.5,`<ellipse cx="14" cy="42" rx="7" ry="5.4" transform="rotate(-20 14 42)" fill="#241430"/><ellipse cx="40" cy="42" rx="7" ry="5.4" transform="rotate(-20 40 42)" fill="#241430"/><path d="M20.5 40V10M46.5 40V10" stroke="#241430" stroke-width="2.4"/><path d="M20.5 11H46.5" stroke="#241430" stroke-width="5"/>`]];
+const BEAT=.7;
+const PLAYERS={
+staff:()=>({html:`${staffSVG(TSTEPS,'treble')}<div class="prow"><button class="pbtn" type="button" data-p="lines">Play the lines: E G B D F</button><button class="pbtn" type="button" data-p="spaces">Play the spaces: F A C E</button></div><p class="say-what" aria-live="polite">Tap a line or a space.</p>`,
+ init(el){const hits=[...el.querySelectorAll('.st')];const play=(i,t=0)=>{after(t*1000,()=>{flash(hits[i],500);say(`${TSTEPS[i][0]}, on ${TSTEPS[i][2]}`)});note(TSTEPS[i][1],{t})};
+  hits.forEach((h,i)=>{h.onclick=()=>{if(!soundOn)return say(soundsOffMsg);play(i)};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
+  el.querySelector('[data-p=lines]').onclick=()=>{if(!soundOn)return say(soundsOffMsg);[0,2,4,6,8].forEach((i,k)=>play(i,k*.55))};
+  el.querySelector('[data-p=spaces]').onclick=()=>{if(!soundOn)return say(soundsOffMsg);[1,3,5,7].forEach((i,k)=>play(i,k*.55))}}}),
+clefs:()=>{const T=[['B',71,'middle line']],B=[['D',50,'middle line']];
+ return {html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><b style="font-family:Fredoka">Treble clef</b>${staffSVG([['',0,''],['',0,''],['',0,''],['',0,''],['B',71,'middle line']],'treble',{w:200,x0:150,sel:'tc'})}</div><div><b style="font-family:Fredoka">Bass clef</b>${staffSVG([['',0,''],['',0,''],['',0,''],['',0,''],['D',50,'middle line']],'bass',{w:200,x0:150,sel:'bc'})}</div></div><div class="prow"><button class="pbtn" type="button" data-p="t">Play the treble note</button><button class="pbtn" type="button" data-p="b">Play the bass note</button></div><p class="say-what" aria-live="polite">Both notes sit on the middle line. Do they sound the same?</p>`,
+ init(el){el.querySelectorAll('.tc,.bc').forEach(h=>{if(h.dataset.i!=='4'){h.remove();return}});
+  const go=(m,name,h)=>{if(!soundOn)return say(soundsOffMsg);note(m,{d:1});flash(h,800);say(name)};
+  const t=el.querySelector('.tc'),b=el.querySelector('.bc');
+  t.onclick=el.querySelector('[data-p=t]').onclick=()=>go(71,'Treble clef, middle line: B, a high note.',t);
+  b.onclick=el.querySelector('[data-p=b]').onclick=()=>go(50,'Bass clef, middle line: D, a much lower note!',b)}}},
+notes:()=>({html:`<div class="prow">${NOTEV.map((n,i)=>`<button class="pbtn" type="button" data-n="${i}"><svg viewBox="0 0 56 52" aria-hidden="true">${n[3]}</svg>${n[0]}</button>`).join('')}</div><p class="say-what" aria-live="polite">Tap a note. You will hear a soft tick for each beat.</p>`,
+ init(el){el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();const n=NOTEV[+b.dataset.n];
+  for(let i=0;i<4;i++)tick(i===0,i*BEAT);
+  if(n[2]===.5){note(72,{d:BEAT*.45});note(72,{t:BEAT/2,d:BEAT*.45})}else note(72,{d:n[2]*BEAT-.05});
+  flash(b,n[2]===.5?BEAT*1000:n[2]*BEAT*1000);say(`${n[0]}: ${n[1]}.`)})}}),
+rests:()=>({html:`<svg viewBox="0 0 320 90" aria-hidden="true">${[0,1,2,3,4].map(i=>`<path d="M10 ${20+i*12}H310" stroke="#241430" stroke-width="1.6"/>`).join('')}
+ ${N(60,62)}<g transform="translate(115 30) scale(.6)"><path d="M0 0l10 12-8 10 10 12c-8-4-14 0-10 8-10-6-6-16 2-12l-8-10 8-10z" fill="#241430"/></g><text x="122" y="86" font-size="12" text-anchor="middle" font-family="Fredoka">rest</text>${N(180,56)}<g transform="translate(232 30) scale(.6)"><path d="M0 0l10 12-8 10 10 12c-8-4-14 0-10 8-10-6-6-16 2-12l-8-10 8-10z" fill="#241430"/></g><text x="238" y="86" font-size="12" text-anchor="middle" font-family="Fredoka">rest</text><path d="M300 20V68" stroke="#241430" stroke-width="2"/></svg>
+ <div class="prow"><button class="pbtn" type="button" data-p="r">Play with rests</button><button class="pbtn" type="button" data-p="n">Play with no rests</button></div><p class="say-what" aria-live="polite">Listen for the quiet spots.</p>`,
+ init(el){const tune=(rests)=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();const ns=[67,null,71,null,72,null,71,null];ns.forEach((m,i)=>{tick(i%4===0,i*BEAT);const mm=m||(rests?null:[69,72,74,69][(i-1)/2]);if(mm)note(mm,{t:i*BEAT,d:BEAT-.1})});say(rests?'Note, rest, note, rest… The quiet parts are the rests.':'No rests: the notes never stop!')};
+  el.querySelector('[data-p=r]').onclick=()=>tune(true);el.querySelector('[data-p=n]').onclick=()=>tune(false)}}),
+beat:()=>({html:`<div class="prow" id="bdots" aria-hidden="true">${[1,2,3,4].map(i=>`<span class="pbtn" style="pointer-events:none;border-radius:50%" data-b="${i}">${i}</span>`).join('')}</div><div class="prow"><button class="pbtn" type="button" data-p="4">4 beats: march</button><button class="pbtn" type="button" data-p="3">3 beats: waltz</button></div><p class="say-what" aria-live="polite">The first beat in each measure is the strongest.</p>`,
+ init(el){const dots=[...el.querySelectorAll('[data-b]')];const run=n=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();dots[3].style.visibility=n===3?'hidden':'visible';
+  const tunes={4:[60,64,67,64,60,64,67,72],3:[60,64,67,62,65,69]};const k=n*2;for(let i=0;i<k;i++){tick(i%n===0,i*BEAT);note(tunes[n][i],{t:i*BEAT,d:BEAT*.8,v:i%n===0?.24:.12});after(i*BEAT*1000,()=>flash(dots[i%n],BEAT*900))}
+  say(n===4?'ONE, two, three, four, ONE, two, three, four.':'ONE, two, three, ONE, two, three.')};
+  el.querySelector('[data-p="4"]').onclick=()=>run(4);el.querySelector('[data-p="3"]').onclick=()=>run(3)}}),
+keys:()=>{const K=[['C','do',60],['D','re',62],['E','mi',64],['F','fa',65],['G','so',67],['A','la',69],['B','ti',71],['C','do',72]];
+ return {html:`<div class="keys">${K.map((k,i)=>`<button class="key" type="button" data-k="${i}" aria-label="${k[1]}, the note ${k[0]}">${k[1]}<small>${k[0]}</small></button>`).join('')}</div><div class="prow"><button class="pbtn" type="button" data-p="up">Scale going up</button><button class="pbtn" type="button" data-p="down">Scale going down</button></div><p class="say-what" aria-live="polite">Tap the keys. Left is low, right is high.</p>`,
+ init(el){const ks=[...el.querySelectorAll('.key')];const hit=(i,t=0)=>{note(K[i][2],{t,d:.5});after(t*1000,()=>flash(ks[i],420))};
+  ks.forEach((b,i)=>b.onclick=()=>{if(!soundOn)return say(soundsOffMsg);hit(i);say(`${K[i][1]}: the note ${K[i][0]}`)});
+  el.querySelector('[data-p=up]').onclick=()=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();K.forEach((_,i)=>hit(i,i*.4));say('Up the ladder: do, re, mi, fa, so, la, ti, do!')};
+  el.querySelector('[data-p=down]').onclick=()=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();K.forEach((_,i)=>hit(7-i,i*.4));say('Down the ladder: do, ti, la, so, fa, mi, re, do!')}}}},
+dynamics:()=>{const tune=[67,67,69,67,72,71];const O=[['p','piano: soft'],['f','forte: loud'],['cresc','crescendo: getting louder'],['allegro','allegro: quick'],['largo','largo: very slow']];
+ return {html:`<div class="prow">${O.map(o=>`<button class="pbtn" type="button" data-p="${o[0]}">${o[1]}</button>`).join('')}</div><p class="say-what" aria-live="polite">The same little tune, played different ways.</p>`,
+ init(el){el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(!soundOn)return say(soundsOffMsg);stopPlayers();const k=b.dataset.p;const step=k==='allegro'?.26:k==='largo'?1:.5;
+  tune.forEach((m,i)=>note(m,{t:i*step,d:step*.9,v:k==='p'?.05:k==='f'?.32:k==='cresc'?.03+i*.06:.18}));flash(b,tune.length*step*1000);say(O.find(o=>o[0]===k)[1])})}}},
+mix:()=>{const P={red:'#e53935',yellow:'#fdd835',blue:'#1e88e5'};const M={'red+yellow':['orange','#fb8c00'],'blue+yellow':['green','#43a047'],'blue+red':['purple','#8e24aa']};
+ return {html:`<div class="prow">${Object.keys(P).map(c=>`<button class="pbtn" type="button" data-c="${c}" aria-pressed="false"><span class="blob" style="width:28px;height:28px;background:${P[c]}"></span>${c}</button>`).join('')}</div>
+ <p class="say-what" aria-live="polite">Pick two colors. Guess what they make, then press Mix!</p><div class="prow"><button class="pbtn" type="button" data-p="mix">Mix!</button></div><div class="mixout" id="mixout" aria-hidden="true"></div>`,
+ init(el){let pick=[];const bs=[...el.querySelectorAll('[data-c]')];const out=el.querySelector('#mixout');
+  bs.forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(pick.includes(c))pick=pick.filter(x=>x!==c);else{pick.push(c);if(pick.length>2)pick.shift()}bs.forEach(x=>x.setAttribute('aria-pressed',pick.includes(x.dataset.c)));out.innerHTML='';say(pick.length<2?'Pick two colors.':`${pick[0]} and ${pick[1]}. What will they make? Press Mix!`)});
+  el.querySelector('[data-p=mix]').onclick=()=>{if(pick.length<2)return say('Pick two colors first.');const k=[...pick].sort().join('+'),r=M[k];
+   out.innerHTML=`<span class="blob" style="background:${P[pick[0]]}"></span>+<span class="blob" style="background:${P[pick[1]]}"></span>=<span class="blob" style="background:${r[1]}"></span>`;say(`${pick[0]} and ${pick[1]} make ${r[0]}!`);note(72,{d:.25});note(76,{t:.12,d:.25});note(79,{t:.24,d:.4})}}}},
+lines:()=>{const L=[['straight','M20 60H300','Straight and flat: calm, like a quiet lake or the horizon.'],['wavy','M20 60q20-30 40 0t40 0 40 0 40 0 40 0 40 0 40 0','Wavy: gentle and flowing, like water or wind.'],['zigzag','M20 80l20-40 20 40 20-40 20 40 20-40 20 40 20-40 20 40 20-40 20 40 20-40 20 40 20-40','Zigzag: sharp and exciting, like lightning or a scary feeling.'],['swirly','M160 60m-6 0a6 6 0 1 1 12 0a14 14 0 1 1-26 0a22 22 0 1 1 42 0a32 32 0 1 1-60 0a42 42 0 1 1 78 0','Swirly: full of movement, like Van Gogh’s starry sky.'],['dotted','M20 60H300','Dotted: a line you finish with your eyes!'],['thick and thin','M20 40H300M20 86H300','Thick lines feel strong and loud. Thin lines feel light and quiet.']];
+ return {html:`<svg viewBox="0 0 320 120" role="img" aria-label="A line" id="lsvg"><path id="lpath" d="${L[0][1]}" stroke="#241430" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="prow">${L.map((l,i)=>`<button class="pbtn" type="button" data-l="${i}" aria-pressed="${i===0}">${l[0]}</button>`).join('')}</div><p class="say-what" aria-live="polite">${L[0][2]}</p>`,
+ init(el){const p=el.querySelector('#lpath');el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=L[+b.dataset.l];p.setAttribute('d',l[1]);p.setAttribute('stroke-dasharray',l[0]==='dotted'?'2 16':'');
+  p.setAttribute('stroke-width',l[0]==='thick and thin'?'4':'6');if(l[0]==='thick and thin')p.outerHTML=`<path id="lpath" d="M20 34H300" stroke="#241430" stroke-width="16" fill="none" stroke-linecap="round"/><path id="lpath2" d="M20 90H300" stroke="#241430" stroke-width="2" fill="none"/>`;
+  else{el.querySelector('#lsvg').innerHTML=`<path id="lpath" d="${l[1]}" stroke="#241430" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"${l[0]==='dotted'?' stroke-dasharray="2 16"':''}/>`}
+  el.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));say(l[2])})}}},
+shapes:()=>{const S=[['circle','geometric','<circle cx="45" cy="45" r="30" fill="#e53935"/>'],['square','geometric','<rect x="110" y="15" width="60" height="60" fill="#1e88e5"/>'],['triangle','geometric','<path d="M235 15 270 75H200z" fill="#fdd835"/>'],['leaf','organic','<path d="M20 160c10-40 50-50 70-50-4 30-30 60-70 50z" fill="#43a047"/><path d="M24 158 84 114" stroke="#2e6b2e" stroke-width="2"/>'],['cloud','organic','<path d="M115 160c-14 0-16-20-2-22 0-14 18-18 26-8 8-12 30-8 30 8 14 0 14 22 0 22z" fill="#9fc6e6"/>'],['puddle','organic','<path d="M205 140c10-14 40-10 52-4s20 22 2 26-40 6-52-2-10-12-2-20z" fill="#8e24aa"/>']];
+ return {html:`<svg viewBox="0 0 290 180" role="group" aria-label="Six shapes">${S.map((s,i)=>`<g class="hit sh" tabindex="0" role="button" aria-label="${s[0]}" data-s="${i}">${s[2]}</g>`).join('')}</svg><p class="say-what" aria-live="polite">Tap a shape. Is it geometric or organic? Guess first!</p>`,
+ init(el){el.querySelectorAll('.sh').forEach(g=>{g.onclick=()=>{const s=S[+g.dataset.s];say(`A ${s[0]}: ${s[1]==='geometric'?'geometric, neat and even.':'organic, free and wobbly, like nature.'}`);g.style.opacity=.6;setTimeout(()=>g.style.opacity='',250)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}}})}}},
+textures:()=>{const T=[['rough','like tree bark or sandpaper'],['smooth','like glass or a polished stone'],['fuzzy','like a peach or a kitten'],['bumpy','like a lizard’s skin or bubble wrap']];
+ const pat=`<defs><pattern id="pr" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 3l4-3 3 6 3-4" stroke="#6b4423" fill="none" stroke-width="2"/></pattern><pattern id="pf" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 5l2-4M4 6l1-3" stroke="#c0587a" stroke-width="1.4"/></pattern><pattern id="pb" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="6" fill="#8fc27a" stroke="#4f7a2c"/></pattern><linearGradient id="pg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e9f6ff"/><stop offset="1" stop-color="#7fb6e0"/></linearGradient></defs>`;
+ const fills=['<rect width="64" height="64" rx="10" fill="#c9844a"/><rect width="64" height="64" rx="10" fill="url(#pr)"/>','<rect width="64" height="64" rx="10" fill="url(#pg)"/>','<rect width="64" height="64" rx="10" fill="#f8c6d4"/><rect width="64" height="64" rx="10" fill="url(#pf)"/>','<rect width="64" height="64" rx="10" fill="#c8e2b4"/><rect width="64" height="64" rx="10" fill="url(#pb)"/>'];
+ return {html:`<div class="prow">${T.map((t,i)=>`<button class="pbtn" type="button" data-t="${i}" style="flex-direction:column;padding:8px"><svg viewBox="0 0 64 64" style="width:64px;height:64px" aria-hidden="true">${i===0?pat:''}${fills[i]}</svg>${t[0]}</button>`).join('')}</div><p class="say-what" aria-live="polite">Which one would you like to touch? Tap it.</p>`,
+ init(el){el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.t];say(`${t[0][0].toUpperCase()+t[0].slice(1)}: ${t[1]}.`)})}}},
+space:()=>({html:`<svg viewBox="0 0 320 180" role="img" aria-label="A road going far away, with a tree" id="spsvg"><rect width="320" height="180" fill="#cfeafa"/><path d="M0 70 40 50 90 62 140 44 200 60 250 46 320 64V80H0z" fill="#a9c4dc"/><rect y="78" width="320" height="102" fill="#9ccf7a"/><path d="M160 78 70 180H250z" fill="#c9b08a"/><path d="M160 80V180" stroke="#fff" stroke-width="3" stroke-dasharray="10 10"/><g id="tree"><rect x="-5" y="-10" width="10" height="28" fill="#6b4423"/><circle cx="0" cy="-30" r="26" fill="#2f6b2a"/></g></svg>
+ <label style="display:block;font:600 16px Fredoka,sans-serif;margin-top:8px">Near <input class="slider" id="near" type="range" min="0" max="100" value="0" aria-label="Move the tree from near to far"> Far</label><p class="say-what" aria-live="polite">Slide the tree far away. Watch what happens to its size and color.</p>`,
+ init(el){const tr=el.querySelector('#tree'),r=el.querySelector('#near');const draw=()=>{const f=+r.value/100;const s=1-f*.82,x=60+f*70,y=160-f*80;tr.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);tr.style.opacity=1-f*.45;
+  say(f<.2?'Near: big, low on the page, and bright.':f>.8?'Far away: tiny, high up, and pale and bluish.':'Getting farther: smaller and higher up.')};r.oninput=draw;draw()}})
+};
+
+/* ---------- Read aloud: picks the most natural voice on the device, reads one sentence at a time and highlights it ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const canSpeak='speechSynthesis' in window;let lastFocus=null;
+let readRun=0,readTimer=0;
+const clearHi=()=>sheet.querySelectorAll('.s.on').forEach(e=>e.classList.remove('on'));
+const stopSpeak=()=>{readRun++;clearTimeout(readTimer);try{canSpeak&&speechSynthesis.cancel()}catch(e){}clearHi();const b=document.getElementById('say');if(b)b.textContent='Read it to me'};
+const splitS=t=>t.split(/(?<=[.!?])\s+(?=["'“A-Z0-9])/);
+const SPEEDS=[['Slow',.72],['Just right',.85]];
+let rate=.85,voicePick='';
+try{rate=+(localStorage.getItem('musicart-rate')||localStorage.getItem('ocean-rate'))||.85;voicePick=localStorage.getItem('musicart-voice')||localStorage.getItem('ocean-voice')||''}catch(e){}
+if(!SPEEDS.some(s=>s[1]===rate))rate=.85;
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|espeak/i;
+function voiceScore(v){const n=v.name;let s=0;
+ if(!/^en/i.test(v.lang))return -1;if(NOVELTY.test(n))return -1;
+ if(/natural|neural/i.test(n))s+=60;if(/online/i.test(n))s+=20;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;
+ if(/^google/i.test(n))s+=30;
+ if(/aria|jenny|ava|allison|samantha|susan|serena|emma|libby|sonia|natasha|clara|joanna|zoe|karen|moira|tessa|michelle|ana\b/i.test(n))s+=15;
+ if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=4;
+ if(v.default)s+=2;return s}
+const goodVoices=()=>{try{return speechSynthesis.getVoices().map(v=>[voiceScore(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}catch(e){return[]}};
+const pickVoice=()=>{const vs=goodVoices();return vs.find(v=>v.name===voicePick)||vs[0]||null};
+function fillVoices(){const sel=document.getElementById('vsel');if(!sel)return;const vs=goodVoices().slice(0,8),cur=pickVoice();
+ sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}"${cur&&v.name===cur.name?' selected':''}>${v.name.replace(/^(Microsoft|Google|Apple)\s+/,'').replace(/\s*\(.*$/,'').replace(/\s+Online$/,'').replace(/</g,'&lt;')}</option>`).join(''):'<option>Default voice</option>';
+ sel.parentElement.hidden=!vs.length}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+function readAloud(btn){stopRec();const run=++readRun;const parts=[...sheet.querySelectorAll('.s')].filter(e=>e.offsetParent!==null);if(!parts.length)return;
+ const v=pickVoice();btn.textContent='Stop reading';let i=0;
+ const next=()=>{if(run!==readRun)return;clearHi();
+  if(i>=parts.length){btn.textContent='Read it to me';return}
+  const el=parts[i];i++;
+  el.classList.add('on');try{el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
+  const u=new SpeechSynthesisUtterance(el.textContent);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=rate;u.pitch=1.05;u.volume=1;
+  const done=()=>{if(run!==readRun)return;clearTimeout(readTimer);readTimer=setTimeout(next,(i<parts.length&&parts[i].parentElement!==el.parentElement)?650:280)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)};
+ next()}
+const stopRec=()=>{sheet.querySelectorAll('audio').forEach(a=>{try{a.pause()}catch(e){}})};
+
+/* ---------- Article sheet ---------- */
+const NOW=new Date().getFullYear();
+function howLong(a){const m=a.when.match(/\d{4}/);if(!m)return a.when[0].toUpperCase()+a.when.slice(1)+'.';const y=+m[0],ago=Math.round((NOW-y)/10)*10;
+ return a.from?`Born in ${a.when.startsWith('about')?'about ':''}${y}, about ${ago} years ago. ${({'Vincent van Gogh':'Van Gogh','Leonardo da Vinci':'Leonardo','Clara Schumann':'Clara','Ludwig van Beethoven':'Beethoven'})[a.name]||a.name.split(' ').slice(-1)[0]} lived from ${a.when.replace(/^about /,'')}.`:`Made in ${a.when}, about ${ago} years ago.`}
+const lic=l=>l[1]?`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`:l[0];
+const credit=k=>{const p=PH[k];return `${PK[k]||'Photo'}: <a href="${cmLink(p[3])}" target="_blank" rel="noopener">${p[1]}</a> · ${lic(p[2])}`};
+function open(id,push=true){const a=get(id);if(!a)return;stopSpeak();stopPlayers();stopRec();
+ let top,pl=null;
+ if(a.isGroup){const ks=a.g.kids.slice(0,3);
+  top=`<div class="art ph"><div class="collage">${ks.map(k=>A[k].ph?`<img src="photos/${A[k].ph}.jpg" alt="${PH[A[k].ph][0]}" width="300" height="300" decoding="async">`:icon(k,A[k].name)).join('')}</div><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  ${ks.some(k=>A[k].ph)?`<p class="pcap">${ks.filter(k=>A[k].ph).map(k=>`${A[k].name}: ${credit(A[k].ph)}`).join('; ')}</p>`:''}`}
+ else if(a.try){pl=PLAYERS[a.try]();top=`<div class="art"><div class="play" id="player">${pl.html}<p class="pnote">Every sound in this player is made by this page.</p></div><button class="close" id="x" type="button" aria-label="Close">×</button></div>`}
+ else if(a.ph){const p=PH[a.ph];top=`<div class="art ph"><img src="photos/${a.ph}.jpg" alt="${p[0]}" width="900" height="700" decoding="async"><button class="close" id="x" type="button" aria-label="Close">×</button></div>
+  <p class="pcap">${credit(a.ph)}</p>`}
+ else top=`<div class="art ph">${icon(id,a.name)}<button class="close" id="x" type="button" aria-label="Close">×</button></div>`;
+ let si=0;const S=t=>splitS(t).map(x=>`<span class="s" data-s="${si++}">${x}</span>`).join(' ');
+ const tags=a.isGroup?`<span class="where">${TOPICS.includes(a.g)?'A topic':'A time in history'}</span>${a.g.when?`<span class="where">${a.g.when}</span>`:''}`:
+  `<button class="where" type="button" data-id="${a.t.id}">${a.t.name}</button>${a.e&&a.e.id!=='anytime'?`<button class="where" type="button" data-id="${a.e.id}">${a.e.name}</button>`:''}${a.when?`<span class="where">${a.when}</span>`:''}${a.from?`<span class="where">${a.from}</span>`:''}`;
+ const R=a.rec&&REC[a.rec];
+ const recBox=R?`<div class="rec"><b><span class="s">Listen to a real recording.</span></b><span class="s">${R[1]}.</span><audio controls preload="none" src="sounds/${R[0]}"></audio><small>Recording: <a href="${/^https?:/.test(R[5])?R[5]:cmLink(R[5])}" target="_blank" rel="noopener">${R[2]}</a> · ${R[4]?`<a href="${R[4]}" target="_blank" rel="noopener">${R[3]}</a>`:R[3]}</small></div>`:'';
+ const hist=a.isGroup&&(a.g.hist||a.g.soon)?`<div class="hist"><b>In Wowee History</b><div>${(a.g.hist||[]).map(([n,h])=>`<a class="btn alt" href="${HIST}#${h}"${EXT}>${n}</a>`).join('')}${a.g.soon?`<span>History of this time, “${a.g.soon},” is coming soon to <a href="${HIST}" target="_blank" rel="noopener" style="color:inherit">Wowee History</a>.</span>`:''}</div></div>`:'';
+ const see=a.see&&A[a.see]?`<button class="btn alt" type="button" data-id="${a.see}">See it in real art: ${A[a.see].name}</button>`:'';
+ sheet.innerHTML=`${top}
+ <div class="body"><h2 id="atitle">${S(a.name)}</h2><div class="tags">${tags}</div>
+ ${a.text.map(p=>`<p>${S(p)}</p>`).join('')}
+ ${(a.more||[]).map(p=>`<p class="tbonly"><span class="tb-tag">Trailblazer</span>${S(p)}</p>`).join('')}
+ ${recBox}
+ <div class="wow"><b><span class="s">Wow!</span></b>${S(a.wow)}</div>
+ ${a.think?`<div class="think"><b><span class="s">Think about it</span></b>${S(a.think)}</div>`:''}
+ ${hist}
+ ${!a.isGroup&&a.when?`<div class="size"><b>How long ago?</b><span>${howLong(a)}</span></div>`:''}
+ <div class="sacts">${canSpeak?'<button class="btn" id="say" type="button">Read it to me</button>':''}${see}<button class="btn alt" id="w2" type="button">Wander</button></div>
+ ${canSpeak?`<div class="vbox"><label>Voice <select id="vsel" aria-label="Reading voice"></select></label><span class="spd" role="group" aria-label="Reading speed">${SPEEDS.map(([n,r])=>`<button type="button" data-r="${r}" aria-pressed="${r===rate}">${n}</button>`).join('')}</span></div>`:''}
+ <div class="next"><h3>${a.isGroup?'Explore this':'Explore next'}</h3><div>${(a.isGroup?a.g.kids:a.next).map(n=>`<button class="btn alt" type="button" data-id="${n}">${get(n).name}</button>`).join('')}</div></div>
+ <div class="src"><h3>Where these facts come from</h3><ul>${a.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>`;
+ if(pl)pl.init(document.getElementById('player'));
+ sheet.querySelectorAll('audio').forEach(au=>au.addEventListener('play',()=>{stopSpeak();stopPlayers()}));
+ if(!sheet.classList.contains('open'))lastFocus=document.activeElement;
+ sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('open');scrim.classList.add('open')});sheet.scrollTop=0;
+ document.getElementById('x').focus();
+ seen.add(id);saveSeen();drawLog();
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const sayb=document.getElementById('say');
+ if(sayb){sayb.onclick=()=>{try{if(sayb.textContent==='Stop reading'){stopSpeak();return}stopSpeak();readAloud(sayb)}catch(e){}};
+  fillVoices();const sel=document.getElementById('vsel');
+  if(sel)sel.onchange=()=>{voicePick=sel.value;try{localStorage.setItem('musicart-voice',voicePick)}catch(e){}if(sayb.textContent==='Stop reading'){stopSpeak();readAloud(sayb)}};
+  sheet.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;try{localStorage.setItem('musicart-rate',rate)}catch(e){}sheet.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sayb.textContent==='Stop reading'){stopSpeak();readAloud(sayb)}});}
+}
+function close(){stopSpeak();stopPlayers();stopRec();sheet.classList.remove('open');scrim.classList.remove('open');setTimeout(()=>{if(!sheet.classList.contains('open'))sheet.hidden=true},300);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+const wander=()=>{const cur=location.hash.slice(1);const pool=ALL.filter(i=>i!==cur&&!seen.has(i));const p=pool.length?pool:ALL.filter(i=>i!==cur);open(p[Math.floor(Math.random()*p.length)])};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
+ if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!pick.hidden)closePick();else if(sheet.classList.contains('open'))close()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(get(h))open(h,false)});
+
+/* ---------- Reading level picker ---------- */
+const pick=document.getElementById('pick'),lb=document.getElementById('lvlbtn');
+const drawLevel=()=>{document.body.classList.toggle('le',lv()==='le');lb.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${LVICON[lv()]}</svg>${lv()==='le'?'Little Explorer':'Trailblazer'} <small style="font-weight:500;opacity:.8">change</small>`;pick.querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lv()))};
+let pickFocus=null;
+const openPick=()=>{pickFocus=document.activeElement;pick.hidden=false;pick.querySelector(`.pc[data-lv="${lv()}"]`).focus()};
+const closePick=()=>{pick.hidden=true;if(pickFocus&&pickFocus.focus)pickFocus.focus()};
+pick.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('wowee-level',level)}catch(e){}drawLevel();closePick()});
+lb.onclick=openPick;
+
+/* ---------- Quiz: each answer says why, and links to the page that explains it ---------- */
+const QS=[
+['How many lines are on a music staff?',['Three','Five','Ten'],1,'staff','A staff always has five lines, with four spaces between them.'],
+['How many quarter notes fit in one whole note?',['Two','Four','Eight'],1,'notes','A whole note lasts 4 beats and a quarter note lasts 1 beat, so four quarter notes fill a whole note.'],
+['What does “forte” mean in music?',['Loud','Slow','Soft'],0,'dynamics','Forte is Italian for strong. Piano means soft.'],
+['Which family does the trumpet belong to?',['Woodwinds','Strings','Brass'],2,'brass','Trumpet players buzz their lips into a mouthpiece. That buzz makes it a brass instrument.'],
+['Which composer kept writing music even after he became almost completely deaf?',['Beethoven','Mozart','Chopin'],0,'beethoven','Beethoven heard the music in his head, and wrote some of his greatest works when he could hardly hear at all.'],
+['Who was called the “King of Ragtime”?',['Scott Joplin','Bach','Tchaikovsky'],0,'joplin','Scott Joplin wrote the Maple Leaf Rag and The Entertainer.'],
+['What do yellow and blue paint make?',['Orange','Green','Purple'],1,'color','Yellow and blue are primary colors. Mixed together, they make green.'],
+['In a painting, how do artists make something look far away?',['Paint it bigger and lower','Paint it smaller and higher up','Paint it bright red'],1,'space','Far-away things look smaller, higher on the page, and paler.'],
+['What is tiny and hiding under Hokusai’s Great Wave?',['A whale','Mount Fuji','A castle'],1,'hokusai','Mount Fuji sits in the middle, far away, so the giant wave makes it look tiny.'],
+['Which kind of art got its name from a painting of a sunrise?',['Impressionism','Abstract art','Cave painting'],0,'monet','A critic named the Impressionists after Monet’s painting Impression, Sunrise.']
+];
+let qi=0,score=0,answered=false;const qb=document.getElementById('quiz');
+function drawQ(){if(qi>=QS.length){qb.innerHTML=`<p class="q">You got ${score} out of ${QS.length}!</p><p class="fb">${score===QS.length?'Every one! You listened and looked closely.':'Nice thinking! Read a few more pages and try again any time.'}</p><div class="qnav"><button class="btn" id="qr" type="button">Play again</button></div>`;document.getElementById('qr').onclick=()=>{qi=0;score=0;drawQ()};return}
+ const [q,o]=QS[qi];answered=false;
+ qb.innerHTML=`<p class="qnum">Question ${qi+1} of ${QS.length}</p><p class="q">${q}</p><div class="opts">${o.map((t,i)=>`<button class="opt" type="button" data-o="${i}">${t}</button>`).join('')}</div><p class="fb" id="fb"></p><div class="qnav" id="qn"></div>`;
+ qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickA(+b.dataset.o))}
+function pickA(i){if(answered)return;answered=true;const [,o,r,link,why]=QS[qi];const bs=qb.querySelectorAll('.opt');
+ bs[r].classList.add('right');if(i===r){score++;document.getElementById('fb').textContent='Yes! '+why}else{bs[i].classList.add('wrong');document.getElementById('fb').textContent='Not quite. The answer is '+o[r]+'. '+why}
+ document.getElementById('qn').innerHTML=`<button class="btn" id="qnx" type="button">${qi<QS.length-1?'Next question':'See my score'}</button><button class="btn alt" type="button" data-id="${link}">Read about it</button>`;
+ document.getElementById('qnx').onclick=()=>{qi++;drawQ()};
+ qb.querySelector('[data-id]').onclick=()=>open(link)}
+
+document.getElementById('credits').innerHTML='Articles are written for young readers by Claude. Facts were checked against trusted sources like Britannica, the Kennedy Center, the Library of Congress, and the museums that own the art, such as the Metropolitan Museum of Art, the Louvre, the Mauritshuis and the Art Institute of Chicago. Each article lists its sources at the bottom. The paintings, old photos and most recordings are in the public domain because they are so old; the other photos and recordings were shared by their makers under Creative Commons licenses. Each one shows its credit and license, and all come from Wikimedia Commons. Every note and beat in the little players is made by the page itself.';
+drawBands();drawQ();drawLevel();
+if(!level)openPick();
+{const h=location.hash.slice(1);if(get(h))open(h,false)}
+}
+</script>
+</body>
+</html>
