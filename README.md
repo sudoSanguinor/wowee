@@ -16,6 +16,7 @@ artifact links between worlds into local links, so the website, the download and
 | Space | [`worlds/space`](worlds/space) | https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8 |
 | Land Animals (by habitat or by kind) | [`worlds/land-animals`](worlds/land-animals) | https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT |
 | Physical Science (forces, energy, light and sound, atoms, chemistry and great scientists; by topic or through time) | [`worlds/physical-science`](worlds/physical-science) | https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf |
+| Music and Art (reading music, instruments, composers, the basics of art, kinds of art and great artists; by topic or through time) | [`worlds/music-art`](worlds/music-art) | https://claude.ai/artifact/Vv5bR79pvHyFQbM1GBpWfe |
 
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.

@@ -57,7 +57,10 @@ for (const w of manifest.worlds) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   const rows = [];
   const ph = literal(html, 'PH');
-  if (ph) for (const [id, v] of Object.entries(evalLit(ph, licenseConsts(html)))) rows.push(norm(id, v));
+  // Optional `const PK={id:'Painting',...}` says what kind of picture each one is (Music and Art).
+  const pkSrc = literal(html, 'PK');
+  const pk = pkSrc ? evalLit(pkSrc) : {};
+  if (ph) for (const [id, v] of Object.entries(evalLit(ph, licenseConsts(html)))) rows.push(norm(id, v, pk[id] || 'Photo'));
   const rec = literal(html, 'REC');
   if (rec) for (const [id, v] of Object.entries(evalLit(rec))) {
     // Ocean sound format: [file, about, by, license, licenseUrl, source]
