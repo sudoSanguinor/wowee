@@ -3,20 +3,21 @@
 A kids' explorer encyclopedia. Each "world" is a self-contained web page with its own
 photos, sounds and credits.
 
-**Play it online:** https://sudosanguinor.github.io/wowee/
+**Play it online:** [sudosanguinor.github.io/wowee](https://sudosanguinor.github.io/wowee/)
 
 Each world started as a Claude artifact, and `worlds/` keeps exact copies of them. The build turns the
 artifact links between worlds into local links, so the website, the download and the app never send kids to claude.ai.
+The artifact ids live in `worlds.json` (see [docs/SYNC.md](docs/SYNC.md)).
 
-| World | Folder | Source artifact |
+| World | Folder | Play it |
 |---|---|---|
-| The Ocean Explorer | [`worlds/ocean`](worlds/ocean) | https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny |
-| Long Ago (dinosaurs and early life) | [`worlds/long-ago`](worlds/long-ago) | https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6 |
-| History | [`worlds/history`](worlds/history) | https://claude.ai/artifact/4gaQKk3ULqrkTvee1z7n4y |
-| Space | [`worlds/space`](worlds/space) | https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8 |
-| Land Animals (by habitat or by kind) | [`worlds/land-animals`](worlds/land-animals) | https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT |
-| Physical Science (forces, energy, light and sound, atoms, chemistry and great scientists; by topic or through time) | [`worlds/physical-science`](worlds/physical-science) | https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf |
-| Music and Art (reading music, instruments, composers, the basics of art, kinds of art and great artists; by topic or through time) | [`worlds/music-art`](worlds/music-art) | https://claude.ai/artifact/Vv5bR79pvHyFQbM1GBpWfe |
+| The Ocean Explorer | [`worlds/ocean`](worlds/ocean) | [Play](https://sudosanguinor.github.io/wowee/ocean/index.html) |
+| Long Ago (dinosaurs and early life) | [`worlds/long-ago`](worlds/long-ago) | [Play](https://sudosanguinor.github.io/wowee/long-ago/index.html) |
+| History | [`worlds/history`](worlds/history) | [Play](https://sudosanguinor.github.io/wowee/history/index.html) |
+| Space | [`worlds/space`](worlds/space) | [Play](https://sudosanguinor.github.io/wowee/space/index.html) |
+| Land Animals (by habitat or by kind) | [`worlds/land-animals`](worlds/land-animals) | [Play](https://sudosanguinor.github.io/wowee/land-animals/index.html) |
+| Physical Science (forces, energy, light and sound, atoms, chemistry and great scientists; by topic or through time) | [`worlds/physical-science`](worlds/physical-science) | [Play](https://sudosanguinor.github.io/wowee/physical-science/index.html) |
+| Music and Art (reading music, instruments, composers, the basics of art, kinds of art and great artists; by topic or through time) | [`worlds/music-art`](worlds/music-art) | [Play](https://sudosanguinor.github.io/wowee/music-art/index.html) |
 
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.
