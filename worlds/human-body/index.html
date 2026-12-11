@@ -700,7 +700,7 @@ function nextFor(id){const t=topOf[id],e=eraOf[id];const sib=t.kids.filter(k=>k!
  const a=sib[i%sib.length],b=sib[(i+1)%sib.length];const other=e.kids.filter(k=>k!==id&&topOf[k]!==t);const c=other[(i*3)%other.length]||e.id;
  return [...new Set([a,b,c])]}
 const get=id=>{const g=grp(id);if(g)return{g,isGroup:1,name:g.name,text:g.text[lv()],wow:pickL(g.wow),src:g.src,xw:g.xw||[]};
- const a=A[id];return a?{...a,text:a.text[lv()],wow:pickL(a.wow),t:topOf[id],e:eraOf[id],next:nextFor(id),xw:a.xw||[]}:null};
+ const a=Object.hasOwn(A,id)?A[id]:null;return a?{...a,text:a.text[lv()],wow:pickL(a.wow),t:topOf[id],e:eraOf[id],next:nextFor(id),xw:a.xw||[]}:null};
 
 /* ---------- Scenes: small drawings for each topic and era ---------- */
 /* ---------- Scenes: small drawings for each body system and time ---------- */
@@ -890,13 +890,13 @@ let pickFocus=null;
 const openPick=()=>{pickFocus=document.activeElement;pick.hidden=false;pick.querySelector(`.pc[data-lv="${lv()}"]`).focus()};
 const closePick=()=>{pick.hidden=true;if(pickFocus&&pickFocus.focus)pickFocus.focus()};
 pick.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('wowee-level',level)}catch(e){}drawLevel();sfx('chime');closePick();
- if(sheet.classList.contains('open')){const h=location.hash.slice(1);if(get(h))open(h,false)}});
+ if(sheet.classList.contains('open')){const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)}});
 lb.onclick=openPick;
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-id],#x,#w2,#wander,#scrim');if(!t)return;
  if(t.id==='x'||t.id==='scrim')close();else if(t.id==='w2'||t.id==='wander')wander();else if(t.dataset.id&&!t.closest('#quiz'))open(t.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pick.hidden&&level)closePick();else if(sheet.classList.contains('open'))close()});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(get(h))open(h,false)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)});
 
 /* ---------- Quiz ---------- */
 /* ---------- Quiz ---------- */
@@ -930,7 +930,7 @@ document.getElementById('credits').innerHTML='Articles are written for young rea
 
 drawLevel();drawBands();drawQ();
 if(!level)openPick();
-{const h=location.hash.slice(1);if(get(h))open(h,false)}
+{const h=location.hash.slice(1);if(ALL.includes(h))open(h,false)}
 }
 </script>
 </body>
