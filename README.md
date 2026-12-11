@@ -18,6 +18,7 @@ The artifact ids live in `worlds.json` (see [docs/SYNC.md](docs/SYNC.md)).
 | Land Animals (by habitat or by kind) | [`worlds/land-animals`](worlds/land-animals) | [Play](https://sudosanguinor.github.io/wowee/land-animals/index.html) |
 | Physical Science (forces, energy, light and sound, atoms, chemistry and great scientists; by topic or through time) | [`worlds/physical-science`](worlds/physical-science) | [Play](https://sudosanguinor.github.io/wowee/physical-science/index.html) |
 | Music and Art (reading music, instruments, composers, the basics of art, kinds of art and great artists; by topic or through time) | [`worlds/music-art`](worlds/music-art) | [Play](https://sudosanguinor.github.io/wowee/music-art/index.html) |
+| The Human Body (cells, bones and muscles, heart and lungs, food, brain, senses, staying well and body detectives; by body system or through time) | [`worlds/human-body`](worlds/human-body) | [Play](https://sudosanguinor.github.io/wowee/human-body/index.html) |
 
 Photo and sound credits for each world are in `worlds/<world>/CREDITS.md`, generated from the
 credit data inside each page.

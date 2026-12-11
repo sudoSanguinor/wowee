@@ -7,7 +7,7 @@
       "title": "The Ocean Explorer",
       "artifactId": "8a618f25-7445-45a6-9710-44beee86bb92",
       "url": "https://claude.ai/artifact/J66eovp39RX42cTEVa8Hny",
-      "syncedVersion": "1796957488-fd51",
+      "syncedVersion": "1796965259-9a5a",
       "syncedAt": "2026-12-11"
     },
     {
@@ -15,7 +15,7 @@
       "title": "Wowee: Long Ago",
       "artifactId": "f1822a7b-09e1-4354-8ee8-e6833936d849",
       "url": "https://claude.ai/artifact/WphsWqP73L7coMDRuKACy6",
-      "syncedVersion": "1796957497-bfe0",
+      "syncedVersion": "1796965259-89a9",
       "syncedAt": "2026-12-11"
     },
     {
@@ -31,7 +31,7 @@
       "title": "The Space Explorer",
       "artifactId": "88b228e9-0050-4184-8128-8997f5b5c893",
       "url": "https://claude.ai/artifact/Ht2dxdASUxPQ4sNJ8ThLq8",
-      "syncedVersion": "1796957489-436f",
+      "syncedVersion": "1796965260-43bb",
       "syncedAt": "2026-12-11"
     },
     {
@@ -39,7 +39,7 @@
       "title": "Wowee: Land Animals",
       "artifactId": "86a48ab3-701d-49f0-af45-19c7876bea16",
       "url": "https://claude.ai/artifact/HdKjndzwv9HEgxkeVJSnRT",
-      "syncedVersion": "1796957489-dbbd",
+      "syncedVersion": "1796965260-ba74",
       "syncedAt": "2026-12-11"
     },
     {
@@ -47,7 +47,7 @@
       "title": "Wowee: Physical Science",
       "artifactId": "131713dc-3007-4bd5-a74c-080a1961b9e6",
       "url": "https://claude.ai/artifact/3Mj4uCamyqNJcuxcBcB6Xf",
-      "syncedVersion": "1796957490-bb6f",
+      "syncedVersion": "1796965261-b89e",
       "syncedAt": "2026-12-11"
     },
     {
@@ -55,7 +55,15 @@
       "title": "Wowee: Music and Art",
       "artifactId": "ea29220f-f973-4c43-a2a2-0a45be3c9c2d",
       "url": "https://claude.ai/artifact/Vv5bR79pvHyFQbM1GBpWfe",
-      "syncedVersion": "1796963198-0a55",
+      "syncedVersion": "1796965262-90ae",
+      "syncedAt": "2026-12-11"
+    },
+    {
+      "id": "human-body",
+      "title": "Wowee: The Human Body",
+      "artifactId": "04e92149-5e66-47dc-9003-d06525a8a33c",
+      "url": "https://claude.ai/artifact/1cAtv8w5xHPUzA644XohG7",
+      "syncedVersion": "1796966184-585a",
       "syncedAt": "2026-12-11"
     }
   ]
